@@ -348,7 +348,7 @@ pub fn rebuild(packed: &[u8], image: &[u8], imports: &[ImportDll]) -> Result<Vec
 pub const CAVE_VA: u32 = 0x0063_4100;
 
 /// stdcall `SetWindowPos` replacement for windowed mode, assembled from
-/// `docs/window_size_cave.asm`: treats cx/cy as the wanted client size,
+/// `patch/window_size_cave.asm`: treats cx/cy as the wanted client size,
 /// grows it with `AdjustWindowRectEx` for GUN's windowed style
 /// (WS_POPUP|WS_CAPTION|WS_SYSMENU) and resizes without moving.
 pub const WINDOW_SIZE_CAVE: [u8; 95] = [
@@ -375,7 +375,7 @@ pub struct PatchSet {
 }
 
 /// Second cave: warp the cursor to the window's client centre, assembled from
-/// `docs/cursor_center_cave.asm`.
+/// `patch/cursor_center_cave.asm`.
 pub const CURSOR_CAVE_VA: u32 = 0x0063_4180;
 pub const CURSOR_CENTER_CAVE: [u8; 66] = [
     0x83, 0xec, 0x10, 0x54, 0xff, 0x35, 0x14, 0x8c, 0x84, 0x00, 0xff, 0x15, 0x4c, 0xb2, 0x67, 0x00,
