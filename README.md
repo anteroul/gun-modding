@@ -1,0 +1,114 @@
+# gun-modding
+
+Modding tools for **GUN** (Neversoft, 2005; Steam PC release).
+
+Most of GUN's gameplay is written in Neversoft's QScript: weapons, missions,
+AI behaviours, menus, player tuning. The game ships it compiled. These tools
+turn every compiled script back into readable source, compile it again, and
+install mods safely.
+
+- **Decompiler/compiler** for `.qb.xbx` scripts. Every one of the game's 1,790
+  script files (16,410 scripts) round-trips byte-identically, and the one
+  source file Neversoft shipped (`fam_scripts.q`) compiles to exactly their
+  binary.
+- **PAK/PAB archives**: list, extract, rebuild (all 1,086 rebuild
+  byte-identically).
+- **Names**: the game's own `.dbg` files supply about 100,000 symbol names,
+  so decompiled scripts read like the originals.
+- **Mods**: small patch files, applied to every copy of a script (loose,
+  hi/lo detail, language variants), with backups and one-command restore.
+
+Format notes: [docs/formats.md](docs/formats.md).
+
+## Build
+
+```sh
+nix-shell          # or any Rust toolchain >= 1.85
+cargo build --release
+# binary: target/release/gun
+```
+
+The game directory defaults to `~/.local/share/Steam/steamapps/common/GUN`.
+Override it with `--game-dir` or `GUN_DIR`.
+
+## Read the game's scripts
+
+```sh
+gun dump -o gun-scripts          # ~1,550 .q files, ~30 MB, takes ~1 s
+grep -rn run_speed gun-scripts/
+```
+
+Copies that differ between archives (e.g. French/German/Italian/Spanish text)
+go under `gun-scripts/_variants/<archive>/`. Add `--all` to include the
+low-detail (`*lo`) folders.
+
+Single files:
+
+```sh
+gun qb decompile data/scripts/gun_params.qb.xbx -o gun_params.q
+gun qb compile gun_params.q -o gun_params.qb.xbx
+gun pak list data/pakhi/qb.pak.xbx
+gun pak extract data/pakhi/qb.pak.xbx -o qb/      # writes qb/pak.manifest
+gun pak build qb/ -o qb.pak.xbx                   # also writes qb.pab.xbx
+gun checksum run_speed                            # 0x........  run_speed
+```
+
+## Make a mod
+
+A mod is a folder of `.q` patch files laid out like the script paths:
+
+```
+mods/fast-gunslinger/
+  mod.txt                  first line = description
+  scripts/gun_params.q     patches scripts\gun_params.qb.xbx
+```
+
+A patch file holds only what it changes. Each global or script replaces the
+one with the same name, and new names are added. To change a few fields of a
+big struct, use `#merge`:
+
+```
+gunslingerwalkparameters = #merge {
+    run_speed = 375
+    max_health = { health (400.0, 800.0) }
+}
+```
+
+Find what to change in the `gun dump` output, copy the definition into your
+patch file, and edit it.
+
+## Install / remove mods
+
+```sh
+gun mod apply mods/fast-gunslinger --dry-run   # show what would change
+gun mod apply mods/fast-gunslinger mods/other  # applied in order
+gun mod status
+gun mod restore                                # back to the original files
+```
+
+`apply` always starts from pristine files. Originals are copied to
+`GUN/.gun-modding-backup/` before anything is written. `restore` puts them
+back. If Steam has replaced a file in the meantime (e.g. "Verify integrity"),
+`restore` leaves that file alone.
+
+## Tests
+
+```sh
+cargo test                                         # unit tests
+GUN_DIR=~/.local/share/Steam/steamapps/common/GUN \
+  cargo test --release -- --ignored                # full-game round trips
+```
+
+The ignored tests check that every archive and script file rebuilds
+byte-identically, that every script survives decompile → compile, that the
+LZSS compressor matches all shipped bodies, and that `fam_scripts.q` compiles
+to the shipped binary.
+
+## Not done yet
+
+- `Gun.exe` is packed (encrypted `.text`). Dumping it at runtime and loading
+  it into Ghidra would give the list of native script functions (`GotParam`,
+  `Teleport`, ...) and their parameters.
+- Textures (`.img`/`.tex`), models, animations and the audio banks
+  (`sounds*/pak`) aren't decoded yet; the archive tools extract them as raw
+  files.
