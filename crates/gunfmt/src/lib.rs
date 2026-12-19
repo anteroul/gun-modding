@@ -6,6 +6,7 @@ pub mod game;
 pub mod lzss;
 pub mod modding;
 pub mod pak;
+pub mod pe;
 pub mod qb;
 pub mod script;
 pub mod text;

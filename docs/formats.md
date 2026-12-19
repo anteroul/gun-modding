@@ -195,3 +195,52 @@ endscript
 - Comments: `//` or `;` to end of line.
 - Mod patch files only: `name = #merge { ... }` updates fields of an
   existing struct instead of replacing it.
+
+## Gun.exe
+
+PE32, image base `0x400000`, linked 2005-10-24, packed with **PECompact 2**.
+The file has `.text` (compressed, entropy 8.0; its virtual size also covers
+`.data`/`.bss`) and `.rsrc`. The entry point is `mov eax, 0x872a60; jmp eax`
+into a stub inside `.rsrc`. The stub decompresses `.text` in place, fills the
+IAT and ends with `jmp eax` to the original entry point (file offset
+`0x1066f5`).
+
+- **OEP** `0x6598f9`: MSVC `WinMainCRTStartup`.
+- **Imports**: the original descriptor table is intact at RVA `0x2aa63c`
+  (11 DLLs, IAT at `0x67b000`), but the stub overwrites the name thunks.
+  `gun exe unpack` patches the stub's final jump into `jmp $`, runs the exe
+  under Wine, reads the paused process, maps each IAT address back to a name
+  through the loaded DLLs' export tables (following forwarders), and writes a
+  PE with a new `.idata` section. The result is reproducible byte for byte.
+- **Settings** live in `HKCU\Software\Activision\Gun\Settings`.
+  `Resolution` is a `"%dx%d"` string, parsed into width `0x6b759c` and height
+  `0x6b75a0`.
+- **Native script functions** are registered from a table of (name string,
+  function) pairs, e.g. `GetPossibleScreenResolutions` → `0x519460`.
+
+### Resolutions
+
+`GetPossibleScreenResolutions` builds a list object (`0x66a8d0`). It
+enumerates `IDirect3D9::EnumAdapterModes` for `D3DFMT_X8R8G8B8`, keeps
+distinct width×height pairs of at least 640×480, and sorts them. The menu
+then keeps only the entries for which `0x66ab50` returns true. That function
+is a hardcoded whitelist of 640×480, 800×600, 1024×768, 1280×960, 1280×1024
+and 1600×1200. `SetScreenResolutionToGame` (`0x519340`) maps the menu index
+back through the same filter, so making `0x66ab50` return 1 is enough.
+
+### Window / device
+
+- `D3DPRESENT_PARAMETERS` is a global at `0x7bf6ac`, filled at `0x4e62a1`.
+  `Windowed` (`0x7bf6cc`) is always written as 0 by `mov [..], ebx`, and
+  `edx` holds 1 at that point.
+- The window helper `0x669a60(class, title, hinst, x, y, w, h, fullscreen)`
+  already has a windowed branch: style `WS_POPUP|WS_CAPTION|WS_SYSMENU`, sized
+  with `AdjustWindowRectEx`. The startup code (`0x505475`) always passes
+  `fullscreen = 1`.
+- `SetWindowPos(hwnd, 0, 0, 0, w, h, ..)` is called at startup (`0x5054dd`)
+  and after device creation (`0x4e696b`). The `windowed` patch routes both
+  through a code cave at `0x634100` (unused int3 padding) that grows w×h by
+  the window frame first. Source: [window_size_cave.asm](window_size_cave.asm).
+- The window procedure (`0x5044b0`) minimizes the window on `WM_ACTIVATE`
+  (inactive) and maximizes it on activation. A `ShowWindow(SW_MAXIMIZE)` also
+  follows device creation. All of these are retargeted for windowed mode.

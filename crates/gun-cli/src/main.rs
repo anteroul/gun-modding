@@ -9,7 +9,9 @@ use gunfmt::game::{self, is_archive, is_qb, read_pak};
 use gunfmt::modding;
 use gunfmt::pak::{self, manifest};
 use gunfmt::qb::QbFile;
-use gunfmt::{qbkey, text};
+use gunfmt::{pe, qbkey, text};
+
+mod unpack;
 
 #[derive(Parser)]
 #[command(name = "gun", about = "Modding tools for GUN (2005)", version)]
@@ -48,6 +50,39 @@ enum Cmd {
     /// Install and remove mods.
     #[command(subcommand)]
     Mod(ModCmd),
+    /// Gun.exe: unpack, patch, install.
+    #[command(subcommand)]
+    Exe(ExeCmd),
+}
+
+#[derive(Subcommand)]
+enum ExeCmd {
+    /// Produce an unpacked, runnable Gun.exe (runs the game's unpacker under Wine; Linux).
+    Unpack {
+        #[arg(short, long, default_value = "Gun.unpacked.exe")]
+        out: PathBuf,
+        /// Proton `files` directory or a wine binary (default: newest Steam Proton).
+        #[arg(long)]
+        wine: Option<PathBuf>,
+        /// Command to run wine through, e.g. `steam-run` (default on NixOS).
+        #[arg(long)]
+        wrapper: Option<String>,
+    },
+    /// Apply code patches to an unpacked Gun.exe.
+    Patch {
+        exe: PathBuf,
+        #[arg(short, long)]
+        out: PathBuf,
+        /// Patch sets to apply (default: all). See `gun exe patches`.
+        #[arg(long = "set")]
+        sets: Vec<String>,
+    },
+    /// List the available patch sets and whether an exe has them.
+    Patches { exe: Option<PathBuf> },
+    /// Replace the game's Gun.exe (the original is backed up).
+    Install { exe: PathBuf },
+    /// Put the original Gun.exe back.
+    Restore,
 }
 
 #[derive(Subcommand)]
@@ -183,6 +218,7 @@ fn main() -> Result<()> {
                 eprintln!("{skipped} file(s) had changed since they were modded (e.g. a Steam verify) and were left as they are");
             }
         }
+        Cmd::Exe(c) => exe_cmd(cli.game_dir, c)?,
         Cmd::Mod(ModCmd::Status) => {
             let dir = game_dir(cli.game_dir)?;
             let b = modding::Backup::open(&dir)?;
@@ -397,5 +433,99 @@ fn dump(game_dir: &Path, out: &Path, all: bool) -> Result<()> {
         "decompiled {files} files into {} ({variants} variant copies under _variants/)",
         out.display()
     );
+    Ok(())
+}
+
+fn exe_backup(game: &Path) -> PathBuf {
+    game.join(modding::BACKUP_DIR).join("exe").join("Gun.exe")
+}
+
+fn exe_cmd(game_dir_arg: Option<PathBuf>, c: ExeCmd) -> Result<()> {
+    match c {
+        ExeCmd::Unpack { out, wine, wrapper } => {
+            let game_dir = game_dir(game_dir_arg)?;
+            unpack::run(unpack::Options {
+                game_dir,
+                wine,
+                wrapper,
+                out,
+            })?;
+        }
+        ExeCmd::Patch { exe, out, sets } => {
+            let mut data = fs::read(&exe).with_context(|| format!("reading {}", exe.display()))?;
+            let chosen: Vec<&pe::PatchSet> = if sets.is_empty() {
+                pe::PATCH_SETS.iter().collect()
+            } else {
+                sets.iter()
+                    .map(|n| {
+                        pe::patch_set(n).with_context(|| {
+                            format!("unknown patch set {n:?}; see `gun exe patches`")
+                        })
+                    })
+                    .collect::<Result<_>>()?
+            };
+            for line in pe::apply(&mut data, &chosen)? {
+                eprintln!("  {line}");
+            }
+            fs::write(&out, data)?;
+            eprintln!("wrote {}", out.display());
+        }
+        ExeCmd::Patches { exe } => {
+            let data = exe.as_ref().map(fs::read).transpose()?;
+            for set in pe::PATCH_SETS {
+                let state = match &data {
+                    None => String::new(),
+                    Some(d) => {
+                        let st: Vec<_> = set
+                            .patches
+                            .iter()
+                            .map(|p| pe::patch_state(d, p))
+                            .collect::<Result<_, _>>()?;
+                        if st.iter().all(|s| *s == pe::PatchState::Applied) {
+                            "  [applied]".into()
+                        } else if st.iter().all(|s| *s == pe::PatchState::Original) {
+                            "  [not applied]".into()
+                        } else {
+                            "  [partial/unknown]".into()
+                        }
+                    }
+                };
+                println!("{:12} {}{state}", set.name, set.description);
+            }
+        }
+        ExeCmd::Install { exe } => {
+            let game = game_dir(game_dir_arg)?;
+            let new = fs::read(&exe).with_context(|| format!("reading {}", exe.display()))?;
+            if pe::Pe::parse(&new)?.is_packed_original() {
+                bail!("{} is the original packed exe", exe.display());
+            }
+            let live = game.join("Gun.exe");
+            let bak = exe_backup(&game);
+            if !bak.exists() {
+                let cur = fs::read(&live)?;
+                if !pe::Pe::parse(&cur)?.is_packed_original() {
+                    bail!("the installed Gun.exe isn't the original and there's no backup; restore it with Steam's \"Verify integrity\" first");
+                }
+                fs::create_dir_all(bak.parent().unwrap())?;
+                fs::write(&bak, cur)?;
+            }
+            fs::write(&live, new)?;
+            eprintln!(
+                "installed {} as Gun.exe (original saved in {})",
+                exe.display(),
+                bak.display()
+            );
+        }
+        ExeCmd::Restore => {
+            let game = game_dir(game_dir_arg)?;
+            let bak = exe_backup(&game);
+            let orig = fs::read(&bak).with_context(|| format!("no backup at {}", bak.display()))?;
+            fs::write(game.join("Gun.exe"), orig)?;
+            fs::remove_file(&bak)?;
+            let _ = fs::remove_dir(bak.parent().unwrap());
+            let _ = fs::remove_dir(game.join(modding::BACKUP_DIR));
+            eprintln!("restored the original Gun.exe");
+        }
+    }
     Ok(())
 }

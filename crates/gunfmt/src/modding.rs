@@ -260,9 +260,10 @@ impl Backup {
             let _ = fs::remove_file(&bak);
         }
         self.mods.clear();
-        if self.root.exists() {
-            fs::remove_dir_all(&self.root).map_err(io(&self.root))?;
-        }
+        // Leave other backups (e.g. exe/) alone; drop the root if it's empty.
+        let _ = fs::remove_dir_all(self.root.join("files"));
+        let _ = fs::remove_file(self.root.join(STATE_FILE));
+        let _ = fs::remove_dir(&self.root);
         Ok((restored, skipped))
     }
 

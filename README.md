@@ -91,6 +91,34 @@ gun mod restore                                # back to the original files
 back. If Steam has replaced a file in the meantime (e.g. "Verify integrity"),
 `restore` leaves that file alone.
 
+## Exe patches: more resolutions, windowed mode
+
+`Gun.exe` is packed (PECompact 2), so its code can't be patched on disk
+directly. First make an unpacked copy, then patch and install that:
+
+```sh
+gun exe unpack -o Gun.unpacked.exe          # ~10 s; runs the game's own unpacker under Wine/Proton
+gun exe patch Gun.unpacked.exe -o Gun.patched.exe   # all patch sets; or --set resolutions / --set windowed
+gun exe install Gun.patched.exe             # original backed up to GUN/.gun-modding-backup/exe/
+gun exe restore                             # put the original back
+gun exe patches Gun.patched.exe             # list patch sets and whether they're applied
+```
+
+| set | what it does |
+|-----|--------------|
+| `resolutions` | The options menu normally offers only 640×480, 800×600, 1024×768, 1280×960, 1280×1024 and 1600×1200. With the patch it lists every mode your display reports (≥ 640×480), including widescreen ones. |
+| `windowed` | Runs in a window with a title bar whose client area is exactly the chosen resolution. The game no longer minimizes when it loses focus or maximizes when it regains it. A resolution change from the menu resizes the window. |
+
+`gun exe unpack` is Linux-only. It needs Proton from Steam (the newest one is
+picked automatically, or pass `--wine`) and uses `steam-run` on NixOS. It
+uses a scratch Wine prefix in `~/.cache/gun-modding/` and never touches the
+game's own prefix. The game stops at its entry point before running any of
+its own code, so no window opens.
+
+You can also set the resolution without the menu: under Proton it's
+`HKCU\Software\Activision\Gun\Settings\Resolution` (e.g. `"1920x1080"`) in
+`compatdata/2610/pfx/user.reg`.
+
 ## Tests
 
 ```sh
@@ -106,9 +134,9 @@ to the shipped binary.
 
 ## Not done yet
 
-- `Gun.exe` is packed (encrypted `.text`). Dumping it at runtime and loading
-  it into Ghidra would give the list of native script functions (`GotParam`,
-  `Teleport`, ...) and their parameters.
+- The unpacked exe (`gun exe unpack`) loads cleanly into Ghidra. Its
+  native script function table (name/function pairs around `0x68c900`) would
+  give a full list of script commands (`GotParam`, `Teleport`, ...).
 - Textures (`.img`/`.tex`), models, animations and the audio banks
   (`sounds*/pak`) aren't decoded yet; the archive tools extract them as raw
   files.
