@@ -2,9 +2,12 @@
 
 pub mod checksum;
 pub mod dbg;
+pub mod game;
 pub mod lzss;
 pub mod pak;
 pub mod qb;
+pub mod script;
+pub mod text;
 
 pub use checksum::qbkey;
 
