@@ -226,3 +226,133 @@ impl Pak {
         })
     }
 }
+
+/// Known entry type extensions (the type field is `qbkey(ext)`).
+pub const KNOWN_EXTS: &[&str] = &[
+    ".qb", ".mqb", ".sqb", ".dbg", ".tex", ".img", ".col", ".mdl", ".skin", ".ske", ".geom",
+    ".fam", ".ska", ".fnt", ".nav", ".shd", ".scn", ".cas", ".anim", ".wad", ".bnx",
+];
+
+pub fn kind_ext(kind: u32) -> Option<&'static str> {
+    KNOWN_EXTS.iter().copied().find(|e| qbkey(e) == kind)
+}
+
+/// Text manifest written next to extracted files, so `build` can restore
+/// every header field exactly.
+pub mod manifest {
+    use super::*;
+    use std::fmt::Write;
+
+    pub const MAGIC: &str = "# gun pak manifest v1";
+    pub const FILE_NAME: &str = "pak.manifest";
+
+    /// A manifest row: header fields plus the on-disk path of the data.
+    pub struct Row<'a> {
+        pub entry: &'a Entry,
+        pub disk_path: &'a str,
+    }
+
+    fn hex(b: &[u8]) -> String {
+        b.iter().map(|x| format!("{x:02x}")).collect()
+    }
+
+    fn unhex(s: &str) -> Result<Vec<u8>> {
+        if s.len() % 2 != 0 {
+            return Err(Error::Format("odd hex length".into()));
+        }
+        (0..s.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(|e| Error::Format(e.to_string())))
+            .collect()
+    }
+
+    fn fields(e: &Entry) -> String {
+        format!(
+            "{:08x}\t{:08x}\t{:08x}\t{:08x}\t{:08x}\t{:x}",
+            e.kind, e.name_a, e.pak_a, e.name_b, e.pak_b, e.flags
+        )
+    }
+
+    pub fn write(pak: &Pak, rows: &[Row]) -> String {
+        let mut s = String::new();
+        writeln!(s, "{MAGIC}").unwrap();
+        writeln!(s, "# file<TAB>type<TAB>name_a<TAB>pak_a<TAB>name_b<TAB>pak_b<TAB>flags<TAB>disk path<TAB>header path").unwrap();
+        writeln!(
+            s,
+            "# Edit the files freely; offsets and sizes are recomputed on build."
+        )
+        .unwrap();
+        writeln!(s, "split\t{}", pak.split as u8).unwrap();
+        writeln!(s, "table_pad\t{}", hex(&pak.table_pad)).unwrap();
+        writeln!(s, "last\t{}\t{}", fields(&pak.last), hex(&pak.last.data)).unwrap();
+        for r in rows {
+            let header = r.entry.name.as_deref().unwrap_or("-");
+            writeln!(s, "file\t{}\t{}\t{}", fields(r.entry), r.disk_path, header).unwrap();
+        }
+        s
+    }
+
+    /// Parse a manifest; `load` reads a disk path into the file's data.
+    pub fn read(text: &str, mut load: impl FnMut(&str) -> std::io::Result<Vec<u8>>) -> Result<Pak> {
+        let mut pak = Pak {
+            entries: Vec::new(),
+            last: Entry {
+                kind: last_key(),
+                name_a: 0,
+                pak_a: 0,
+                name_b: 0,
+                pak_b: 0,
+                flags: 0,
+                name: None,
+                data: Pak::standard_trailer(),
+            },
+            split: false,
+            table_pad: Vec::new(),
+        };
+        if !text.starts_with(MAGIC) {
+            return Err(Error::Format("not a gun pak manifest".into()));
+        }
+        for (lineno, line) in text.lines().enumerate() {
+            if line.starts_with('#') || line.trim().is_empty() {
+                continue;
+            }
+            let bad = |what: &str| Error::Format(format!("manifest line {}: {what}", lineno + 1));
+            let cols: Vec<&str> = line.split('\t').collect();
+            let num = |i: usize| -> Result<u32> {
+                let c = cols.get(i).ok_or_else(|| bad("missing column"))?;
+                u32::from_str_radix(c, 16).map_err(|_| bad("bad hex number"))
+            };
+            let entry = |data: Vec<u8>, name: Option<String>| -> Result<Entry> {
+                Ok(Entry {
+                    kind: num(1)?,
+                    name_a: num(2)?,
+                    pak_a: num(3)?,
+                    name_b: num(4)?,
+                    pak_b: num(5)?,
+                    flags: num(6)?,
+                    name,
+                    data,
+                })
+            };
+            match cols[0] {
+                "split" => pak.split = cols.get(1) == Some(&"1"),
+                "table_pad" => pak.table_pad = unhex(cols.get(1).unwrap_or(&""))?,
+                "last" => {
+                    pak.last = entry(
+                        unhex(cols.get(7).ok_or_else(|| bad("missing data"))?)?,
+                        None,
+                    )?
+                }
+                "file" => {
+                    let disk = cols.get(7).ok_or_else(|| bad("missing disk path"))?;
+                    let header = cols.get(8).copied().unwrap_or("-");
+                    let data = load(disk).map_err(|e| bad(&format!("{disk}: {e}")))?;
+                    let name = (header != "-").then(|| header.to_string());
+                    pak.entries.push(entry(data, name)?);
+                }
+                other => return Err(bad(&format!("unknown row type {other:?}"))),
+            }
+        }
+        Ok(pak)
+    }
+}
