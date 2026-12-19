@@ -1,0 +1,17 @@
+//! File formats used by GUN (2005, Neversoft, PC port of the Xbox build).
+
+pub mod checksum;
+pub mod dbg;
+pub mod pak;
+
+pub use checksum::qbkey;
+
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    #[error("unexpected end of data at {0:#x}")]
+    Truncated(usize),
+    #[error("{0}")]
+    Format(String),
+}
+
+pub type Result<T> = std::result::Result<T, Error>;

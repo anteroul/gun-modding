@@ -1,0 +1,15 @@
+[package]
+name = "gun-cli"
+description = "Command-line modding tools for GUN (2005)"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "gun"
+path = "src/main.rs"
+
+[dependencies]
+gunfmt = { path = "../gunfmt" }
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }

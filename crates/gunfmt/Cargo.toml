@@ -1,0 +1,9 @@
+[package]
+name = "gunfmt"
+description = "Readers and writers for GUN (2005, Neversoft) file formats"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+thiserror = "2"
