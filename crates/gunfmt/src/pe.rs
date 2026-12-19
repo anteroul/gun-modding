@@ -374,6 +374,28 @@ pub struct PatchSet {
     pub patches: &'static [Patch],
 }
 
+/// Second cave: warp the cursor to the window's client centre, assembled from
+/// `docs/cursor_center_cave.asm`.
+pub const CURSOR_CAVE_VA: u32 = 0x0063_4180;
+pub const CURSOR_CENTER_CAVE: [u8; 66] = [
+    0x83, 0xec, 0x10, 0x54, 0xff, 0x35, 0x14, 0x8c, 0x84, 0x00, 0xff, 0x15, 0x4c, 0xb2, 0x67, 0x00,
+    0x8b, 0x44, 0x24, 0x08, 0xd1, 0xf8, 0x8b, 0x4c, 0x24, 0x0c, 0xd1, 0xf9, 0x89, 0x04, 0x24, 0x89,
+    0x4c, 0x24, 0x04, 0x54, 0xff, 0x35, 0x14, 0x8c, 0x84, 0x00, 0xff, 0x15, 0x20, 0xb2, 0x67, 0x00,
+    0xff, 0x74, 0x24, 0x04, 0xff, 0x74, 0x24, 0x04, 0xff, 0x15, 0x54, 0xb2, 0x67, 0x00, 0x83, 0xc4,
+    0x10, 0xc3,
+];
+
+/// Original gameplay warp: SetCursorPos(width / 2, height / 2) in screen coordinates.
+const SCREEN_CENTER_WARP: [u8; 28] = [
+    0xa1, 0xdc, 0xf9, 0x7b, 0x00, 0x99, 0x2b, 0xc2, 0xd1, 0xf8, 0x50, 0xa1, 0xd8, 0xf9, 0x7b, 0x00,
+    0x99, 0x2b, 0xc2, 0xd1, 0xf8, 0x50, 0xff, 0x15, 0x54, 0xb2, 0x67, 0x00,
+];
+/// call CURSOR_CAVE_VA, then nops.
+const CLIENT_CENTER_WARP: [u8; 28] = [
+    0xe8, 0x0a, 0x35, 0x17, 0x00, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90,
+    0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90,
+];
+
 pub const PATCH_SETS: &[PatchSet] = &[
     PatchSet {
         name: "resolutions",
@@ -439,6 +461,24 @@ pub const PATCH_SETS: &[PatchSet] = &[
                 orig: &[0x6a, 0x03], // WM_ACTIVATE(active): ShowWindow(SW_MAXIMIZE)
                 new: &[0x6a, 0x05],  // SW_SHOW
                 what: "don't maximize when the window regains focus",
+            },
+        ],
+    },
+    PatchSet {
+        name: "cursor-lock",
+        description: "keep the cursor locked to the centre of the game window during gameplay (fixes aim drift when windowed)",
+        patches: &[
+            Patch {
+                va: CURSOR_CAVE_VA,
+                orig: &[0xcc; CURSOR_CENTER_CAVE.len()], // int3 padding
+                new: &CURSOR_CENTER_CAVE,
+                what: "add a routine that warps the cursor to the client-area centre (code cave)",
+            },
+            Patch {
+                va: 0x004c_0c71,
+                orig: &SCREEN_CENTER_WARP,
+                new: &CLIENT_CENTER_WARP,
+                what: "re-centre the cursor on the window, not on screen (width/2, height/2), each gameplay frame",
             },
         ],
     },
@@ -535,6 +575,13 @@ mod tests {
                 assert_eq!(p.orig.len(), p.new.len(), "{} at {:#x}", set.name, p.va);
             }
         }
+    }
+
+    #[test]
+    fn cursor_cave_call_target() {
+        let rel = i32::from_le_bytes(CLIENT_CENTER_WARP[1..5].try_into().unwrap());
+        assert_eq!((0x004c_0c71i64 + 5 + rel as i64) as u32, CURSOR_CAVE_VA);
+        assert!(CAVE_VA + WINDOW_SIZE_CAVE.len() as u32 <= CURSOR_CAVE_VA);
     }
 
     #[test]

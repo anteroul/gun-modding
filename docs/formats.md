@@ -244,3 +244,15 @@ back through the same filter, so making `0x66ab50` return 1 is enough.
 - The window procedure (`0x5044b0`) minimizes the window on `WM_ACTIVATE`
   (inactive) and maximizes it on activation. A `ShowWindow(SW_MAXIMIZE)` also
   follows device creation. All of these are retargeted for windowed mode.
+
+### Gameplay cursor
+
+Mouse input comes from DirectInput 8 (created through `CoCreateInstance`,
+mouse in `DISCL_NONEXCLUSIVE|DISCL_FOREGROUND`), so the system cursor stays
+free. Each gameplay frame (the branch at `0x4c09e7`, skipped while the flag
+at `0x817f50` is set) the game calls `SetCursorPos(w/2, h/2)` using the render
+size from `0x7bf9d8`/`0x7bf9dc`, in screen coordinates. The `cursor-lock`
+patch replaces that sequence (`0x4c0c71`, 28 bytes) with a call to a cave at
+`0x634180` that warps to the client centre via `GetClientRect` +
+`ClientToScreen`. Source: [cursor_center_cave.asm](cursor_center_cave.asm).
+The device-switch code at `0x66e230` already centres correctly.
