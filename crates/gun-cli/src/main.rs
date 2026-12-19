@@ -472,6 +472,12 @@ fn exe_cmd(game_dir_arg: Option<PathBuf>, c: ExeCmd) -> Result<()> {
         }
         ExeCmd::Patches { exe } => {
             let data = exe.as_ref().map(fs::read).transpose()?;
+            if let Some(d) = &data {
+                if pe::Pe::parse(d)?.is_packed_original() {
+                    println!("this is the original packed Gun.exe (no patches; unpack it first)");
+                    return Ok(());
+                }
+            }
             for set in pe::PATCH_SETS {
                 let state = match &data {
                     None => String::new(),
