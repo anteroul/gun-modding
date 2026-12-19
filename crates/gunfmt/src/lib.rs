@@ -2,7 +2,9 @@
 
 pub mod checksum;
 pub mod dbg;
+pub mod lzss;
 pub mod pak;
+pub mod qb;
 
 pub use checksum::qbkey;
 
