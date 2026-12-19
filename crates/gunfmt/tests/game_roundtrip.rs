@@ -155,3 +155,43 @@ fn all_qbs_survive_decompile_compile() {
     }
     assert!(bad.is_empty());
 }
+
+/// Print why scripts fall back to raw (diagnostics, not an assertion).
+#[test]
+#[ignore]
+fn raw_script_reasons() {
+    let Some(dir) = game_dir() else { return };
+    let syms = game::build_symbols(&dir).unwrap();
+    let d = gunfmt::text::Decompiler::new(&syms);
+    let mut reasons = std::collections::BTreeMap::<String, (usize, String)>::new();
+    for (_, data) in all_qbs(&dir) {
+        for it in QbFile::parse(&data).unwrap().items {
+            if let Value::Script(s) = it.value {
+                if let Err(e) = d.script_text(&s.body) {
+                    let key: String = e.split(['\n', ':']).take(1).collect::<String>()
+                        + &e.lines()
+                            .next()
+                            .unwrap_or("")
+                            .chars()
+                            .take(60)
+                            .collect::<String>()
+                            .split(" at ")
+                            .next()
+                            .unwrap_or("")
+                            .to_string();
+                    let ent = reasons.entry(key).or_insert((0, e.clone()));
+                    ent.0 += 1;
+                    if e.len() < ent.1.len() {
+                        ent.1 = e;
+                    }
+                }
+            }
+        }
+    }
+    for (k, (n, ex)) in reasons {
+        eprintln!(
+            "==== {n} x {k}\n{}\n",
+            ex.chars().take(1500).collect::<String>()
+        );
+    }
+}

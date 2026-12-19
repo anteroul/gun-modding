@@ -242,17 +242,34 @@ impl<'a> Decompiler<'a> {
         }
     }
 
-    fn script(&mut self, out: &mut String, name: u32, s: &Script) {
-        let text = script::decode(&s.body).ok().and_then(|toks| {
-            let text = self.script_tokens(&toks);
-            // Only use the structured form if it compiles back exactly.
-            let src = format!("script x{text}endscript\n");
-            let back = compile(&src).ok()?;
-            match back.items.first().map(|i| &i.value) {
-                Some(Value::Script(b)) if b.body == s.body => Some(text),
-                _ => None,
+    /// Structured text for a script body, or why it can't be written exactly.
+    pub fn script_text(&self, body: &[u8]) -> std::result::Result<String, String> {
+        let toks = script::decode(body).map_err(|e| format!("decode: {e}\n{}", hex(body)))?;
+        let text = self.script_tokens(&toks);
+        // Only use the structured form if it compiles back exactly.
+        let src = format!("script x{text}endscript\n");
+        let back = compile(&src).map_err(|e| format!("compile: {e}\n{src}"))?;
+        match back.items.first().map(|i| &i.value) {
+            Some(Value::Script(b)) if b.body == body => Ok(text),
+            Some(Value::Script(b)) => {
+                let at = b
+                    .body
+                    .iter()
+                    .zip(body)
+                    .position(|(x, y)| x != y)
+                    .unwrap_or(b.body.len().min(body.len()));
+                Err(format!(
+                    "mismatch at {at:#x}: ours {} vs {}\n{src}",
+                    hex(&b.body[at.saturating_sub(8)..(at + 16).min(b.body.len())]),
+                    hex(&body[at.saturating_sub(8)..(at + 16).min(body.len())])
+                ))
             }
-        });
+            _ => Err("no script".into()),
+        }
+    }
+
+    fn script(&mut self, out: &mut String, name: u32, s: &Script) {
+        let text = self.script_text(&s.body).ok();
         out.push_str("script ");
         out.push_str(&self.name(name));
         match text {
@@ -948,6 +965,8 @@ impl Parser {
         }
         let mut weights = Vec::new();
         let mut branches = Vec::new();
+        // Newlines before the first '@' sit between the header and branch 0.
+        let mut pre = 0;
         loop {
             match self.bump() {
                 Lx::At(w) => {
@@ -957,12 +976,7 @@ impl Parser {
                     branches.push(b);
                 }
                 Lx::Punct(")") => break,
-                Lx::Nl => {
-                    // a newline before the first '@'
-                    if weights.is_empty() {
-                        return Err(self.err("random(...) must start with '@'"));
-                    }
-                }
+                Lx::Nl if weights.is_empty() => pre += 1,
                 t => return Err(self.err(format!("expected '@' or ')' in random, found {t:?}"))),
             }
         }
@@ -970,6 +984,7 @@ impl Parser {
             return Err(self.err("random(...) needs at least one '@' branch"));
         }
         out.push(Tok::Random(kind, weights));
+        out.extend(std::iter::repeat_n(Tok::Newline, pre));
         for b in branches {
             out.push(Tok::RandomBranch);
             out.extend(b);

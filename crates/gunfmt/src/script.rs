@@ -319,13 +319,12 @@ pub fn decode(body: &[u8]) -> Result<Vec<Tok>> {
         _ => return Err(Error::Format("script doesn't end with endscript".into())),
     }
     let n_raw = raw.len() - 1;
-    // Positions where random branches start / randoms end.
-    let mut branch_at: std::collections::HashMap<usize, usize> = Default::default();
-    let mut end_at: std::collections::HashMap<usize, usize> = Default::default();
+    // Random branch starts and ends, by position: (random id, is_end).
+    let mut events: std::collections::HashMap<usize, Vec<(usize, bool)>> = Default::default();
     for (idx, r) in raw.iter().enumerate() {
         if let RawKind::Random(_, _, targets) = &r.tok {
             for &t in targets {
-                *branch_at.entry(t).or_default() += 1;
+                events.entry(t).or_default().push((idx, false));
             }
             // Branch 0 ends with a jump to the end of the random, right
             // before branch 1 starts. A single-branch random has no jumps;
@@ -343,52 +342,66 @@ pub fn decode(body: &[u8]) -> Result<Vec<Tok>> {
                     .find(|x| x.pos == targets[0])
                     .map_or(targets[0], |x| x.pos + x.len)
             };
-            let _ = idx;
-            *end_at.entry(end).or_default() += 1;
+            events.entry(end).or_default().push((idx, true));
         }
     }
+    // Emit the events at `pos` in an order that nests: the innermost open
+    // random's next branch, else its end, repeatedly.
+    let mut stack: Vec<usize> = Vec::new();
+    let mut flush = |pos: usize, out: &mut Vec<Tok>, stack: &mut Vec<usize>| -> Result<()> {
+        let Some(mut ev) = events.remove(&pos) else {
+            return Ok(());
+        };
+        while !ev.is_empty() {
+            let top = *stack
+                .last()
+                .ok_or_else(|| Error::Format("random markers don't nest".into()))?;
+            if let Some(i) = ev.iter().position(|&(id, end)| id == top && !end) {
+                ev.remove(i);
+                out.push(Tok::RandomBranch);
+            } else if let Some(i) = ev.iter().position(|&(id, end)| id == top && end) {
+                ev.remove(i);
+                out.push(Tok::RandomEnd);
+                stack.pop();
+            } else {
+                return Err(Error::Format("random markers don't nest".into()));
+            }
+        }
+        Ok(())
+    };
     let mut out = Vec::with_capacity(raw.len());
-    for r in &raw[..n_raw] {
-        if let Some(&k) = end_at.get(&r.pos) {
-            out.extend(std::iter::repeat_n(Tok::RandomEnd, k));
-        }
-        if let Some(&k) = branch_at.get(&r.pos) {
-            out.extend(std::iter::repeat_n(Tok::RandomBranch, k));
-        }
+    for (idx, r) in raw[..n_raw].iter().enumerate() {
+        flush(r.pos, &mut out, &mut stack)?;
         match &r.tok {
             RawKind::T(t) => out.push(t.clone()),
             RawKind::Jump16(o) if *o == op::SHORT_JUMP => {} // implicit
             RawKind::Jump16(o) => out.push(Tok::Op(*o)),
             RawKind::Jump32(_) => {} // implicit
-            RawKind::Random(k, w, _) => out.push(Tok::Random(*k, w.clone())),
+            RawKind::Random(k, w, _) => {
+                out.push(Tok::Random(*k, w.clone()));
+                stack.push(idx);
+            }
             RawKind::EndScript => unreachable!(),
         }
     }
-    let endpos = raw[n_raw].pos;
-    if let Some(&k) = end_at.get(&endpos) {
-        out.extend(std::iter::repeat_n(Tok::RandomEnd, k));
+    flush(raw[n_raw].pos, &mut out, &mut stack)?;
+    if !stack.is_empty() || !events.is_empty() {
+        return Err(Error::Format("random blocks don't close".into()));
     }
-    if branch_at.contains_key(&endpos) {
-        return Err(Error::Format("random branch at endscript".into()));
-    }
-    // Check random markers nest properly.
-    let mut stack: Vec<(usize, usize)> = Vec::new(); // (branches, seen)
+    // Branch counts must match the weights.
+    let mut counts: Vec<(usize, usize)> = Vec::new();
     for t in &out {
         match t {
-            Tok::Random(_, w) => stack.push((w.len(), 0)),
-            Tok::RandomBranch => match stack.last_mut() {
-                Some((n, seen)) if *seen < *n => *seen += 1,
-                _ => return Err(Error::Format("random branches don't nest".into())),
-            },
-            Tok::RandomEnd => match stack.pop() {
-                Some((n, seen)) if n == seen => {}
-                _ => return Err(Error::Format("random blocks don't nest".into())),
-            },
+            Tok::Random(_, w) => counts.push((w.len(), 0)),
+            Tok::RandomBranch => counts.last_mut().unwrap().1 += 1,
+            Tok::RandomEnd => {
+                let (n, seen) = counts.pop().unwrap();
+                if n != seen {
+                    return Err(Error::Format("random branch count mismatch".into()));
+                }
+            }
             _ => {}
         }
-    }
-    if !stack.is_empty() {
-        return Err(Error::Format("unclosed random".into()));
     }
     Ok(out)
 }
