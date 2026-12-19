@@ -107,7 +107,7 @@ gun exe patches Gun.patched.exe             # list patch sets and whether they'r
 | set | what it does |
 |-----|--------------|
 | `resolutions` | The options menu normally offers only 640×480, 800×600, 1024×768, 1280×960, 1280×1024 and 1600×1200. With the patch it lists every mode your display reports (≥ 640×480), including widescreen ones. |
-| `windowed` | Runs in a window with a title bar whose client area is exactly the chosen resolution. The game no longer minimizes when it loses focus or maximizes when it regains it. A resolution change from the menu resizes the window. |
+| `windowed` | Runs in a window with a title bar whose client area is exactly the chosen resolution. The game no longer minimizes when it loses focus or maximizes when it regains it. A resolution change from the menu should resize the window (from the code; not yet tried in-game). |
 
 `gun exe unpack` is Linux-only. It needs Proton from Steam (the newest one is
 picked automatically, or pass `--wine`) and uses `steam-run` on NixOS. It
@@ -115,9 +115,11 @@ uses a scratch Wine prefix in `~/.cache/gun-modding/` and never touches the
 game's own prefix. The game stops at its entry point before running any of
 its own code, so no window opens.
 
-You can also set the resolution without the menu: under Proton it's
-`HKCU\Software\Activision\Gun\Settings\Resolution` (e.g. `"1920x1080"`) in
-`compatdata/2610/pfx/user.reg`.
+The resolution is stored as a string in
+`HKCU\Software\Activision\Gun\Settings\Resolution` (under Proton:
+`compatdata/2610/pfx/user.reg`). The startup code parses it without checking
+it against the whitelist, so editing it may work even without the patch.
+That hasn't been tested.
 
 ## Tests
 
@@ -134,9 +136,10 @@ to the shipped binary.
 
 ## Not done yet
 
-- The unpacked exe (`gun exe unpack`) loads cleanly into Ghidra. Its
-  native script function table (name/function pairs around `0x68c900`) would
-  give a full list of script commands (`GotParam`, `Teleport`, ...).
+- The unpacked exe (`gun exe unpack`) is a normal PE that Ghidra should
+  load (not tried yet). Its native script function table (name/function
+  pairs around `0x68c900`) would give a full list of script commands
+  (`GotParam`, `Teleport`, ...).
 - Textures (`.img`/`.tex`), models, animations and the audio banks
   (`sounds*/pak`) aren't decoded yet; the archive tools extract them as raw
   files.
