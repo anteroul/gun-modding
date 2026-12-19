@@ -579,7 +579,7 @@ pub fn encode(toks: &[Tok]) -> Result<Vec<u8>> {
                 }
                 e.byte(op::INLINE_STRUCT);
                 e.out.extend_from_slice(&(blob.len() as u16).to_le_bytes());
-                while e.out.len() % 4 != 0 {
+                while !e.out.len().is_multiple_of(4) {
                     e.byte(0);
                 }
                 e.out.extend_from_slice(&blob);

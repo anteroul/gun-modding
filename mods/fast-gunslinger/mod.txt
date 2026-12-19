@@ -1,0 +1,2 @@
+Faster running and double health for Colton.
+Example mod for gun-modding: patches gunslingerwalkparameters in scripts/gun_params.

@@ -1,12 +1,15 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
 use gunfmt::dbg::Symbols;
-use gunfmt::pak::{self, manifest, Pak};
-use gunfmt::qbkey;
+use gunfmt::game::{self, is_archive, is_qb, read_pak};
+use gunfmt::modding;
+use gunfmt::pak::{self, manifest};
+use gunfmt::qb::QbFile;
+use gunfmt::{qbkey, text};
 
 #[derive(Parser)]
 #[command(name = "gun", about = "Modding tools for GUN (2005)", version)]
@@ -25,12 +28,26 @@ enum Cmd {
     /// PAK/PAB archives.
     #[command(subcommand)]
     Pak(PakCmd),
+    /// Compiled QB script files.
+    #[command(subcommand)]
+    Qb(QbCmd),
+    /// Decompile every script in the game into a browsable folder.
+    Dump {
+        #[arg(short, long)]
+        out: PathBuf,
+        /// Also include the low-detail copies (paklo, ZonesLo, ...).
+        #[arg(long)]
+        all: bool,
+    },
     /// Build the checksum -> name table from every .dbg file in the game.
     Symbols {
         /// Output TSV file.
         #[arg(short, long, default_value = "symbols.tsv")]
         out: PathBuf,
     },
+    /// Install and remove mods.
+    #[command(subcommand)]
+    Mod(ModCmd),
 }
 
 #[derive(Subcommand)]
@@ -52,7 +69,46 @@ enum PakCmd {
     },
 }
 
+#[derive(Subcommand)]
+enum QbCmd {
+    /// Decompile a .qb.xbx file to QScript text.
+    Decompile {
+        file: PathBuf,
+        /// Output .q file (default: stdout).
+        #[arg(short, long)]
+        out: Option<PathBuf>,
+    },
+    /// Compile QScript text to a .qb.xbx file.
+    Compile {
+        file: PathBuf,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
+}
+
+#[derive(Subcommand)]
+enum ModCmd {
+    /// Restore pristine game files, then apply the given mods in order.
+    Apply {
+        /// Mod folders.
+        #[arg(required = true)]
+        mods: Vec<PathBuf>,
+        /// Show what would change without writing anything.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Put every file touched by `mod apply` back to its original.
+    Restore,
+    /// Show which mods are applied.
+    Status,
+}
+
 fn main() -> Result<()> {
+    // Exit quietly when piped into `head` and the like.
+    #[cfg(unix)]
+    unsafe {
+        libc_sigpipe_default();
+    }
     let cli = Cli::parse();
     match cli.cmd {
         Cmd::Checksum { names } => {
@@ -63,14 +119,93 @@ fn main() -> Result<()> {
         Cmd::Pak(PakCmd::List { pak }) => pak_list(&pak)?,
         Cmd::Pak(PakCmd::Extract { pak, out }) => pak_extract(&pak, &out)?,
         Cmd::Pak(PakCmd::Build { dir, out }) => pak_build(&dir, &out)?,
+        Cmd::Qb(QbCmd::Decompile { file, out }) => {
+            let syms = symbols(cli.game_dir)?;
+            let q = QbFile::parse(
+                &fs::read(&file).with_context(|| format!("reading {}", file.display()))?,
+            )
+            .with_context(|| format!("parsing {}", file.display()))?;
+            let text = text::decompile(&q, &syms);
+            match out {
+                Some(o) => fs::write(o, latin1(&text))?,
+                None => print!("{text}"),
+            }
+        }
+        Cmd::Qb(QbCmd::Compile { file, out }) => {
+            let src = read_text(&file)?;
+            let q = text::compile(&src).with_context(|| format!("compiling {}", file.display()))?;
+            fs::write(&out, q.write())?;
+            eprintln!("wrote {} ({} items)", out.display(), q.items.len());
+        }
+        Cmd::Dump { out, all } => {
+            let dir = game_dir(cli.game_dir)?;
+            dump(&dir, &out, all)?;
+        }
         Cmd::Symbols { out } => {
             let dir = game_dir(cli.game_dir)?;
-            let syms = build_symbols(&dir)?;
+            let syms = game::build_symbols(&dir)?;
             fs::write(&out, syms.to_tsv())?;
             eprintln!("wrote {} names to {}", syms.len(), out.display());
         }
+        Cmd::Mod(ModCmd::Apply { mods, dry_run }) => {
+            let dir = game_dir(cli.game_dir)?;
+            let loaded: Vec<_> = mods
+                .iter()
+                .map(|m| modding::Mod::load(m))
+                .collect::<Result<_, _>>()?;
+            for m in &loaded {
+                let desc = if m.description.is_empty() {
+                    String::new()
+                } else {
+                    format!(" - {}", m.description)
+                };
+                eprintln!("mod {}{desc}: {} patch file(s)", m.name, m.patches.len());
+            }
+            let changes = modding::apply(&dir, &loaded, dry_run)?;
+            for c in &changes {
+                eprintln!("  {}: {}", c.file, c.detail);
+            }
+            if dry_run {
+                eprintln!("dry run: {} file(s) would change", changes.len());
+            } else {
+                eprintln!(
+                    "applied; {} game file(s) changed. Undo with `gun mod restore`.",
+                    changes.len()
+                );
+            }
+        }
+        Cmd::Mod(ModCmd::Restore) => {
+            let dir = game_dir(cli.game_dir)?;
+            let mut b = modding::Backup::open(&dir)?;
+            let (restored, skipped) = b.restore()?;
+            eprintln!("restored {restored} file(s)");
+            if skipped > 0 {
+                eprintln!("{skipped} file(s) had changed since they were modded (e.g. a Steam verify) and were left as they are");
+            }
+        }
+        Cmd::Mod(ModCmd::Status) => {
+            let dir = game_dir(cli.game_dir)?;
+            let b = modding::Backup::open(&dir)?;
+            if b.mods.is_empty() {
+                println!("no mods applied");
+            } else {
+                println!("applied: {}", b.mods.join(", "));
+                for f in b.written.keys() {
+                    println!("  modified {f}");
+                }
+            }
+        }
     }
     Ok(())
+}
+
+#[cfg(unix)]
+unsafe fn libc_sigpipe_default() {
+    extern "C" {
+        fn signal(sig: i32, handler: usize) -> usize;
+    }
+    const SIGPIPE: i32 = 13;
+    signal(SIGPIPE, 0);
 }
 
 fn game_dir(arg: Option<PathBuf>) -> Result<PathBuf> {
@@ -90,19 +225,33 @@ fn game_dir(arg: Option<PathBuf>) -> Result<PathBuf> {
     Ok(dir)
 }
 
-pub fn pab_path(pak: &Path) -> PathBuf {
-    let name = pak.file_name().unwrap_or_default().to_string_lossy();
-    pak.with_file_name(name.replace(".pak.", ".pab.").replace(".PAK.", ".PAB."))
+/// Names for decompiling. Without a game dir, checksums print as hex.
+fn symbols(arg: Option<PathBuf>) -> Result<Symbols> {
+    match game_dir(arg) {
+        Ok(d) => Ok(game::build_symbols(&d)?),
+        Err(e) => {
+            eprintln!("warning: {e}; names will be shown as checksums");
+            Ok(Symbols::new())
+        }
+    }
 }
 
-fn read_pak(path: &Path) -> Result<Pak> {
-    let data = fs::read(path).with_context(|| format!("reading {}", path.display()))?;
-    let pab = fs::read(pab_path(path)).ok();
-    Pak::parse(&data, pab.as_deref()).with_context(|| format!("parsing {}", path.display()))
+/// Scripts are Latin-1; write text so every byte round-trips.
+fn latin1(s: &str) -> Vec<u8> {
+    s.chars().map(|c| c as u32 as u8).collect()
+}
+
+/// Read a .q file: UTF-8 if valid, otherwise Latin-1.
+fn read_text(p: &Path) -> Result<String> {
+    let b = fs::read(p).with_context(|| format!("reading {}", p.display()))?;
+    Ok(match String::from_utf8(b) {
+        Ok(s) => s,
+        Err(e) => e.into_bytes().iter().map(|&b| b as char).collect(),
+    })
 }
 
 fn pak_list(path: &Path) -> Result<()> {
-    let p = read_pak(path)?;
+    let p = read_pak(path).with_context(|| format!("reading {}", path.display()))?;
     for (i, e) in p.entries.iter().enumerate() {
         let ext = pak::kind_ext(e.kind).map_or_else(|| format!("{:08x}", e.kind), str::to_string);
         let name = e
@@ -139,7 +288,7 @@ fn disk_path(i: usize, e: &pak::Entry, used: &mut HashSet<String>) -> String {
 }
 
 fn pak_extract(path: &Path, out: &Path) -> Result<()> {
-    let p = read_pak(path)?;
+    let p = read_pak(path).with_context(|| format!("reading {}", path.display()))?;
     let mut used = HashSet::new();
     let paths: Vec<String> = p
         .entries
@@ -173,48 +322,80 @@ fn pak_build(dir: &Path, out: &Path) -> Result<()> {
     let (pak_bytes, pab_bytes) = p.write()?;
     fs::write(out, pak_bytes)?;
     if let Some(pab) = pab_bytes {
-        fs::write(pab_path(out), pab)?;
+        fs::write(game::pab_path(out), pab)?;
     }
     eprintln!("built {} ({} files)", out.display(), p.entries.len());
     Ok(())
 }
 
-fn walk(dir: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
-    for e in fs::read_dir(dir)? {
-        let p = e?.path();
-        if p.is_dir() {
-            walk(&p, out)?;
-        } else {
-            out.push(p);
+/// Low-detail copies duplicate the high-detail ones.
+fn is_lo(rel: &Path) -> bool {
+    rel.components().next().is_some_and(|c| {
+        let s = c.as_os_str().to_string_lossy().to_ascii_lowercase();
+        s.ends_with("lo") && s != "lo"
+    })
+}
+
+fn dump(game_dir: &Path, out: &Path, all: bool) -> Result<()> {
+    let syms = game::build_symbols(game_dir)?;
+    let data = game_dir.join("data");
+    // member path -> content already written there
+    let mut written: HashMap<String, Vec<u8>> = HashMap::new();
+    let (mut files, mut variants) = (0, 0);
+    let mut emit = |member: &str, origin: &Path, bytes: &[u8]| -> Result<()> {
+        let rel = member.replace('\\', "/");
+        let stem = rel
+            .strip_suffix(".qb.xbx")
+            .or_else(|| rel.strip_suffix(".xbx"))
+            .unwrap_or(&rel);
+        let key = modding::norm(member);
+        let dst = match written.get(&key) {
+            None => out.join(format!("{stem}.q")),
+            Some(prev) if prev == bytes => return Ok(()),
+            Some(_) => {
+                variants += 1;
+                out.join("_variants").join(origin).join(format!("{stem}.q"))
+            }
+        };
+        written.entry(key).or_insert_with(|| bytes.to_vec());
+        let q = QbFile::parse(bytes)
+            .with_context(|| format!("parsing {member} from {}", origin.display()))?;
+        let header = format!("// {member}\n// from data/{}\n", origin.display());
+        fs::create_dir_all(dst.parent().unwrap())?;
+        fs::write(&dst, latin1(&(header + &text::decompile(&q, &syms))))?;
+        files += 1;
+        Ok(())
+    };
+    // Loose files first, then archives; pakhi/qb.pak (English) before the
+    // language variants because of the sort order.
+    let mut archives = Vec::new();
+    for f in game::files(&data)? {
+        let rel = f.strip_prefix(&data).unwrap().to_path_buf();
+        if !all && is_lo(&rel) {
+            continue;
+        }
+        if is_archive(&f) {
+            archives.push((f, rel));
+        } else if rel.to_string_lossy().ends_with(".qb.xbx") {
+            let b = fs::read(&f)?;
+            if is_qb(&b) {
+                emit(&rel.to_string_lossy(), &rel, &b)?;
+            }
         }
     }
+    for (f, rel) in archives {
+        let Ok(p) = read_pak(&f) else { continue };
+        for e in &p.entries {
+            if let Some(n) = &e.name {
+                if is_qb(&e.data) {
+                    emit(n, &rel, &e.data)?;
+                }
+            }
+        }
+    }
+    eprintln!(
+        "decompiled {files} files into {} ({variants} variant copies under _variants/)",
+        out.display()
+    );
     Ok(())
-}
-
-pub fn is_archive(p: &Path) -> bool {
-    let s = p.to_string_lossy().to_ascii_lowercase().replace('\\', "/");
-    s.ends_with(".pak.xbx") && !(s.contains("/sounds") && s.contains("/pak/"))
-}
-
-fn build_symbols(dir: &Path) -> Result<Symbols> {
-    let mut syms = Symbols::new();
-    let mut files = Vec::new();
-    walk(&dir.join("data"), &mut files)?;
-    files.sort();
-    for f in &files {
-        let name = f.to_string_lossy().to_ascii_lowercase();
-        if name.ends_with(".dbg") {
-            syms.add_dbg(&String::from_utf8_lossy(&fs::read(f)?));
-        } else if is_archive(f) {
-            let Ok(p) = read_pak(f) else { continue };
-            for e in p.entries.iter().filter(|e| e.kind == qbkey(".dbg")) {
-                syms.add_dbg(&String::from_utf8_lossy(&e.data));
-            }
-            // Archive member paths are useful names too.
-            for n in p.entries.iter().filter_map(|e| e.name.as_deref()) {
-                syms.insert_name(n);
-            }
-        }
-    }
-    Ok(syms)
 }

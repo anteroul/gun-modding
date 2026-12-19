@@ -52,6 +52,17 @@ pub fn is_qb(data: &[u8]) -> bool {
     data.len() >= 28 && data[8..28] == crate::qb::MAGIC
 }
 
+/// The name hashed into each QB item's file id: `c:\gun\data\<path>`
+/// without the platform `.xbx` suffix.
+pub fn file_id_name(rel_path: &str) -> String {
+    let p = rel_path.replace('/', "\\");
+    let p = p
+        .strip_suffix(".xbx")
+        .or_else(|| p.strip_suffix(".XBX"))
+        .unwrap_or(&p);
+    format!("c:\\gun\\data\\{p}")
+}
+
 /// Collect every name the game ships: `.dbg` files (loose and inside
 /// archives) plus archive member paths.
 pub fn build_symbols(game_dir: &Path) -> io::Result<Symbols> {
@@ -67,6 +78,7 @@ pub fn build_symbols(game_dir: &Path) -> io::Result<Symbols> {
             }
             for n in p.entries.iter().filter_map(|e| e.name.as_deref()) {
                 syms.insert_name(n);
+                syms.insert_name(&file_id_name(n));
             }
         }
     }

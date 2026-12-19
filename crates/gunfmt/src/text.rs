@@ -509,7 +509,7 @@ impl<'a> Lexer<'a> {
     }
 
     fn unhex(&self, b: &[u8]) -> Result<Vec<u8>> {
-        if b.len() % 2 != 0 {
+        if !b.len().is_multiple_of(2) {
             return Err(self.err("odd-length hex string"));
         }
         b.chunks(2)
@@ -733,6 +733,8 @@ impl<'a> Lexer<'a> {
 struct Parser {
     toks: Vec<(Lx, usize)>,
     i: usize,
+    /// Names of globals written as `name = #merge { ... }` (patch files only).
+    merges: Vec<u32>,
 }
 
 impl Parser {
@@ -1061,7 +1063,14 @@ impl Parser {
                 Lx::Ident(_) | Lx::Key(_) => {
                     let name = self.name()?;
                     self.expect_punct("=")?;
+                    if *self.peek() == Lx::Directive("merge".into()) {
+                        self.bump();
+                        self.merges.push(name);
+                    }
                     let value = self.value()?;
+                    if self.merges.last() == Some(&name) && !matches!(value, Value::Struct(_)) {
+                        return Err(self.err("#merge needs a { struct }"));
+                    }
                     q.items.push(Item {
                         name,
                         file_id,
@@ -1076,6 +1085,19 @@ impl Parser {
 
 /// Compile QScript text into a QB file.
 pub fn compile(src: &str) -> Result<QbFile> {
+    let (q, merges) = compile_patch(src)?;
+    if !merges.is_empty() {
+        return Err(Error::Format(
+            "#merge is only allowed in mod patch files".into(),
+        ));
+    }
+    Ok(q)
+}
+
+/// Compile a mod patch file. Also returns the globals marked `#merge`,
+/// whose struct fields should be merged into the existing value instead of
+/// replacing it.
+pub fn compile_patch(src: &str) -> Result<(QbFile, Vec<u32>)> {
     let mut lx = Lexer {
         s: src.as_bytes(),
         i: 0,
@@ -1091,7 +1113,13 @@ pub fn compile(src: &str) -> Result<QbFile> {
             break;
         }
     }
-    Parser { toks, i: 0 }.file()
+    let mut p = Parser {
+        toks,
+        i: 0,
+        merges: Vec::new(),
+    };
+    let q = p.file()?;
+    Ok((q, p.merges))
 }
 
 /// Decompile a QB file to text.

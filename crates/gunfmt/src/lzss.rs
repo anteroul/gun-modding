@@ -127,11 +127,11 @@ impl Tree {
         if self.dad[p] == NIL {
             return;
         }
-        let q;
-        if self.rson[p] == NIL {
-            q = self.lson[p];
+
+        let q = if self.rson[p] == NIL {
+            self.lson[p]
         } else if self.lson[p] == NIL {
-            q = self.rson[p];
+            self.rson[p]
         } else {
             let mut qq = self.lson[p];
             if self.rson[qq] != NIL {
@@ -148,8 +148,8 @@ impl Tree {
             }
             self.rson[qq] = self.rson[p];
             self.dad[self.rson[p]] = qq;
-            q = qq;
-        }
+            qq
+        };
         self.dad[q] = self.dad[p];
         if self.rson[self.dad[p]] == p {
             self.rson[self.dad[p]] = q;
