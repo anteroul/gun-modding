@@ -1,4 +1,4 @@
-# gun-modding
+# GUN Modding Tools
 
 Modding tools for **GUN** (Neversoft, 2005; Steam PC release).
 
