@@ -1,6 +1,6 @@
 str_m_test_0 = "THE RED HAND GANG"
 str_m_test_1 = "THE SIDE STREET"
 str_m_test_2 = "THE GANG LEADER"
-str_m_test_3 = "HELP BAT CLEAR MAIN STREET"
+str_m_test_3 = "HELP DENTON CLEAR MAIN STREET"
 str_m_test_4 = "MORE OF THEM! STOP THE SECOND GROUP"
 str_m_test_5 = "KILL THE GANG LEADER"

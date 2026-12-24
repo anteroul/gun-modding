@@ -94,7 +94,7 @@ script m_Test_MAIN
 endscript
 
 
-// Bat fights alongside you and can't be killed.
+// Denton fights alongside you and can't be killed.
 script showdown_bat
     if not IsAlive name=m_test_trg_bat
         Forced_create name=m_test_trg_bat

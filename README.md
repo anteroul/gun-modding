@@ -85,9 +85,10 @@ patch file, and edit it.
 
 ### Custom missions
 
-`mods/dodge-showdown` is a complete example. It adds a **GUN** entry to the
-main menu that lists custom missions, and one mission: three waves of the Red
-Hand gang in Dodge City. It is built in the slot of `m_test`, a leftover
+`mods/dodge-showdown` is a complete example. It adds a **CUSTOM MISSIONS**
+entry to the main menu, and one mission: three waves of the Red Hand gang in
+Dodge City. With `mods/debug-menu` applied too, the same list is in the pause
+menu under OPTIONS > GUN > MISSIONS > CUSTOM. It is built in the slot of `m_test`, a leftover
 developer mission, because the mod tool can change archives but not add new
 ones.
 
@@ -95,9 +96,12 @@ ones.
 - `missions/m_test/m_test_scripts.q`: stages, checkpoints and waves
 - `missions/m_test/m_test_text.q`: objective texts
 - `scripts/game/mission.q`: title, time of day, loadout and briefing
-- `scripts/game/menu/mainmenu.q`: the menu entry (`gun_menu_struct`)
+- `scripts/game/menu/mainmenu.q`: the main menu entry and the list of
+  missions (`custom_missions_list`)
+- `scripts/game/menu/pausemenu.q`: the debug menu entry
 
-Custom missions use a throwaway hero and can't be saved.
+Custom missions use a throwaway hero and can't be saved. Starting one from the
+pause menu leaves the current game, so it asks first.
 
 ## Install / remove mods
 

@@ -1,1 +1,1 @@
-Adds a GUN entry to the main menu with a custom mission, Showdown in Dodge.
+Adds CUSTOM MISSIONS to the main menu (and to the debug menu), with one mission: Showdown in Dodge.

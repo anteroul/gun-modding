@@ -11,6 +11,6 @@ missionlinks = #merge {
         sky = "evening_sky"
         custom_stats = 40
         custom_items = WeaponLoadout_EscortTheWhores
-        load_text = "The Red Hand gang has come back to Dodge, and they mean to burn what's left of it. Bat Masterson is short of deputies. He asked for one man who can shoot straight."
+        load_text = "The Red Hand gang has come back to Dodge, and they mean to burn what's left of it. Denton is short of deputies. He asked for one man who can shoot straight."
     }
 }

@@ -216,7 +216,7 @@ script main_menu_elements
                 main_menu_struct=[
                 { id=newgame_link text="NEW GAME" pad_choose_script=main_menu_goto_newgame hilite_scale=0.8 }
                 { id=loadgame_link text="LOAD GAME" pad_choose_script=main_menu_goto_loadgame hilite_scale=1.0 }
-                { id=gun_link text="GUN" pad_choose_script=main_menu_goto_gun hilite_scale=0.4 }
+                { id=custom_link text="CUSTOM MISSIONS" pad_choose_script=main_menu_goto_custom hilite_scale=1.8 }
                 { id=options_link text="OPTIONS" pad_choose_script=main_menu_goto_options hilite_scale=0.4 }
                 { id=quit_link text="QUIT GAME" pad_choose_script=main_menu_goto_quit hilite_scale=1.0 }
                 ]
@@ -236,7 +236,7 @@ script main_menu_elements
                 { id=newgame_link text="NEW GAME" pad_choose_script=main_menu_goto_newgame hilite_scale=0.8 }
                 { id=loadgame_link text="LOAD GAME" pad_choose_script=main_menu_goto_loadgame hilite_scale=1.0 }
                 { id=savegame_link text="SAVE GAME" pad_choose_script=main_menu_goto_savegame hilite_scale=1.0 }
-                { id=gun_link text="GUN" pad_choose_script=main_menu_goto_gun hilite_scale=0.4 }
+                { id=custom_link text="CUSTOM MISSIONS" pad_choose_script=main_menu_goto_custom hilite_scale=1.8 }
                 { id=options_link text="OPTIONS" pad_choose_script=main_menu_goto_options hilite_scale=0.4 }
                 { id=quit_link text="QUIT GAME" pad_choose_script=main_menu_goto_quit hilite_scale=1.0 }
                 ]
@@ -333,21 +333,24 @@ script main_menu_elements
 endscript
 
 
-script main_menu_goto_gun
+// The missions listed under CUSTOM MISSIONS in the main menu, and under
+// GUN > MISSIONS > CUSTOM in the pause options (see pausemenu.q).
+// To list another one, add a line here.
+custom_missions_list = [
+    { id=custom_mission_dodge text="SHOWDOWN" pad_choose_script=custom_mission_choose pad_choose_params={ mission_pak=m_test } hilite_scale=1.7 }
+]
+
+script main_menu_goto_custom
     killspawnedscript #{ name=mainmenu_attractmode_timer }
     SpawnScriptNow #{ temporarily_disable_menu_input params={ time=0.35 } }
     main_menu_elements #{ destroy }
-    create_gun_menu
+    create_custom_missions_menu
 endscript
 
 
 // Set up like the options menu when it's opened from the main menu.
-// To list another custom mission, add an entry to gun_menu_struct.
-script create_gun_menu
+script create_custom_missions_menu
     change options_menu_loading=1
-    gun_menu_struct=[
-    { id=gun_mission_dodge text="SHOWDOWN" pad_choose_script=gun_menu_launch pad_choose_params={ mission_pak=m_test } hilite_scale=1.7 }
-    ]
     SetAnalogStickActiveForMenus 1
     create_pause_menu FromMainMenu
     change IsPauseOptions=0
@@ -362,7 +365,7 @@ script create_gun_menu
     replace_handlers
     }
     fadetoblack off time=0.0 alpha=0.0
-    make_left_menu menu_struct=<gun_menu_struct> helper_text_elements=default_helper_text title="GUN"
+    make_left_menu menu_struct=custom_missions_list helper_text_elements=default_helper_text title="CUSTOM"
     SetScreenElementProps { id=pause_left_menu
     event_handlers=[ { pad_back exit_options_menu params={ FromMainMenu } } ]
     replace_handlers
@@ -371,17 +374,33 @@ script create_gun_menu
 endscript
 
 
-script gun_menu_launch
-    // the menu that runs this script is about to be destroyed
-    spawnscriptlater noqbid gun_menu_launch_spawned params={ mission_pak=<mission_pak> }
+script custom_mission_choose
+    if (main_menu_is_active=true)
+        // the menu that runs this script is about to be destroyed
+        spawnscriptlater noqbid custom_mission_launch params={ mission_pak=<mission_pak> }
+    else
+        GetMissionName
+        if (<mission>=m_test)
+            // already on the throwaway hero: nothing to lose
+            spawnscriptlater noqbid custom_mission_launch_paused params={ mission_pak=<mission_pak> }
+        else
+            create_custom_mission_dialog mission_pak=<mission_pak>
+        endif
+    endif
 endscript
 
 
 // Same steps as starting a new game, but into a custom mission.
-script gun_menu_launch_spawned
+script custom_mission_launch
     fadetoblack on time=0.3 alpha=1.0
     exit_pause_menu immediately
     close_main_menu
+    custom_mission_new_hero mission_pak=<mission_pak>
+    ChangeMission mission_pak=<mission_pak>
+endscript
+
+
+script custom_mission_new_hero
     wait 1 gameframe
     create_node_flags
     wait 1 gameframe
@@ -397,7 +416,6 @@ script gun_menu_launch_spawned
         Inventory_Give_Weapons weapons=(missionlinks.<mission_pak>.custom_items)
     endif
     hero:herohealth_reset
-    ChangeMission mission_pak=<mission_pak>
 endscript
 
 
