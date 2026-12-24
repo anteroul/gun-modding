@@ -1,6 +1,12 @@
 # GUN Modding Tools
 
+![GUN Modding](docs/banner.png)
+
 Modding tools for **GUN** (Neversoft, 2005; Steam PC release).
+
+*This is an unofficial fan project, not affiliated with or endorsed by
+Activision or Neversoft. GUN, its logo and its artwork belong to their
+respective owners.*
 
 Most of GUN's gameplay is written in Neversoft's QScript: weapons, missions,
 AI behaviours, menus, player tuning. The game ships it compiled. These tools
