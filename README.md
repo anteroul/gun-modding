@@ -77,6 +77,22 @@ gunslingerwalkparameters = #merge {
 Find what to change in the `gun dump` output, copy the definition into your
 patch file, and edit it.
 
+### Custom missions
+
+`mods/dodge-showdown` is a complete example. It adds a **GUN** entry to the
+main menu that lists custom missions, and one mission: three waves of the Red
+Hand gang in Dodge City. It is built in the slot of `m_test`, a leftover
+developer mission, because the mod tool can change archives but not add new
+ones.
+
+- `missions/m_test/m_test.q`: who stands where
+- `missions/m_test/m_test_scripts.q`: stages, checkpoints and waves
+- `missions/m_test/m_test_text.q`: objective texts
+- `scripts/game/mission.q`: title, time of day, loadout and briefing
+- `scripts/game/menu/mainmenu.q`: the menu entry (`gun_menu_struct`)
+
+Custom missions use a throwaway hero and can't be saved.
+
 ## Install / remove mods
 
 ```sh
