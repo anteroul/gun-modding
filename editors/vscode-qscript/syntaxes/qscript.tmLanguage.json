@@ -1,0 +1,464 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "QScript",
+  "scopeName": "source.qscript",
+  "fileTypes": [
+    "q"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#script"
+    },
+    {
+      "include": "#global"
+    },
+    {
+      "include": "#data"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "match": "(//|;).*$",
+          "name": "comment.line.qscript",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.qscript"
+            }
+          }
+        }
+      ]
+    },
+    "script": {
+      "begin": "(?i)\\b(script)\\b[ \\t]*((?:[A-Za-z_][A-Za-z0-9_]*|#\"[^\"]*\"|#0[xX][0-9A-Fa-f]+))?",
+      "end": "(?i)\\b(endscript)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.function.qscript"
+        },
+        "2": {
+          "name": "entity.name.function.qscript"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "storage.type.function.qscript"
+        }
+      },
+      "name": "meta.function.qscript",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#statement"
+        },
+        {
+          "include": "#data"
+        }
+      ]
+    },
+    "global": {
+      "comment": "name = value outside scripts",
+      "match": "^\\s*((?:[A-Za-z_][A-Za-z0-9_]*|#\"[^\"]*\"|#0[xX][0-9A-Fa-f]+))\\s*(=)",
+      "captures": {
+        "1": {
+          "name": "entity.name.variable.global.qscript"
+        },
+        "2": {
+          "name": "keyword.operator.assignment.qscript"
+        }
+      }
+    },
+    "statement": {
+      "patterns": [
+        {
+          "include": "#script-reference"
+        },
+        {
+          "comment": "a command at the start of a line",
+          "match": "^\\s*(?!(?i:(?:script|endscript|begin|repeat|break|endif|return|randomrange|not|switch|endswitch|case|default|if|else|random|randomnorepeat|randompermute))\\b)([A-Za-z_][A-Za-z0-9_]*)\\b(?!\\s*[=:(])",
+          "captures": {
+            "1": {
+              "patterns": [
+                {
+                  "include": "#command-name"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "include": "#condition"
+        }
+      ]
+    },
+    "condition": {
+      "comment": "if Command, if not Command",
+      "match": "(?i)\\b(if|not)\\s+(?!(?i:(?:script|endscript|begin|repeat|break|endif|return|randomrange|not|switch|endswitch|case|default|if|else|random|randomnorepeat|randompermute))\\b)([A-Za-z_][A-Za-z0-9_]*)\\b(?!\\s*[=:(])",
+      "captures": {
+        "1": {
+          "name": "keyword.control.qscript"
+        },
+        "2": {
+          "name": "support.function.command.qscript"
+        }
+      }
+    },
+    "command-name": {
+      "patterns": [
+        {
+          "match": "[A-Za-z_][A-Za-z0-9_]*",
+          "name": "support.function.command.qscript"
+        }
+      ]
+    },
+    "data": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#directives"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#names"
+        },
+        {
+          "include": "#struct"
+        },
+        {
+          "include": "#array"
+        },
+        {
+          "include": "#parens"
+        },
+        {
+          "include": "#condition"
+        },
+        {
+          "include": "#script-reference"
+        },
+        {
+          "include": "#params"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#method"
+        },
+        {
+          "include": "#key"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#constants"
+        },
+        {
+          "include": "#operators"
+        }
+      ]
+    },
+    "struct": {
+      "begin": "#?\\{",
+      "end": "\\}",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.struct.begin.qscript"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.struct.end.qscript"
+        }
+      },
+      "name": "meta.struct.qscript",
+      "patterns": [
+        {
+          "include": "#data"
+        }
+      ]
+    },
+    "array": {
+      "begin": "\\[",
+      "end": "\\]",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.array.begin.qscript"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.array.end.qscript"
+        }
+      },
+      "name": "meta.array.qscript",
+      "patterns": [
+        {
+          "include": "#data"
+        }
+      ]
+    },
+    "parens": {
+      "begin": "\\(",
+      "end": "\\)",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.parens.begin.qscript"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.parens.end.qscript"
+        }
+      },
+      "patterns": [
+        {
+          "comment": "(Command arg ...)",
+          "match": "(?<=\\()\\s*(?!(?i:(?:script|endscript|begin|repeat|break|endif|return|randomrange|not|switch|endswitch|case|default|if|else|random|randomnorepeat|randompermute))\\b)([A-Za-z_][A-Za-z0-9_]*)(?=\\s+[A-Za-z_<#\"])",
+          "captures": {
+            "1": {
+              "name": "support.function.command.qscript"
+            }
+          }
+        },
+        {
+          "comment": "random(@ command ...): a branch that starts a line",
+          "match": "^\\s*(@(?:\\*\\d+)?)\\s*(?!(?i:(?:script|endscript|begin|repeat|break|endif|return|randomrange|not|switch|endswitch|case|default|if|else|random|randomnorepeat|randompermute))\\b)([A-Za-z_][A-Za-z0-9_]*)(?=\\s+[A-Za-z_<#\"])",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.random-branch.qscript"
+            },
+            "2": {
+              "name": "support.function.command.qscript"
+            }
+          }
+        },
+        {
+          "include": "#data"
+        }
+      ]
+    },
+    "directives": {
+      "patterns": [
+        {
+          "match": "(?i)#(?:fileid|merge|rawscript|raw)\\b",
+          "name": "keyword.control.directive.qscript"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "comment": "hex fallbacks",
+          "match": "#[sl]\"[0-9A-Fa-f]*\"",
+          "name": "string.other.hex.qscript"
+        },
+        {
+          "match": "(\")([^\"]*)(\")",
+          "name": "string.quoted.double.qscript",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.qscript"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#text-codes"
+                }
+              ]
+            },
+            "3": {
+              "name": "punctuation.definition.string.end.qscript"
+            }
+          }
+        },
+        {
+          "match": "(')([^']*)(')",
+          "name": "string.quoted.single.qscript",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.qscript"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#text-codes"
+                }
+              ]
+            },
+            "3": {
+              "name": "punctuation.definition.string.end.qscript"
+            }
+          }
+        }
+      ]
+    },
+    "text-codes": {
+      "patterns": [
+        {
+          "comment": "\\c1 colour, \\m0 button icon, \\n line break; other backslashes are paths",
+          "match": "\\\\(?:c[0-9]|m[0-9a-z](?![A-Za-z0-9_])|n(?![a-z0-9_]))",
+          "name": "constant.character.escape.qscript"
+        },
+        {
+          "match": "%[a-z](?![A-Za-z0-9_])",
+          "name": "constant.other.placeholder.qscript"
+        }
+      ]
+    },
+    "names": {
+      "patterns": [
+        {
+          "comment": "#\"any name\"",
+          "match": "#\"[^\"]*\"",
+          "name": "constant.other.symbol.qscript"
+        },
+        {
+          "comment": "#0x1234abcd: unknown name; #f0x: exact float bits",
+          "match": "#f?0[xX][0-9A-Fa-f]+\\b",
+          "name": "constant.other.checksum.qscript"
+        }
+      ]
+    },
+    "params": {
+      "patterns": [
+        {
+          "match": "<\\.\\.\\.>",
+          "name": "variable.language.all-params.qscript"
+        },
+        {
+          "match": "<(?:[A-Za-z_][A-Za-z0-9_]*|#\"[^\"]*\"|#0[xX][0-9A-Fa-f]+)>",
+          "name": "variable.parameter.qscript"
+        }
+      ]
+    },
+    "script-reference": {
+      "patterns": [
+        {
+          "comment": "pad_choose_script=name, exitscript=name",
+          "match": "(?i)\\b([A-Za-z_][A-Za-z0-9_]*script)\\s*(=)\\s*(?!(?i:(?:script|endscript|begin|repeat|break|endif|return|randomrange|not|switch|endswitch|case|default|if|else|random|randomnorepeat|randompermute))\\b)([A-Za-z_][A-Za-z0-9_]*)\\b(?!\\s*[:(])",
+          "captures": {
+            "1": {
+              "name": "variable.other.property.qscript"
+            },
+            "2": {
+              "name": "keyword.operator.assignment.qscript"
+            },
+            "3": {
+              "name": "entity.name.function.qscript"
+            }
+          }
+        },
+        {
+          "comment": "spawnscriptlater name",
+          "match": "(?i)(?:^\\s*)?\\b(spawnscript(?:later|now)?)\\s+(?:(noqbid)\\s+)?(?!(?i:(?:script|endscript|begin|repeat|break|endif|return|randomrange|not|switch|endswitch|case|default|if|else|random|randomnorepeat|randompermute))\\b)([A-Za-z_][A-Za-z0-9_]*)\\b(?!\\s*[=:(])",
+          "captures": {
+            "1": {
+              "name": "support.function.command.qscript"
+            },
+            "2": {
+              "name": "variable.other.property.qscript"
+            },
+            "3": {
+              "name": "entity.name.function.qscript"
+            }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "(?i)\\b(?:if|else|endif|begin|repeat|break|switch|case|default|endswitch|return)\\b",
+          "name": "keyword.control.qscript"
+        },
+        {
+          "match": "(?i)\\b(?:not)\\b",
+          "name": "keyword.operator.logical.qscript"
+        },
+        {
+          "match": "(?i)\\b(?:randomrange|randomnorepeat|randompermute|random)\\b",
+          "name": "support.function.random.qscript"
+        },
+        {
+          "match": "(?i)\\b(?:endscript|script)\\b",
+          "name": "storage.type.function.qscript"
+        }
+      ]
+    },
+    "method": {
+      "comment": "object:command",
+      "match": "(:)\\s*(?!(?i:(?:script|endscript|begin|repeat|break|endif|return|randomrange|not|switch|endswitch|case|default|if|else|random|randomnorepeat|randompermute))\\b)([A-Za-z_][A-Za-z0-9_]*)\\b",
+      "captures": {
+        "1": {
+          "name": "punctuation.accessor.qscript"
+        },
+        "2": {
+          "name": "support.function.command.qscript"
+        }
+      }
+    },
+    "key": {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(=)(?!=)",
+      "captures": {
+        "1": {
+          "name": "variable.other.property.qscript"
+        },
+        "2": {
+          "name": "keyword.operator.assignment.qscript"
+        }
+      }
+    },
+    "numbers": {
+      "match": "(?<![A-Za-z0-9_])-?(?:0[xX][0-9A-Fa-f]+|(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?)(?![A-Za-z0-9_])",
+      "name": "constant.numeric.qscript"
+    },
+    "constants": {
+      "match": "(?i)\\b(?:true|false)\\b",
+      "name": "constant.language.boolean.qscript"
+    },
+    "operators": {
+      "patterns": [
+        {
+          "match": "@(?:\\*\\d+)?",
+          "name": "keyword.operator.random-branch.qscript"
+        },
+        {
+          "match": "\\|\\||&&",
+          "name": "keyword.operator.logical.qscript"
+        },
+        {
+          "match": "==|<=|>=|<|>",
+          "name": "keyword.operator.comparison.qscript"
+        },
+        {
+          "match": "=",
+          "name": "keyword.operator.assignment.qscript"
+        },
+        {
+          "match": "[-+*/]",
+          "name": "keyword.operator.arithmetic.qscript"
+        },
+        {
+          "match": "[.:]",
+          "name": "punctuation.accessor.qscript"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.qscript"
+        }
+      ]
+    }
+  }
+}

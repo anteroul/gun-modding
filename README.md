@@ -83,6 +83,17 @@ gunslingerwalkparameters = #merge {
 Find what to change in the `gun dump` output, copy the definition into your
 patch file, and edit it.
 
+### Syntax highlighting in VS Code
+
+`editors/vscode-qscript` is an extension that colours `.q` files. Package it
+with [vsce](https://github.com/microsoft/vscode-vsce) and install it:
+
+```sh
+cd editors/vscode-qscript
+npx @vscode/vsce package --skip-license   # on NixOS: nix-shell -p vsce --run 'vsce package --skip-license'
+code --install-extension qscript-gun-0.1.0.vsix
+```
+
 ### Custom missions
 
 `mods/dodge-showdown` is a complete example. It adds a **CUSTOM MISSIONS**

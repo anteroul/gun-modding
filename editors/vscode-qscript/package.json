@@ -1,0 +1,46 @@
+{
+  "name": "qscript-gun",
+  "displayName": "QScript (Neversoft GUN)",
+  "description": "Syntax highlighting for Neversoft's QScript, as written by the GUN Modding Tools.",
+  "version": "0.1.0",
+  "publisher": "gun-modding",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/anteroul/gun-modding.git",
+    "directory": "editors/vscode-qscript"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "qscript",
+    "neversoft",
+    "gun",
+    "modding"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "qscript",
+        "aliases": [
+          "QScript",
+          "qscript"
+        ],
+        "extensions": [
+          ".q"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "qscript",
+        "scopeName": "source.qscript",
+        "path": "./syntaxes/qscript.tmLanguage.json"
+      }
+    ]
+  }
+}
