@@ -15,15 +15,18 @@ script create_debug_mission_menu
 endscript
 
 
+// Same list on the right as MAIN, SIDE and the others. Those are filled by the
+// engine's AddMissionsToMenu, which can't ask before leaving the current game.
 script create_debug_mission_custom_menu
-    make_left_menu menu_struct=custom_missions_list title="CUSTOM" pad_back_script=create_debug_mission_menu helper_text_elements=default_helper_text
+    make_right_menu scrolling title="MISSIONS" debug=debug menu_struct=custom_missions_list
 endscript
 
 
 // Custom missions replace the hero with a throwaway one, so ask first, like
-// QUIT GAME does. NO goes back the same way as in that dialog.
+// QUIT GAME does.
 script create_custom_mission_dialog
-    FireEvent type=unfocus target=pause_left_menu
+    FireEvent type=unfocus target=pause_right_menu
+    DoScreenElementMorph id=pause_right_menu_anchor alpha=0 time=0.25
     DoScreenElementMorph {
     id=pause_menu_anchor
     alpha=0
@@ -35,7 +38,7 @@ script create_custom_mission_dialog
     buttons
     brief="LEAVE YOUR CURRENT GAME?"
     descrip="All progress since your last save will be lost. To continue your game afterwards, load it from the main menu. Start anyway?"
-    pad_back_script=pause_menu_quit_no
+    pad_back_script=custom_mission_dialog_no
     }
     create_fancy_message_menu_item { id=custom_dialog_yes
     text="YES"
@@ -46,12 +49,23 @@ script create_custom_mission_dialog
     create_fancy_message_menu_item { id=custom_dialog_no
     text="NO"
     hilite_scale= -0.6
-    pad_choose_script=pause_menu_quit_no
+    pad_choose_script=custom_mission_dialog_no
     pad_choose_params={ }
     default_focus
     }
     FireEvent type=focus target=fancy_message_dialog data={ child_id=custom_dialog_no }
     SetScreenElementLock id=fancy_message_anchor on
+endscript
+
+
+// pause_menu_quit_no, but back to the list on the right.
+script custom_mission_dialog_no
+    FireEvent type=unfocus target=fancy_message_dialog
+    HUD_close_fancy_message
+    DoScreenElementMorph id=pause_menu_anchor alpha=1 time=0.25
+    DoScreenElementMorph id=pause_right_menu_anchor alpha=1 time=0.25
+    SetAnalogStickActiveForMenus 1
+    FireEvent type=focus target=pause_right_menu
 endscript
 
 
