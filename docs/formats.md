@@ -256,3 +256,27 @@ patch replaces that sequence (`0x4c0c71`, 28 bytes) with a call to a cave at
 `0x634180` that warps to the client centre via `GetClientRect` +
 `ClientToScreen`. Source: [cursor_center_cave.asm](../patch/cursor_center_cave.asm).
 The device-switch code at `0x66e230` already centres correctly.
+
+### Input and menu bindings
+
+The input manager is at `[0x8490a0]`. Up to 10 pads are polled into
+`DIJOYSTATE2` blocks at `+0x4f8` (0x110 bytes each; `+0x4ec` holds one
+"connected" byte per slot). The pad scan (`0x66f330`) only opens the pad whose
+instance GUID matches the one saved under `Controls\Gamepads`, unless its
+argument is 1, which assigns any pad to a free slot.
+
+Bindings live in action sets, evaluated into an Xbox pad state by `0x66d380`:
+gameplay `[0x845f28]`, menus `[0x845538]` (active while `0x817f50` is set),
+text entry `[0x845f18]`. `0x66fd70(action, slot, device, code)` binds one
+input, with six slots per action. All are filled by `0x5f9280`.
+
+- Actions: `4` A, `5` B, `6` X, `7` Y, `0xc` Start, `0x18`-`0x1b` D-pad
+  up/down/left/right.
+- Devices: `1` keyboard (code = DirectInput scan code), `2` mouse, `3` first pad.
+- Pad codes: `1`/`2` X axis right/left, `3`/`4` Y axis down/up, `0x11`-`0x14`
+  POV right/left/down/up, `0x15 + n` button n.
+
+The stock menu set has Enter/Esc/arrows, pad buttons 0 and 1 and the POV hat,
+but no stick. The `menu-gamepad` patch adds the rest
+([menu_bindings_cave.asm](../patch/menu_bindings_cave.asm)) and wraps the pad
+scan ([pad_fallback_cave.asm](../patch/pad_fallback_cave.asm)).

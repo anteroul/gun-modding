@@ -98,7 +98,7 @@ directly. First make an unpacked copy, then patch and install that:
 
 ```sh
 gun exe unpack -o Gun.unpacked.exe          # ~10 s; runs the game's own unpacker under Wine/Proton
-gun exe patch Gun.unpacked.exe -o Gun.patched.exe   # all patch sets; or --set resolutions / windowed / cursor-lock
+gun exe patch Gun.unpacked.exe -o Gun.patched.exe   # all patch sets; or --set resolutions / windowed / cursor-lock / menu-gamepad
 gun exe install Gun.patched.exe             # original backed up to GUN/.gun-modding-backup/exe/
 gun exe restore                             # put the original back
 gun exe patches Gun.patched.exe             # list patch sets and whether they're applied
@@ -109,6 +109,7 @@ gun exe patches Gun.patched.exe             # list patch sets and whether they'r
 | `resolutions` | The options menu normally offers only 640×480, 800×600, 1024×768, 1280×960, 1280×1024 and 1600×1200. With the patch it lists every mode your display reports (≥ 640×480), including widescreen ones. |
 | `windowed` | Runs in a window with a title bar whose client area is exactly the chosen resolution. The game no longer minimizes when it loses focus or maximizes when it regains it. A resolution change from the menu should resize the window (from the code; not yet tried in-game). |
 | `cursor-lock` | During gameplay the game re-centres the cursor every frame at (width/2, height/2) in *screen* coordinates, which is only the window centre in fullscreen. This re-centres it on the window's client area instead, fixing aim drift in windowed mode. |
+| `menu-gamepad` | A selects, B goes back, and the left stick and D-pad move in menus. Works with a pad the game reads itself and with Steam Input's keyboard layouts for GUN (A=Space, B=Left Alt, stick=WASD, D-pad=G/T/Q/E); those keys now work in menus on a keyboard too, so Space selects instead of acting as Start. Also uses any connected pad when the one saved in the registry is missing. Gameplay bindings are unchanged. |
 
 `gun exe unpack` is Linux-only. It needs Proton from Steam (the newest one is
 picked automatically, or pass `--wine`) and uses `steam-run` on NixOS. It

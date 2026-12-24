@@ -396,6 +396,28 @@ const CLIENT_CENTER_WARP: [u8; 28] = [
     0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90,
 ];
 
+/// Third cave: extra bindings for the menu action set, assembled from
+/// `patch/menu_bindings_cave.asm`.
+pub const MENU_BINDINGS_CAVE_VA: u32 = 0x0063_4200;
+pub const MENU_BINDINGS_CAVE: [u8; 110] = [
+    0x56, 0xbe, 0x3a, 0x42, 0x63, 0x00, 0x0f, 0xb6, 0x46, 0x03, 0x50, 0x0f, 0xb6, 0x46, 0x02, 0x50,
+    0x0f, 0xb6, 0x46, 0x01, 0x50, 0x0f, 0xb6, 0x06, 0x50, 0x8b, 0x0d, 0x38, 0x55, 0x84, 0x00, 0x83,
+    0xc1, 0x18, 0xe8, 0x49, 0xbb, 0x03, 0x00, 0x83, 0xc6, 0x04, 0x81, 0xfe, 0x6e, 0x42, 0x63, 0x00,
+    0x72, 0xd4, 0x5e, 0x8b, 0x0d, 0x18, 0x5f, 0x84, 0x00, 0xc3, 0x05, 0x02, 0x01, 0x38, 0x18, 0x02,
+    0x01, 0x11, 0x19, 0x02, 0x01, 0x1f, 0x1a, 0x02, 0x01, 0x1e, 0x1b, 0x02, 0x01, 0x20, 0x18, 0x03,
+    0x01, 0x22, 0x19, 0x03, 0x01, 0x14, 0x1a, 0x03, 0x01, 0x10, 0x1b, 0x03, 0x01, 0x12, 0x18, 0x04,
+    0x03, 0x04, 0x19, 0x04, 0x03, 0x03, 0x1a, 0x04, 0x03, 0x02, 0x1b, 0x04, 0x03, 0x01,
+];
+
+/// Fourth cave: use any gamepad when the saved one is missing, assembled from
+/// `patch/pad_fallback_cave.asm`.
+pub const PAD_FALLBACK_CAVE_VA: u32 = 0x0063_42a0;
+pub const PAD_FALLBACK_CAVE: [u8; 34] = [
+    0x56, 0x89, 0xce, 0xff, 0x74, 0x24, 0x08, 0xe8, 0x84, 0xb0, 0x03, 0x00, 0x80, 0xbe, 0xec, 0x04,
+    0x00, 0x00, 0x00, 0x75, 0x09, 0x6a, 0x01, 0x89, 0xf1, 0xe8, 0x72, 0xb0, 0x03, 0x00, 0x5e, 0xc2,
+    0x04, 0x00,
+];
+
 pub const PATCH_SETS: &[PatchSet] = &[
     PatchSet {
         name: "resolutions",
@@ -479,6 +501,42 @@ pub const PATCH_SETS: &[PatchSet] = &[
                 orig: &SCREEN_CENTER_WARP,
                 new: &CLIENT_CENTER_WARP,
                 what: "re-centre the cursor on the window, not on screen (width/2, height/2), each gameplay frame",
+            },
+        ],
+    },
+    PatchSet {
+        name: "menu-gamepad",
+        description: "use a gamepad in menus: A selects, B goes back, stick/D-pad move (also through Steam Input keyboard layouts)",
+        patches: &[
+            Patch {
+                va: MENU_BINDINGS_CAVE_VA,
+                orig: &[0xcc; MENU_BINDINGS_CAVE.len()], // int3 padding
+                new: &MENU_BINDINGS_CAVE,
+                what: "add a routine that binds the pad's keys and left stick in menus (code cave)",
+            },
+            Patch {
+                va: PAD_FALLBACK_CAVE_VA,
+                orig: &[0xcc; PAD_FALLBACK_CAVE.len()], // int3 padding
+                new: &PAD_FALLBACK_CAVE,
+                what: "add a pad scan that falls back to any connected gamepad (code cave)",
+            },
+            Patch {
+                va: 0x005f_939c,
+                orig: &[0x6a, 0x00, 0x6a, 0x0c], // menu: bind Space to slot 0 of Start
+                new: &[0x6a, 0x02, 0x6a, 0x04],  // slot 2 of A
+                what: "Space (pad A in Steam Input layouts) selects in menus instead of acting as Start",
+            },
+            Patch {
+                va: 0x005f_94d5,
+                orig: &[0x8b, 0x0d, 0x18, 0x5f, 0x84, 0x00], // mov ecx,[845f18], after the menu bindings
+                new: &[0xe8, 0x26, 0xad, 0x03, 0x00, 0x90], // call MENU_BINDINGS_CAVE_VA
+                what: "add the extra menu bindings after the game's own",
+            },
+            Patch {
+                va: 0x005f_929b,
+                orig: &[0xe8, 0x90, 0x60, 0x07, 0x00], // call the pad scan
+                new: &[0xe8, 0x00, 0xb0, 0x03, 0x00], // call PAD_FALLBACK_CAVE_VA
+                what: "use any connected gamepad when the saved one is missing",
             },
         ],
     },
@@ -582,6 +640,33 @@ mod tests {
         let rel = i32::from_le_bytes(CLIENT_CENTER_WARP[1..5].try_into().unwrap());
         assert_eq!((0x004c_0c71i64 + 5 + rel as i64) as u32, CURSOR_CAVE_VA);
         assert!(CAVE_VA + WINDOW_SIZE_CAVE.len() as u32 <= CURSOR_CAVE_VA);
+    }
+
+    #[test]
+    fn menu_gamepad_call_targets() {
+        let set = patch_set("menu-gamepad").unwrap();
+        for (site, cave) in [
+            (0x005f_94d5u32, MENU_BINDINGS_CAVE_VA),
+            (0x005f_929b, PAD_FALLBACK_CAVE_VA),
+        ] {
+            let p = set.patches.iter().find(|p| p.va == site).unwrap();
+            let rel = i32::from_le_bytes(p.new[1..5].try_into().unwrap());
+            assert_eq!((site as i64 + 5 + rel as i64) as u32, cave);
+        }
+    }
+
+    #[test]
+    fn caves_dont_overlap() {
+        let mut caves = [
+            (CAVE_VA, WINDOW_SIZE_CAVE.len()),
+            (CURSOR_CAVE_VA, CURSOR_CENTER_CAVE.len()),
+            (MENU_BINDINGS_CAVE_VA, MENU_BINDINGS_CAVE.len()),
+            (PAD_FALLBACK_CAVE_VA, PAD_FALLBACK_CAVE.len()),
+        ];
+        caves.sort();
+        for w in caves.windows(2) {
+            assert!(w[0].0 + w[0].1 as u32 <= w[1].0);
+        }
     }
 
     #[test]
