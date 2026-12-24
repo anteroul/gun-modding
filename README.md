@@ -148,6 +148,11 @@ gun exe patches Gun.patched.exe             # list patch sets and whether they'r
 | `cursor-lock` | During gameplay the game re-centres the cursor every frame at (width/2, height/2) in *screen* coordinates, which is only the window centre in fullscreen. This re-centres it on the window's client area instead, fixing aim drift in windowed mode. |
 | `menu-gamepad` | A selects, B goes back, and the left stick and D-pad move in menus. Works with a pad the game reads itself and with Steam Input's keyboard layouts for GUN (A=Space, B=Left Alt, stick=WASD, D-pad=G/T/Q/E); those keys now work in menus on a keyboard too, so Space selects instead of acting as Start. Also uses any connected pad when the one saved in the registry is missing. Gameplay bindings are unchanged. |
 
+**Using gamescope?** Pick a Gamepad layout in Steam's controller settings.
+With a keyboard-style layout, the controller may work in the Steam overlay but
+not in the game: Steam sends those keys to the desktop's display, not to
+gamescope's.
+
 `gun exe unpack` is Linux-only. It needs Proton from Steam (the newest one is
 picked automatically, or pass `--wine`) and uses `steam-run` on NixOS. It
 uses a scratch Wine prefix in `~/.cache/gun-modding/` and never touches the
