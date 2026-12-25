@@ -1,0 +1,212 @@
+//! Applying and restoring custom missions, on a tiny made-up game folder.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use gunfmt::modding::{self, Backup};
+use gunfmt::pak::{last_key, Entry, Pak};
+use gunfmt::qb::{QbFile, Value};
+use gunfmt::{game, qbkey, text};
+
+struct Dir(PathBuf);
+
+impl Dir {
+    fn new(name: &str) -> Dir {
+        let d = std::env::temp_dir().join(format!("gunfmt-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        Dir(d)
+    }
+    fn put(&self, path: &str, data: impl AsRef<[u8]>) {
+        let p = self.0.join(path);
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, data).unwrap();
+    }
+    fn mods(&self, names: &[&str]) -> Vec<PathBuf> {
+        names.iter().map(|n| self.0.join("mods").join(n)).collect()
+    }
+}
+
+impl Drop for Dir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+const LINKS: &str = "data/scripts/game/mission.qb.xbx";
+
+/// A game with one mission (m_stock), the loader, and two mission mods.
+fn setup(name: &str) -> Dir {
+    let d = Dir::new(name);
+    let links = text::compile("missionlinks = { m_stock = { text = \"STOCK\" } }").unwrap();
+    d.put(LINKS, links.write());
+    let entry = |kind, data: &[u8]| Entry {
+        kind,
+        name_a: 0x1234,
+        pak_a: 0,
+        name_b: 0,
+        pak_b: 0,
+        flags: 0,
+        name: None,
+        data: data.to_vec(),
+    };
+    let stock = Pak {
+        entries: vec![entry(qbkey(".geom"), b"geometry")],
+        last: entry(last_key(), &Pak::standard_trailer()),
+        split: false,
+        table_pad: Vec::new(),
+    };
+    for detail in ["missionshi", "missionslo"] {
+        d.put(
+            &format!("data/{detail}/M_Stock/m_stock.pak.xbx"),
+            stock.write().unwrap().0,
+        );
+    }
+    d.put(
+        "mods/custom-missions/scripts/game/mission.q",
+        "custom_missions_list = [ ]",
+    );
+    for m in ["one", "two"] {
+        d.put(
+            &format!("mods/{m}/mod.txt"),
+            "Test\nrequires: custom-missions\n",
+        );
+        let dir = format!("mods/{m}/custom/m_{m}");
+        d.put(
+            &format!("{dir}/mission.q"),
+            format!("mission = {{ text = \"{m}\" start_zone = \"z\" assets_from = \"m_stock\" }}"),
+        );
+        d.put(
+            &format!("{dir}/nodes.q"),
+            format!("nodes = [ {{ name = m_{m}_start }} ]"),
+        );
+        d.put(
+            &format!("{dir}/scripts.q"),
+            format!("m_{m}_checkpoints = {{ a = {{ run = go }} }}\nscript go\nendscript\n"),
+        );
+    }
+    d
+}
+
+fn snapshot(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+    game::files(dir)
+        .unwrap()
+        .into_iter()
+        .map(|p| (p.clone(), fs::read(p).unwrap()))
+        .collect()
+}
+
+fn global(q: &QbFile, name: &str) -> Option<Value> {
+    let i = q.items.iter().find(|i| i.name == qbkey(name))?;
+    Some(i.value.clone())
+}
+
+#[test]
+fn apply_and_restore() {
+    let d = setup("apply");
+    let before = snapshot(&d.0.join("data"));
+    let mods = modding::load_all(&d.mods(&["one", "two"])).unwrap();
+    let order: Vec<_> = mods.iter().map(|m| m.name.as_str()).collect();
+    assert_eq!(order, ["custom-missions", "one", "two"]);
+    assert!(modding::conflicts(&mods).is_empty());
+
+    modding::apply(&d.0, &mods, true).unwrap();
+    assert_eq!(snapshot(&d.0.join("data")), before, "dry run wrote files");
+
+    // Twice: the second time starts over from the originals.
+    for _ in 0..2 {
+        modding::apply(&d.0, &mods, false).unwrap();
+        let q = QbFile::parse(&fs::read(d.0.join(LINKS)).unwrap()).unwrap();
+        let Some(Value::Array(list)) = global(&q, "custom_missions_list") else {
+            panic!()
+        };
+        assert_eq!(list.items.len(), 2);
+        let Some(Value::Struct(links)) = global(&q, "missionlinks") else {
+            panic!()
+        };
+        let keys: Vec<u32> = links.items.iter().map(|(k, _)| *k).collect();
+        assert_eq!(keys, ["m_stock", "m_one", "m_two"].map(qbkey));
+    }
+    // Still fine while the missions are installed.
+    modding::apply(&d.0, &mods, true).unwrap();
+
+    let p = game::read_pak(&d.0.join("data/missionshi/m_one/m_one.pak.xbx")).unwrap();
+    assert_eq!(p.entries[0].data, b"geometry");
+    let member = |n: &str| {
+        let i = p.find(&format!("missions\\m_one\\{n}.qb.xbx")).unwrap();
+        QbFile::parse(&p.entries[i].data).unwrap()
+    };
+    for n in ["", "_SortedNames", "_SortedIndices"] {
+        assert!(global(&member("m_one"), &format!("m_one_NodeArray{n}")).is_some());
+    }
+    for n in ["m_one_INIT", "m_one_DEINIT", "m_one_startup", "go"] {
+        assert!(global(&member("m_one_scripts"), n).is_some(), "{n}");
+    }
+    assert!(d
+        .0
+        .join("data/missionslo/m_two/m_two_text.pak.xbx")
+        .is_file());
+
+    let (_, skipped) = Backup::open(&d.0).unwrap().restore().unwrap();
+    assert_eq!(skipped, 0);
+    assert_eq!(snapshot(&d.0.join("data")), before);
+    assert!(!d.0.join("data/missionshi/m_one").exists());
+    assert!(!d.0.join(modding::BACKUP_DIR).exists());
+}
+
+#[test]
+fn mistakes_are_reported() {
+    let d = setup("mistakes");
+    let err = |mods: &[&str]| match modding::load_all(&d.mods(mods)) {
+        Err(e) => e.to_string(),
+        Ok(m) => modding::apply(&d.0, &m, true).err().unwrap().to_string(),
+    };
+
+    d.put("mods/a/mod.txt", "A\nrequires: nothing\n");
+    d.put("mods/a/scripts/game/mission.q", "x = 1");
+    assert!(err(&["a"]).contains("requires the mod nothing"));
+
+    d.put("mods/a/mod.txt", "A\nrequires: b\n");
+    d.put("mods/b/mod.txt", "B\nrequires: a\n");
+    d.put("mods/b/scripts/game/mission.q", "x = 2");
+    assert!(err(&["a"]).contains("require each other"));
+
+    // No loader
+    d.put("mods/one/mod.txt", "One");
+    assert!(err(&["one"]).contains("requires: custom-missions"));
+
+    // Same mission twice, and one the game already has
+    let copy = |from: &str, to: &str| {
+        for f in ["mission.q", "nodes.q", "scripts.q"] {
+            let src = fs::read(d.0.join("mods").join(from).join(f)).unwrap();
+            let src = String::from_utf8(src).unwrap();
+            d.put(
+                &format!("mods/{to}/{f}"),
+                src.replace("m_two_", &format!("{}_", to.rsplit('/').next().unwrap())),
+            );
+        }
+        d.put(
+            &format!("mods/{}/mod.txt", to.split('/').next().unwrap()),
+            "X\nrequires: custom-missions\n",
+        );
+    };
+    copy("two/custom/m_two", "dup/custom/m_two");
+    assert!(err(&["two", "dup"]).contains("both add a mission called m_two"));
+    copy("two/custom/m_two", "taken/custom/m_stock");
+    assert!(err(&["taken"]).contains("already has a mission called m_stock"));
+}
+
+#[test]
+fn conflicts_are_named() {
+    let d = setup("conflicts");
+    for m in ["a", "b"] {
+        d.put(
+            &format!("mods/{m}/scripts/game/mission.q"),
+            "Some_Value = 1",
+        );
+    }
+    let mods = modding::load_all(&d.mods(&["a", "b"])).unwrap();
+    let c = modding::conflicts(&mods);
+    assert_eq!(c.len(), 1);
+    assert!(c[0].contains("a and b both replace Some_Value"), "{}", c[0]);
+}

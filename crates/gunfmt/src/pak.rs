@@ -229,8 +229,8 @@ impl Pak {
 
 /// Known entry type extensions (the type field is `qbkey(ext)`).
 pub const KNOWN_EXTS: &[&str] = &[
-    ".qb", ".mqb", ".sqb", ".dbg", ".tex", ".img", ".col", ".mdl", ".skin", ".ske", ".geom",
-    ".fam", ".ska", ".fnt", ".nav", ".shd", ".scn", ".cas", ".anim", ".wad", ".bnx",
+    ".qb", ".mqb", ".nqb", ".sqb", ".dbg", ".tex", ".img", ".col", ".mdl", ".skin", ".ske",
+    ".geom", ".fam", ".ska", ".fnt", ".nav", ".shd", ".scn", ".cas", ".anim", ".wad", ".bnx",
 ];
 
 pub fn kind_ext(kind: u32) -> Option<&'static str> {

@@ -18,7 +18,12 @@ endscript
 // Same list on the right as MAIN, SIDE and the others. Those are filled by the
 // engine's AddMissionsToMenu, which can't ask before leaving the current game.
 script create_debug_mission_custom_menu
-    make_right_menu scrolling title="MISSIONS" debug=debug menu_struct=custom_missions_list
+    GetArraySize custom_missions_list
+    if (<array_size>=0)
+        make_right_menu scrolling title="MISSIONS" debug=debug menu_struct=custom_missions_none
+    else
+        make_right_menu scrolling title="MISSIONS" debug=debug menu_struct=custom_missions_list
+    endif
 endscript
 
 

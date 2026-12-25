@@ -1,7 +1,7 @@
 // SAVE GAME does nothing in a custom mission: its hero is a throwaway one.
 script create_save_menu
     GetMissionName
-    if (<mission>=m_test)
+    if StructureContains structure=(missionlinks.<mission>) custom_mission
         show_not_implemented
         return
     endif

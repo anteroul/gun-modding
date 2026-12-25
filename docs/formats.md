@@ -194,7 +194,33 @@ endscript
 - `@*N` sets a random branch's weight.
 - Comments: `//` or `;` to end of line.
 - Mod patch files only: `name = #merge { ... }` updates fields of an
-  existing struct instead of replacing it.
+  existing struct instead of replacing it, and `name = #append [ ... ]` adds
+  to the end of an existing array.
+
+## Missions
+
+`CreateMissionMap` (`0x534450`) walks every entry of `missionlinks` at
+startup and opens `missionshi/<folder>/<name>.pak.xbx` (or `missionslo`) to
+get its size; `mission_sizes_xbx` isn't consulted there. `<name>` is the
+entry's `name` field, lowercased, and `<folder>` is the same cut at `_intro`.
+Names with `.cut` are skipped. So a new folder plus a new `missionlinks` entry
+is a new mission.
+
+From the name the game also derives:
+
+- `<name>_text.pak.xbx`, loaded separately, with the mission's texts
+- `<name>_NodeArray`, with `_SortedNames` (ordered by checksum) and
+  `_SortedIndices` for finding nodes by name
+- `<name>_INIT` and `<name>_DEINIT`, run on load, unload and restart
+- `<name>_Checkpoints`: `EndRestartMission` (`0x535360`) reads this global
+  directly, and crashes if it doesn't exist
+- `<name>_RegisterMissionOrders`, if it exists
+
+In the main archive the node array has type `.nqb` and the scripts `.sqb`.
+Field 0x10 is `qbkey("mission")` in every mission archive looked at. Field
+0x14 is `qbkey("c:\gun\data\" + path)` *with* `.xbx`. Character models are
+also in this archive: creating a character whose model isn't there crashes at
+`0x4c2740`.
 
 ## Gun.exe
 

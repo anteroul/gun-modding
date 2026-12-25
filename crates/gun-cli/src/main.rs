@@ -184,17 +184,20 @@ fn main() -> Result<()> {
         }
         Cmd::Mod(ModCmd::Apply { mods, dry_run }) => {
             let dir = game_dir(cli.game_dir)?;
-            let loaded: Vec<_> = mods
-                .iter()
-                .map(|m| modding::Mod::load(m))
-                .collect::<Result<_, _>>()?;
+            let loaded = modding::load_all(&mods)?;
             for m in &loaded {
                 let desc = if m.description.is_empty() {
                     String::new()
                 } else {
                     format!(" - {}", m.description)
                 };
-                eprintln!("mod {}{desc}: {} patch file(s)", m.name, m.patches.len());
+                eprintln!("mod {}{desc}", m.name);
+                for ms in &m.missions {
+                    eprintln!("  mission {}", ms.id);
+                }
+            }
+            for c in modding::conflicts(&loaded) {
+                eprintln!("warning: {c}");
             }
             let changes = modding::apply(&dir, &loaded, dry_run)?;
             for c in &changes {
@@ -228,6 +231,9 @@ fn main() -> Result<()> {
                 println!("applied: {}", b.mods.join(", "));
                 for f in b.written.keys() {
                     println!("  modified {f}");
+                }
+                for f in b.created.keys() {
+                    println!("  added {f}");
                 }
             }
         }

@@ -35,7 +35,7 @@ script create_main_menu fade_in=1 from_attract_mode=0
     hero:heroinfo_getmainmission
     // Custom missions run on a throwaway hero. Drop it on the way back here,
     // so the menu never offers to continue or save it over real progress.
-    if (<main_mission>=m_test)
+    if StructureContains structure=(missionlinks.<main_mission>) custom_mission
         hero:initialize_hero_new_game
         <main_mission>=m_mainmenu
     endif
@@ -333,11 +333,9 @@ script main_menu_elements
 endscript
 
 
-// The missions listed under CUSTOM MISSIONS in the main menu, and under
-// GUN > MISSIONS > CUSTOM in the pause options (see pausemenu.q).
-// To list another one, add a line here.
-custom_missions_list = [
-    { id=custom_mission_dodge text="SHOWDOWN" pad_choose_script=custom_mission_choose pad_choose_params={ mission_pak=m_test } hilite_scale=1.7 }
+// What to show when there are none.
+custom_missions_none = [
+    { id=custom_mission_none text="NONE INSTALLED" pad_choose_script=NullScript pad_choose_params={ } hilite_scale=1.7 }
 ]
 
 script main_menu_goto_custom
@@ -365,7 +363,12 @@ script create_custom_missions_menu
     replace_handlers
     }
     fadetoblack off time=0.0 alpha=0.0
-    make_left_menu menu_struct=custom_missions_list helper_text_elements=default_helper_text title="CUSTOM"
+    GetArraySize custom_missions_list
+    if (<array_size>=0)
+        make_left_menu menu_struct=custom_missions_none helper_text_elements=default_helper_text title="CUSTOM"
+    else
+        make_left_menu menu_struct=custom_missions_list helper_text_elements=default_helper_text title="CUSTOM"
+    endif
     SetScreenElementProps { id=pause_left_menu
     event_handlers=[ { pad_back exit_options_menu params={ FromMainMenu } } ]
     replace_handlers
@@ -380,7 +383,7 @@ script custom_mission_choose
         spawnscriptlater noqbid custom_mission_launch params={ mission_pak=<mission_pak> }
     else
         GetMissionName
-        if (<mission>=m_test)
+        if StructureContains structure=(missionlinks.<mission>) custom_mission
             // already on the throwaway hero: nothing to lose
             spawnscriptlater noqbid custom_mission_launch_paused params={ mission_pak=<mission_pak> }
         else
@@ -416,24 +419,4 @@ script custom_mission_new_hero
         Inventory_Give_Weapons weapons=(missionlinks.<mission_pak>.custom_items)
     endif
     hero:herohealth_reset
-endscript
-
-
-// Missions spawn this with noqbid when they're won: it outlives their pak.
-script custom_mission_complete
-    SetGlobalFlag flag=STATE_MISSION_COMPLETE
-    kill_start_key_binding
-    pausegame
-    root_window:settags awards_finished=false
-    HUD_mission_success
-    begin
-        root_window:getsingletag awards_finished
-        if (<awards_finished>=true)
-            break
-        endif
-        wait 5 gameframes
-    repeat
-    fadetoblack on time=0 alpha=1
-    create_main_menu
-    fadetoblack off time=0
 endscript

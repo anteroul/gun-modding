@@ -1,0 +1,2 @@
+Custom mission: the smallest one that works. Copy it to start your own.
+requires: custom-missions

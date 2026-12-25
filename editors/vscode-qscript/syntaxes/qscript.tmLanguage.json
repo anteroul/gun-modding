@@ -252,7 +252,7 @@
     "directives": {
       "patterns": [
         {
-          "match": "(?i)#(?:fileid|merge|rawscript|raw)\\b",
+          "match": "(?i)#(?:fileid|merge|append|rawscript|raw)\\b",
           "name": "keyword.control.directive.qscript"
         }
       ]

@@ -733,7 +733,8 @@ impl<'a> Lexer<'a> {
 struct Parser {
     toks: Vec<(Lx, usize)>,
     i: usize,
-    /// Names of globals written as `name = #merge { ... }` (patch files only).
+    /// Names of globals written as `name = #merge { ... }` or
+    /// `name = #append [ ... ]` (patch files only).
     merges: Vec<u32>,
 }
 
@@ -1063,13 +1064,21 @@ impl Parser {
                 Lx::Ident(_) | Lx::Key(_) => {
                     let name = self.name()?;
                     self.expect_punct("=")?;
-                    if *self.peek() == Lx::Directive("merge".into()) {
+                    let mode = match self.peek() {
+                        Lx::Directive(d) if d == "merge" || d == "append" => Some(d.clone()),
+                        _ => None,
+                    };
+                    if mode.is_some() {
                         self.bump();
                         self.merges.push(name);
                     }
                     let value = self.value()?;
-                    if self.merges.last() == Some(&name) && !matches!(value, Value::Struct(_)) {
-                        return Err(self.err("#merge needs a { struct }"));
+                    match (mode.as_deref(), &value) {
+                        (None, _)
+                        | (Some("merge"), Value::Struct(_))
+                        | (Some("append"), Value::Array(_)) => {}
+                        (Some("merge"), _) => return Err(self.err("#merge needs a { struct }")),
+                        _ => return Err(self.err("#append needs an [ array ]")),
                     }
                     q.items.push(Item {
                         name,
@@ -1088,14 +1097,23 @@ pub fn compile(src: &str) -> Result<QbFile> {
     let (q, merges) = compile_patch(src)?;
     if !merges.is_empty() {
         return Err(Error::Format(
-            "#merge is only allowed in mod patch files".into(),
+            "#merge and #append are only allowed in mod patch files".into(),
         ));
     }
     Ok(q)
 }
 
-/// Compile a mod patch file. Also returns the globals marked `#merge`,
-/// whose struct fields should be merged into the existing value instead of
+/// Read a `.q` file: UTF-8, or Latin-1 like the game's own text.
+pub fn read_source(path: &std::path::Path) -> Result<String> {
+    let src = std::fs::read(path).map_err(|e| Error::Format(format!("{}: {e}", path.display())))?;
+    Ok(
+        String::from_utf8(src)
+            .unwrap_or_else(|e| e.as_bytes().iter().map(|&b| b as char).collect()),
+    )
+}
+
+/// Compile a mod patch file. Also returns the globals marked `#merge` or
+/// `#append`, which add to the existing struct or array instead of
 /// replacing it.
 pub fn compile_patch(src: &str) -> Result<(QbFile, Vec<u32>)> {
     let mut lx = Lexer {

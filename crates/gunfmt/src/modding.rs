@@ -2,29 +2,33 @@
 //!
 //! ```text
 //! mods/my-mod/
-//!   mod.txt                       optional, first line is shown as a description
+//!   mod.txt                       optional, first line is shown as a description;
+//!                                 `requires: a, b` names mods to apply first
 //!   scripts/gun_params.q          patches scripts\gun_params.qb.xbx
 //!   scripts/game/weapons.q        patches scripts\game\weapons.qb.xbx
+//!   custom/m_example/             a custom mission, see [`crate::mission`]
 //! ```
 //!
 //! A patch file only needs the globals and scripts it changes. Each one
 //! replaces the item with the same name in *every* copy of the target file:
 //! the loose file under `data/` and members of every archive (hi/lo detail
 //! and the language variants of `qb.pak`). Names that don't exist yet are
-//! appended.
+//! appended. `#merge` and `#append` add to an existing struct or array.
 //!
 //! Applying always starts from pristine files: originals are copied to
 //! `<game>/.gun-modding-backup/files/` the first time they're touched, and
-//! restored before each apply and on `restore`.
+//! restored before each apply and on `restore`. Files that a mod adds are
+//! deleted at the same points.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::game::{self, file_id_name, is_archive};
+use crate::mission::{self, Mission};
 use crate::pak::Pak;
 use crate::qb::{QbFile, Value};
-use crate::{text, Error, Result};
+use crate::{qbkey, text, Error, Result};
 
 pub const BACKUP_DIR: &str = ".gun-modding-backup";
 const STATE_FILE: &str = "state.txt";
@@ -53,14 +57,17 @@ pub struct Patch {
     pub target: String,
     pub source: PathBuf,
     pub qb: QbFile,
-    /// Globals whose struct fields are merged rather than replaced.
+    /// Structs (or arrays) that are added to rather than replaced.
     pub merges: Vec<u32>,
 }
 
 pub struct Mod {
     pub name: String,
     pub description: String,
+    /// Mods that have to be applied before this one.
+    pub requires: Vec<String>,
     pub patches: Vec<Patch>,
+    pub missions: Vec<Mission>,
 }
 
 impl Mod {
@@ -69,13 +76,42 @@ impl Mod {
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_else(|| dir.display().to_string());
-        let description = fs::read_to_string(dir.join("mod.txt"))
-            .ok()
-            .and_then(|s| s.lines().next().map(str::to_string))
-            .unwrap_or_default();
+        let info = fs::read_to_string(dir.join("mod.txt")).unwrap_or_default();
+        let description = info.lines().next().unwrap_or_default().to_string();
+        let requires = info
+            .lines()
+            .skip(1)
+            .filter_map(|l| l.trim().strip_prefix("requires:"))
+            .flat_map(|l| l.split(','))
+            .map(|m| m.trim().to_string())
+            .filter(|m| !m.is_empty())
+            .collect();
         let mut patches = Vec::new();
+        let mut missions = Vec::new();
+        let custom = dir.join(mission::DIR);
+        if custom.is_dir() {
+            let mut dirs = fs::read_dir(&custom)
+                .and_then(|d| {
+                    d.map(|e| e.map(|e| e.path()))
+                        .collect::<std::io::Result<Vec<PathBuf>>>()
+                })
+                .map_err(io(&custom))?;
+            dirs.retain(|d| d.is_dir());
+            dirs.sort();
+            for d in dirs {
+                let m = Mission::load(&d)?;
+                let (qb, merges) = m.registration();
+                patches.push(Patch {
+                    target: mission::LINKS_FILE.to_string(),
+                    source: d.join("mission.q"),
+                    qb,
+                    merges,
+                });
+                missions.push(m);
+            }
+        }
         for f in game::files(dir).map_err(io(dir))? {
-            if f.extension().is_none_or(|e| e != "q") {
+            if f.extension().is_none_or(|e| e != "q") || f.starts_with(&custom) {
                 continue;
             }
             let rel = f
@@ -84,9 +120,7 @@ impl Mod {
                 .to_string_lossy()
                 .replace('\\', "/");
             let target = format!("{}.qb.xbx", rel.strip_suffix(".q").unwrap()).replace('/', "\\");
-            let src = fs::read(&f).map_err(io(&f))?;
-            let src: String = String::from_utf8(src.clone())
-                .unwrap_or_else(|_| src.iter().map(|&b| b as char).collect());
+            let src = text::read_source(&f)?;
             let (qb, merges) = text::compile_patch(&src)
                 .map_err(|e| Error::Format(format!("{}: {e}", f.display())))?;
             patches.push(Patch {
@@ -105,13 +139,85 @@ impl Mod {
         Ok(Mod {
             name,
             description,
+            requires,
             patches,
+            missions,
         })
     }
 }
 
+/// Load mods in the order given, each one after the mods it requires. Those
+/// are looked up in the same folder as the mod that needs them.
+pub fn load_all(dirs: &[PathBuf]) -> Result<Vec<Mod>> {
+    fn visit(dir: &Path, mods: &mut Vec<Mod>, open: &mut Vec<String>) -> Result<()> {
+        // Resolves names like "." and ".." too.
+        let dir = &dir.canonicalize().map_err(io(dir))?;
+        let m = Mod::load(dir)?;
+        if mods.iter().any(|x| x.name == m.name) {
+            return Ok(());
+        }
+        if open.contains(&m.name) {
+            return Err(Error::Format(format!(
+                "mods require each other: {} -> {}",
+                open.join(" -> "),
+                m.name
+            )));
+        }
+        open.push(m.name.clone());
+        for r in &m.requires {
+            let d = dir.with_file_name(r);
+            if !d.is_dir() {
+                return Err(Error::Format(format!(
+                    "{} requires the mod {r}, which isn't at {}",
+                    m.name,
+                    d.display()
+                )));
+            }
+            visit(&d, mods, open)?;
+        }
+        open.pop();
+        mods.push(m);
+        Ok(())
+    }
+    let mut mods = Vec::new();
+    for d in dirs {
+        visit(d, &mut mods, &mut Vec::new())?;
+    }
+    Ok(mods)
+}
+
+/// Globals and scripts that more than one mod replaces: only the last one
+/// takes effect.
+pub fn conflicts(mods: &[Mod]) -> Vec<String> {
+    let mut seen: HashMap<(String, u32), &str> = HashMap::new();
+    let mut out = Vec::new();
+    for m in mods {
+        for p in &m.patches {
+            for i in p.qb.items.iter().filter(|i| !p.merges.contains(&i.name)) {
+                let Some(first) = seen.insert((norm(&p.target), i.name), &m.name) else {
+                    continue;
+                };
+                if first == m.name {
+                    continue;
+                }
+                let src = text::read_source(&p.source).unwrap_or_default();
+                let name = src
+                    .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                    .find(|w| qbkey(w) == i.name)
+                    .map_or_else(|| format!("{:#010x}", i.name), str::to_string);
+                out.push(format!(
+                    "{first} and {} both replace {name} in {}; using {}'s",
+                    m.name, p.target, m.name
+                ));
+            }
+        }
+    }
+    out
+}
+
 /// Merge `patch` into `target` item by item. Items named in `merges`
-/// update individual fields of an existing struct instead of replacing it.
+/// update fields of an existing struct, or add to the end of an existing
+/// array, instead of replacing it.
 pub fn merge(target: &mut QbFile, patch: &Patch) -> Result<(usize, usize)> {
     let target_path = patch.target.as_str();
     let merges = &patch.merges;
@@ -129,25 +235,48 @@ pub fn merge(target: &mut QbFile, patch: &Patch) -> Result<(usize, usize)> {
         let slot = target.items.iter_mut().find(|x| x.name == it.name);
         match (slot, merges.contains(&it.name)) {
             (Some(slot), true) => {
-                let (Value::Struct(dst), Value::Struct(src)) = (&mut slot.value, &it.value) else {
-                    return Err(Error::Format(format!(
-                        "#merge target {:#010x} in {target_path} isn't a struct",
-                        it.name
-                    )));
-                };
-                for (k, v) in &src.items {
-                    match dst.items.iter_mut().find(|(dk, _)| *k != 0 && dk == k) {
-                        Some(field) => field.1 = v.clone(),
-                        None => dst.items.push((*k, v.clone())),
+                match (&mut slot.value, &it.value) {
+                    (Value::Struct(dst), Value::Struct(src)) => {
+                        for (k, v) in &src.items {
+                            match dst.items.iter_mut().find(|(dk, _)| *k != 0 && dk == k) {
+                                Some(field) => field.1 = v.clone(),
+                                None => dst.items.push((*k, v.clone())),
+                            }
+                        }
+                    }
+                    (Value::Array(dst), Value::Array(src)) => {
+                        if dst.items.is_empty() {
+                            dst.elem_type = src.elem_type;
+                        } else if !src.items.is_empty() && dst.elem_type != src.elem_type {
+                            return Err(Error::Format(format!(
+                                "#append target {:#010x} in {target_path} holds another type",
+                                it.name
+                            )));
+                        }
+                        dst.items.extend(src.items.iter().cloned());
+                    }
+                    (_, src) => {
+                        let (d, t) = match src {
+                            Value::Struct(_) => ("#merge", "a struct"),
+                            _ => ("#append", "an array"),
+                        };
+                        return Err(Error::Format(format!(
+                            "{d} target {:#010x} in {target_path} isn't {t}",
+                            it.name
+                        )));
                     }
                 }
                 replaced += 1;
             }
             (None, true) => {
-                return Err(Error::Format(format!(
-                    "#merge target {:#010x} doesn't exist in {target_path}",
-                    it.name
-                )))
+                return Err(Error::Format(if it.name == qbkey(mission::REGISTRY) {
+                    "custom missions need the custom-missions mod: add `requires: custom-missions` to mod.txt".into()
+                } else {
+                    format!(
+                        "#merge or #append target {:#010x} doesn't exist in {target_path}",
+                        it.name
+                    )
+                }))
             }
             (Some(slot), false) => {
                 *slot = it;
@@ -169,6 +298,8 @@ pub struct Index {
     pub loose: HashMap<String, Vec<PathBuf>>,
     /// normalised member path -> archives containing it (relative to data/)
     pub archived: HashMap<String, Vec<PathBuf>>,
+    /// every archive (relative to data/)
+    pub archives: Vec<PathBuf>,
 }
 
 impl Index {
@@ -178,6 +309,7 @@ impl Index {
             let rel = f.strip_prefix(data_dir).unwrap().to_path_buf();
             let rel_s = rel.to_string_lossy().to_string();
             if is_archive(&f) {
+                ix.archives.push(rel.clone());
                 let Ok(p) = game::read_pak(&f) else { continue };
                 for n in p.entries.iter().filter_map(|e| e.name.as_deref()) {
                     ix.archived.entry(norm(n)).or_default().push(rel.clone());
@@ -196,6 +328,8 @@ pub struct Backup {
     data_dir: PathBuf,
     /// relative path -> hash of the bytes we last wrote
     pub written: BTreeMap<String, u64>,
+    /// same, for files that aren't part of the game
+    pub created: BTreeMap<String, u64>,
     pub mods: Vec<String>,
 }
 
@@ -206,17 +340,25 @@ impl Backup {
             root,
             data_dir: game_dir.join("data"),
             written: BTreeMap::new(),
+            created: BTreeMap::new(),
             mods: Vec::new(),
         };
         if let Ok(s) = fs::read_to_string(b.root.join(STATE_FILE)) {
             for line in s.lines() {
                 if let Some(m) = line.strip_prefix("mod\t") {
                     b.mods.push(m.to_string());
-                } else if let Some(rest) = line.strip_prefix("file\t") {
-                    if let Some((h, p)) = rest.split_once('\t') {
-                        if let Ok(h) = u64::from_str_radix(h, 16) {
-                            b.written.insert(p.to_string(), h);
-                        }
+                    continue;
+                }
+                let (files, rest) = if let Some(r) = line.strip_prefix("file\t") {
+                    (&mut b.written, r)
+                } else if let Some(r) = line.strip_prefix("new\t") {
+                    (&mut b.created, r)
+                } else {
+                    continue;
+                };
+                if let Some((h, p)) = rest.split_once('\t') {
+                    if let Ok(h) = u64::from_str_radix(h, 16) {
+                        files.insert(p.to_string(), h);
                     }
                 }
             }
@@ -237,11 +379,14 @@ impl Backup {
         for (p, h) in &self.written {
             s.push_str(&format!("file\t{h:016x}\t{p}\n"));
         }
+        for (p, h) in &self.created {
+            s.push_str(&format!("new\t{h:016x}\t{p}\n"));
+        }
         let p = self.root.join(STATE_FILE);
         fs::write(&p, s).map_err(io(&p))
     }
 
-    /// Put every modified file back. Files that changed since we wrote them
+    /// Put every modified file back and delete the ones mods added. Files that changed since we wrote them
     /// (e.g. restored by Steam) are left alone and their stale backup dropped.
     /// Returns (restored, skipped).
     pub fn restore(&mut self) -> Result<(usize, usize)> {
@@ -259,6 +404,19 @@ impl Backup {
             }
             let _ = fs::remove_file(&bak);
         }
+        for (rel, h) in std::mem::take(&mut self.created) {
+            let live = self.data_dir.join(&rel);
+            match fs::read(&live) {
+                Ok(d) if fnv(&d) == h => {
+                    fs::remove_file(&live).map_err(io(&live))?;
+                    // Only goes if it's empty.
+                    let _ = fs::remove_dir(live.parent().unwrap());
+                    restored += 1;
+                }
+                Ok(_) => skipped += 1,
+                Err(_) => {}
+            }
+        }
         self.mods.clear();
         // Leave other backups (e.g. exe/) alone; drop the root if it's empty.
         let _ = fs::remove_dir_all(self.root.join("files"));
@@ -271,6 +429,12 @@ impl Backup {
     fn write(&mut self, rel: &str, data: &[u8]) -> Result<()> {
         let live = self.data_dir.join(rel);
         let bak = self.backup_path(rel);
+        if !live.exists() {
+            fs::create_dir_all(live.parent().unwrap()).map_err(io(&live))?;
+            fs::write(&live, data).map_err(io(&live))?;
+            self.created.insert(rel.to_string(), fnv(data));
+            return Ok(());
+        }
         if !bak.exists() {
             fs::create_dir_all(bak.parent().unwrap()).map_err(io(&bak))?;
             fs::copy(&live, &bak).map_err(io(&live))?;
@@ -287,6 +451,74 @@ pub struct Change {
     pub detail: String,
 }
 
+/// The pristine archive of a stock mission, for its textures and geometry.
+fn donor_pak(ix: &Index, backup: &Backup, id: &str, detail: &str) -> Result<Pak> {
+    let want = norm(&format!("{detail}\\{id}\\{id}.pak.xbx"));
+    let rel = ix
+        .archives
+        .iter()
+        .find(|p| norm(&p.to_string_lossy()) == want)
+        .ok_or_else(|| Error::Format(format!("assets_from: the game has no mission {id}")))?;
+    // On a dry run the live file may still be a modded one.
+    let bak = backup.backup_path(&rel.to_string_lossy());
+    game::read_pak(&if bak.exists() {
+        bak
+    } else {
+        backup.data_dir.join(rel)
+    })
+}
+
+/// Build the archives of every custom mission in `mods`: (path relative to
+/// `data/`, contents, note).
+fn build_missions(
+    ix: &Index,
+    backup: &Backup,
+    mods: &[Mod],
+) -> Result<Vec<(String, Vec<u8>, String)>> {
+    let mut out = Vec::new();
+    let mut owner: HashMap<&str, &str> = HashMap::new();
+    for m in mods {
+        for ms in &m.missions {
+            if let Some(first) = owner.insert(&ms.id, &m.name) {
+                return Err(Error::Format(format!(
+                    "{first} and {} both add a mission called {}",
+                    m.name, ms.id
+                )));
+            }
+            let taken = format!("\\{}\\", ms.id);
+            for a in &ix.archives {
+                let rel = a.to_string_lossy();
+                if norm(&rel).starts_with("missions")
+                    && norm(&rel).contains(&taken)
+                    && !backup.created.contains_key(&*rel)
+                {
+                    return Err(Error::Format(format!(
+                        "{}: the game already has a mission called {}",
+                        m.name, ms.id
+                    )));
+                }
+            }
+            for detail in mission::DETAIL_DIRS {
+                let donor = match &ms.donor {
+                    Some(d) => Some(donor_pak(ix, backup, d, detail)?),
+                    None => None,
+                };
+                for (path, data) in [
+                    (ms.pak_path(detail), ms.build_pak(donor.as_ref())?),
+                    (ms.text_pak_path(detail), ms.build_text_pak()?),
+                ] {
+                    out.push((
+                        path.to_string_lossy().to_string(),
+                        data,
+                        format!("{}: new", m.name),
+                    ));
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
 /// Restore pristine files, then apply `mods` in order.
 pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>> {
     let data_dir = game_dir.join("data");
@@ -295,6 +527,7 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
         backup.restore()?;
     }
     let ix = Index::build(&data_dir)?;
+    let missions = build_missions(&ix, &backup, mods)?;
 
     // Working set: loose files and archives, edited in memory.
     let mut loose: BTreeMap<PathBuf, QbFile> = BTreeMap::new();
@@ -380,6 +613,12 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
             file: rel_s,
             detail: notes[rel].join("; "),
         });
+    }
+    for (rel, data, detail) in missions {
+        if !dry_run {
+            backup.write(&rel, &data)?;
+        }
+        changes.push(Change { file: rel, detail });
     }
     if !dry_run {
         backup.mods = mods.iter().map(|m| m.name.clone()).collect();

@@ -1,1 +1,2 @@
-Adds CUSTOM MISSIONS to the main menu (and to the debug menu), with one mission: Showdown in Dodge.
+Custom mission: Showdown in Dodge. Three waves of the Red Hand gang.
+requires: custom-missions

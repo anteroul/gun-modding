@@ -4,6 +4,7 @@ pub mod checksum;
 pub mod dbg;
 pub mod game;
 pub mod lzss;
+pub mod mission;
 pub mod modding;
 pub mod pak;
 pub mod pe;

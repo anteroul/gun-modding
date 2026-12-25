@@ -1,0 +1,6 @@
+str_m_showdown_street = "THE RED HAND GANG"
+str_m_showdown_flank = "THE SIDE STREET"
+str_m_showdown_leader = "THE GANG LEADER"
+str_m_showdown_street_goal = "HELP DENTON CLEAR MAIN STREET"
+str_m_showdown_flank_goal = "MORE OF THEM! STOP THE SECOND GROUP"
+str_m_showdown_leader_goal = "KILL THE GANG LEADER"

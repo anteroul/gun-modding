@@ -94,22 +94,60 @@ npx @vscode/vsce package --skip-license   # on NixOS: nix-shell -p vsce --run 'v
 code --install-extension qscript-gun-0.1.0.vsix
 ```
 
+To add to the end of an array, use `#append`:
+
+```
+some_list = #append [ another_entry ]
+```
+
+A mod that needs another one says so on a line in its `mod.txt`:
+`requires: other-mod, third-mod`. Those are looked up in the same folder and
+applied first. If two mods replace the same script or global, `gun mod apply`
+warns and uses the later mod's.
+
 ### Custom missions
 
-`mods/dodge-showdown` is a complete example. It adds a **CUSTOM MISSIONS**
-entry to the main menu, and one mission: three waves of the Red Hand gang in
-Dodge City. With `mods/debug-menu` applied too, the same list is in the pause
-menu under OPTIONS > GUN > MISSIONS > CUSTOM. It is built in the slot of `m_test`, a leftover
-developer mission, because the mod tool can change archives but not add new
-ones.
+`mods/custom-missions` is the loader. It adds a **CUSTOM MISSIONS** entry to
+the main menu, and with `mods/debug-menu` also a list in the pause menu under
+OPTIONS > GUN > MISSIONS > CUSTOM. The missions come from other mods, and any
+number of them can be installed together:
 
-- `missions/m_test/m_test.q`: who stands where
-- `missions/m_test/m_test_scripts.q`: stages, checkpoints and waves
-- `missions/m_test/m_test_text.q`: objective texts
-- `scripts/game/mission.q`: title, time of day, loadout and briefing
-- `scripts/game/menu/mainmenu.q`: the main menu entry and the list of
-  missions (`custom_missions_list`)
-- `scripts/game/menu/pausemenu.q`: the debug menu entry
+- `mods/example-mission`: the smallest one that works, one outlaw. Copy it to
+  start your own.
+- `mods/dodge-showdown`: three waves of the Red Hand gang in Dodge City.
+
+A mission is a folder `custom/<name>/` in a mod with `requires:
+custom-missions`. The name must be new to the game, start with `m_`, and only
+use a-z, 0-9 and _.
+
+| file | what's in it |
+|------|--------------|
+| `mission.q` | `mission = { ... }`: title, briefing, zone, time of day, loadout |
+| `nodes.q` | `nodes = [ ... ]`: who stands where |
+| `scripts.q` | `<name>_checkpoints` and the scripts they run |
+| `text.q` | objective texts (optional) |
+| `orders.q` | AI orders (optional) |
+
+Fields of `mission` that the tool or the loader adds to the game's own:
+
+- `assets_from = "m_test"`: copy the character models, textures and geometry
+  of that stock mission from your own game files. **The game crashes when a
+  mission creates a character whose model it doesn't have**, so pick one that
+  has the characters you use.
+- `menu_text`, `menu_hilite`: a shorter title for the menus, and the width of
+  its highlight.
+- `custom_stats`, `custom_items`: the hero's stats and weapons.
+
+Each entry of `<name>_checkpoints` is a stage. Its `run` script plays it, and
+when that returns the next stage starts. Dying restarts the current stage.
+These help in run scripts:
+
+| script | what it does |
+|--------|--------------|
+| `cm_objective text=...` | shows a new objective |
+| `cm_ally name=...` | creates someone who fights alongside you and can't die |
+| `cm_wave peds=...` | creates a group that attacks, and waits until they're dead; `leader=` one of them gets `leader_health` (800) |
+| `cm_complete` | wins the mission |
 
 Custom missions use a throwaway hero and can't be saved. Starting one from the
 pause menu leaves the current game, so it asks first.
@@ -125,7 +163,7 @@ gun mod restore                                # back to the original files
 
 `apply` always starts from pristine files. Originals are copied to
 `GUN/.gun-modding-backup/` before anything is written. `restore` puts them
-back. If Steam has replaced a file in the meantime (e.g. "Verify integrity"),
+back, and deletes the files that custom missions added. If Steam has replaced a file in the meantime (e.g. "Verify integrity"),
 `restore` leaves that file alone.
 
 ## Exe patches: more resolutions, windowed mode
@@ -168,7 +206,7 @@ That hasn't been tested.
 ## Tests
 
 ```sh
-cargo test                                         # unit tests
+cargo test                                         # unit tests, mods on a made-up game folder
 GUN_DIR=~/.local/share/Steam/steamapps/common/GUN \
   cargo test --release -- --ignored                # full-game round trips
 ```
