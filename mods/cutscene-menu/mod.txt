@@ -1,0 +1,2 @@
+Adds the five cutscenes the game never plays to the CUSTOM MISSIONS menu.
+requires: custom-missions
