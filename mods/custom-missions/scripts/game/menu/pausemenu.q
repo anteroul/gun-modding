@@ -80,10 +80,12 @@ script custom_mission_dialog_yes
 endscript
 
 
-// Leave the running mission the way the debug menu's other lists do.
+// Leave the running mission. debugchangemission, which the debug menu's other
+// lists use, hangs here when a story mission is running: it swaps the hero's
+// model (set_player_to_model_hack).
 script custom_mission_launch_paused
     fadetoblack on time=0 alpha=1
     exit_pause_menu immediately
     custom_mission_new_hero mission_pak=<mission_pak>
-    debugchangemission mission_pak=<mission_pak>
+    ChangeMission mission_pak=<mission_pak> reload=1
 endscript
