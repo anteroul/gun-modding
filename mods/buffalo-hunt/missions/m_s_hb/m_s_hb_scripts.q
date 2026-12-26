@@ -1,6 +1,7 @@
 // The original mission script with these changes:
 // - The opening waited for a trigger that never fires, so it starts by itself.
 // - Objectives are shown.
+// - Buffalo that were stuck beside the railroad tunnel can join the herd.
 // - The hunter pays the $5 he promises.
 // - It ends like a custom mission. The original moved on to the next campaign
 //   mission.
@@ -72,6 +73,7 @@ script m_s_hb
                     case main
                         CASE_VERIFY_MAIN state=<state> stage=<stage>
                         M_S_HB_TRG_Buffalo01:SetMapArrow
+                        free_stuck_buffalo
                         Buffalo_herd_ai
                         M_S_HB_TRG_Buffalo01:obj_spawnscriptlater HB_Roam_Random
                         cm_objective text=str_m_s_hb_hunt
@@ -125,4 +127,37 @@ script m_s_hb_Leader_Dead_Checker
     <newleader>:SetMapArrow
     Buffalo_herd_ai object=<newleader>
     <newleader>:obj_spawnscriptlater HB_Roam_Random params={ leader=<newleader> }
+endscript
+
+
+// These 13 of the 23 buffalo start on the slope beside the railroad tunnel,
+// outside the area where the AI can walk ("Outside NavMesh" in the mission's
+// nodes), so they never moved. Put them on the open ground that the rest of the
+// herd crosses on its way to the plains.
+Stuck_Buffalo = [
+    { name=M_S_HB_TRG_Buffalo02 pos=(34700.0, -1240.0, -9330.0) }
+    { name=M_S_HB_TRG_Buffalo04 pos=(34790.0, -1240.0, -9330.0) }
+    { name=M_S_HB_TRG_Buffalo06 pos=(34880.0, -1240.0, -9330.0) }
+    { name=M_S_HB_TRG_Buffalo07 pos=(34970.0, -1240.0, -9330.0) }
+    { name=M_S_HB_TRG_Buffalo09 pos=(34700.0, -1240.0, -9240.0) }
+    { name=M_S_HB_TRG_Buffalo10 pos=(34790.0, -1240.0, -9240.0) }
+    { name=M_S_HB_TRG_Buffalo11 pos=(34880.0, -1240.0, -9240.0) }
+    { name=M_S_HB_TRG_Buffalo13 pos=(34970.0, -1240.0, -9240.0) }
+    { name=M_S_HB_TRG_Buffalo14 pos=(34700.0, -1240.0, -9150.0) }
+    { name=M_S_HB_TRG_Buffalo19 pos=(34790.0, -1240.0, -9150.0) }
+    { name=M_S_HB_TRG_Buffalo20 pos=(34880.0, -1240.0, -9150.0) }
+    { name=M_S_HB_TRG_Buffalo21 pos=(34970.0, -1240.0, -9150.0) }
+    { name=M_S_HB_TRG_Buffalo22 pos=(34700.0, -1240.0, -9060.0) }
+]
+
+script free_stuck_buffalo
+    GetArraySize Stuck_Buffalo
+    <index>=0
+    begin
+        <name>=(Stuck_Buffalo [ <index> ].name)
+        if IsAlive name=<name>
+            <name>:Teleport position=(Stuck_Buffalo [ <index> ].pos)
+        endif
+        <index>=(<index> + 1)
+    repeat <array_size>
 endscript
