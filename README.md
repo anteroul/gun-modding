@@ -152,11 +152,14 @@ number of them can be installed together:
   railroad tunnel join the herd, and the hunter pays his $5. The
   hunter also gets the unused "Debug" old-timer's model instead of a Chinese
   townsman's.
-- `mods/cutscene-menu`: not missions, but the five cutscenes that ship with the
-  game and never play. "Hollister" is an earlier version of the dynamite
-  scene, "Seth" is the hero under his old name and look, "Soapy" is a rough cut
-  of a ride with grey stand-ins (the mod adds the recorded conversation, which
-  the finished game moved to the next mission), and "Test A" and "Test B" are developer tests.
+
+`mods/cutscene-menu` uses the loader too, for the five cutscenes that ship with
+the game and never play. Pause during a game and pick OPTIONS > GUN >
+CUTSCENES. "Hollister" is an earlier version of the dynamite scene, "Seth" is
+the hero under his old name and look, "Soapy" is a rough cut of a ride with grey
+stand-ins (the mod adds the recorded conversation, which the finished game moved
+to the next mission), and "Test A" and "Test B" are developer tests. They end in
+the main menu, so save first.
 
 A mission is a folder `custom/<name>/` in a mod with `requires:
 custom-missions`. The name must be new to the game, start with `m_`, and only

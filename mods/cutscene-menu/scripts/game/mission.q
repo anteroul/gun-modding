@@ -129,12 +129,3 @@ script unused_cutscene_soapy_voices
         <index>=(<index> + 1)
     repeat <array_size>
 endscript
-
-
-custom_missions_list = #append [
-    { id=unused_cut_js_igc text="CUT: HOLLISTER" pad_choose_script=custom_mission_choose pad_choose_params={ mission_pak=UNUSED_JS_IGC_CUT } hilite_scale=2.0 }
-    { id=unused_cut_hoodoo_intro text="CUT: SETH" pad_choose_script=custom_mission_choose pad_choose_params={ mission_pak=UNUSED_HOODOO_INTRO_CUT } hilite_scale=1.3 }
-    { id=unused_cut_ss_outro text="CUT: SOAPY" pad_choose_script=custom_mission_choose pad_choose_params={ mission_pak=UNUSED_SS_OUTRO_CUT } hilite_scale=1.4 }
-    { id=unused_cut_test_a text="CUT: TEST A" pad_choose_script=custom_mission_choose pad_choose_params={ mission_pak=UNUSED_TEST_A_CUT } hilite_scale=1.5 }
-    { id=unused_cut_test_b text="CUT: TEST B" pad_choose_script=custom_mission_choose pad_choose_params={ mission_pak=UNUSED_TEST_B_CUT } hilite_scale=1.5 }
-]
