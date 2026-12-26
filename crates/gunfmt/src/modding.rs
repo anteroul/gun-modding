@@ -3,7 +3,8 @@
 //! ```text
 //! mods/my-mod/
 //!   mod.txt                       optional, first line is shown as a description;
-//!                                 `requires: a, b` names mods to apply first
+//!                                 `requires: a, b` names mods to apply first,
+//!                                 `assets:` copies models, see [`Asset`]
 //!   scripts/gun_params.q          patches scripts\gun_params.qb.xbx
 //!   scripts/game/weapons.q        patches scripts\game\weapons.qb.xbx
 //!   custom/m_example/             a custom mission, see [`crate::mission`]
@@ -61,11 +62,69 @@ pub struct Patch {
     pub merges: Vec<u32>,
 }
 
+/// `assets: <mission> <donor> <id>...` in `mod.txt`: copy models from one
+/// stock mission's archive into another's. An id is the checksum that names
+/// the model in the archive. Its textures come along.
+pub struct Asset {
+    pub mission: String,
+    pub donor: String,
+    pub ids: Vec<u32>,
+}
+
+impl Asset {
+    fn parse(line: &str) -> Option<Asset> {
+        let mut words = line.split_whitespace();
+        let (mission, donor) = (words.next()?.to_string(), words.next()?.to_string());
+        let ids = words
+            .map(|w| u32::from_str_radix(w.strip_prefix("0x")?, 16).ok())
+            .collect::<Option<Vec<u32>>>()?;
+        (!ids.is_empty()).then_some(Asset {
+            mission,
+            donor,
+            ids,
+        })
+    }
+
+    /// Returns the number of files copied. What `to` already has is kept.
+    fn copy(&self, from: &Pak, to: &mut Pak) -> Result<usize> {
+        let mut copied = 0;
+        for &id in &self.ids {
+            let find = |id| from.entries.iter().find(|e| e.name_a == id);
+            let model = find(id).ok_or_else(|| {
+                Error::Format(format!("assets: {} has no file {id:#010x}", self.donor))
+            })?;
+            // A model names its textures here, and they have to come first.
+            let textures = (model.pak_b != 0).then(|| find(model.pak_b)).flatten();
+            for e in textures.into_iter().chain([model]) {
+                if to.entries.iter().any(|x| x.name_a == e.name_a) {
+                    continue;
+                }
+                let at = to
+                    .entries
+                    .iter()
+                    .rposition(|x| x.kind == model.kind)
+                    .map_or(0, |i| i + 1);
+                // The model goes after the textures that were just added.
+                let at = at
+                    + usize::from(
+                        to.entries
+                            .get(at)
+                            .is_some_and(|x| model.pak_b != 0 && x.name_a == model.pak_b),
+                    );
+                to.entries.insert(at, e.clone());
+                copied += 1;
+            }
+        }
+        Ok(copied)
+    }
+}
+
 pub struct Mod {
     pub name: String,
     pub description: String,
     /// Mods that have to be applied before this one.
     pub requires: Vec<String>,
+    pub assets: Vec<Asset>,
     pub patches: Vec<Patch>,
     pub missions: Vec<Mission>,
 }
@@ -86,6 +145,19 @@ impl Mod {
             .map(|m| m.trim().to_string())
             .filter(|m| !m.is_empty())
             .collect();
+        let assets = info
+            .lines()
+            .skip(1)
+            .filter_map(|l| l.trim().strip_prefix("assets:"))
+            .map(|l| {
+                Asset::parse(l).ok_or_else(|| {
+                    Error::Format(format!(
+                        "{}: expected `assets: <mission> <donor mission> 0x<id>...`",
+                        dir.join("mod.txt").display()
+                    ))
+                })
+            })
+            .collect::<Result<Vec<Asset>>>()?;
         let mut patches = Vec::new();
         let mut missions = Vec::new();
         let custom = dir.join(mission::DIR);
@@ -140,6 +212,7 @@ impl Mod {
             name,
             description,
             requires,
+            assets,
             patches,
             missions,
         })
@@ -451,14 +524,18 @@ pub struct Change {
     pub detail: String,
 }
 
-/// The pristine archive of a stock mission, for its textures and geometry.
-fn donor_pak(ix: &Index, backup: &Backup, id: &str, detail: &str) -> Result<Pak> {
+/// The archive of a stock mission, relative to `data/`.
+fn mission_pak<'a>(ix: &'a Index, id: &str, detail: &str) -> Result<&'a PathBuf> {
     let want = norm(&format!("{detail}\\{id}\\{id}.pak.xbx"));
-    let rel = ix
-        .archives
+    ix.archives
         .iter()
         .find(|p| norm(&p.to_string_lossy()) == want)
-        .ok_or_else(|| Error::Format(format!("assets_from: the game has no mission {id}")))?;
+        .ok_or_else(|| Error::Format(format!("assets: the game has no mission {id}")))
+}
+
+/// The pristine archive of a stock mission, for its textures and geometry.
+fn donor_pak(ix: &Index, backup: &Backup, id: &str, detail: &str) -> Result<Pak> {
+    let rel = mission_pak(ix, id, detail)?;
     // On a dry run the live file may still be a modded one.
     let bak = backup.backup_path(&rel.to_string_lossy());
     game::read_pak(&if bak.exists() {
@@ -535,6 +612,24 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
     let mut notes: BTreeMap<PathBuf, Vec<String>> = BTreeMap::new();
 
     for m in mods {
+        for a in &m.assets {
+            for detail in mission::DETAIL_DIRS {
+                let donor = donor_pak(&ix, &backup, &a.donor, detail)?;
+                let rel = mission_pak(&ix, &a.mission, detail)?;
+                let pak = match paks.get_mut(rel) {
+                    Some(x) => x,
+                    None => {
+                        let pk = game::read_pak(&data_dir.join(rel))?;
+                        paks.entry(rel.clone()).or_insert(pk)
+                    }
+                };
+                let n = a.copy(&donor, pak)?;
+                notes
+                    .entry(rel.clone())
+                    .or_default()
+                    .push(format!("{}: {n} file(s) from {}", m.name, a.donor));
+            }
+        }
         for p in &m.patches {
             let key = norm(&p.target);
             let hits_loose = ix.loose.get(&key).cloned().unwrap_or_default();

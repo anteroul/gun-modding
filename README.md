@@ -105,6 +105,12 @@ A mod that needs another one says so on a line in its `mod.txt`:
 applied first. If two mods replace the same script or global, `gun mod apply`
 warns and uses the later mod's.
 
+Another optional line, `assets: m_s_hb m_s_pex_jesse 0x12ba323d`, copies a
+character model and its textures into a stock mission (first name) from another
+one (second name) in your own install. A mission crashes if it creates a
+character whose model it doesn't have. The number is the model's id in the
+donor's archive, as `gun pak list` shows it.
+
 ### Custom missions
 
 `mods/custom-missions` is the loader. It adds a **CUSTOM MISSIONS** entry to
@@ -115,6 +121,12 @@ number of them can be installed together:
 - `mods/example-mission`: the smallest one that works, one outlaw. Copy it to
   start your own.
 - `mods/dodge-showdown`: three waves of the Red Hand gang in Dodge City.
+- `mods/buffalo-hunt`: a side mission Neversoft cut, restored. A hunter in the
+  Badlands wants 12 buffalo killed. The mission (`m_s_hb`) is still in the
+  game's files, with recorded dialogue, but nothing could start it. The mod
+  lists it and patches its script: the opening no longer waits for a trigger
+  that never fires, objectives are shown, and the hunter pays his $5. The
+  hunter also gets a frontiersman's model instead of a Chinese townsman's.
 
 A mission is a folder `custom/<name>/` in a mod with `requires:
 custom-missions`. The name must be new to the game, start with `m_`, and only
