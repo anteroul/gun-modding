@@ -1,0 +1,350 @@
+//! Character models: `.skin` meshes and `.stex` texture dictionaries.
+//!
+//! Both are documented in `docs/formats.md`. Vertices are stored in the bind
+//! pose, so a model can be drawn without its skeleton.
+
+use crate::{Error, Result};
+
+const SKIN_FILL: u32 = 0xcaba_aafa;
+const SCENE_MAGIC: u32 = 0xbabe_face;
+const TEX_MAGIC: u32 = 0xface_caa2;
+const MATERIAL_SIZE: usize = 0x120;
+const MESH_SIZE: usize = 0xb0;
+
+fn bytes<const N: usize>(d: &[u8], at: usize) -> Result<[u8; N]> {
+    at.checked_add(N)
+        .and_then(|end| d.get(at..end))
+        .map(|s| s.try_into().unwrap())
+        .ok_or(Error::Truncated(at))
+}
+fn u16_at(d: &[u8], at: usize) -> Result<u16> {
+    Ok(u16::from_le_bytes(bytes(d, at)?))
+}
+fn u32_at(d: &[u8], at: usize) -> Result<u32> {
+    Ok(u32::from_le_bytes(bytes(d, at)?))
+}
+fn f32_at(d: &[u8], at: usize) -> Result<f32> {
+    Ok(f32::from_le_bytes(bytes(d, at)?))
+}
+fn size_at(d: &[u8], at: usize) -> Result<usize> {
+    Ok(u32_at(d, at)? as usize)
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Material {
+    pub name: u32,
+    /// Checksum of the base texture. The game draws up to three more on top.
+    pub texture: u32,
+    /// Multiplies the texture; 1.0 leaves it unchanged.
+    pub color: [f32; 3],
+    /// Blended with what is behind it (hair, fringes).
+    pub blend: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Vertex {
+    pub pos: [f32; 3],
+    pub normal: [f32; 3],
+    /// RGBA, 1.0 leaves the texture unchanged.
+    pub color: [f32; 4],
+    pub uv: [f32; 2],
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mesh {
+    /// Index into [`Skin::materials`].
+    pub material: usize,
+    pub vertices: Vec<Vertex>,
+    /// Triangle list.
+    pub indices: Vec<u32>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Skin {
+    pub materials: Vec<Material>,
+    pub meshes: Vec<Mesh>,
+}
+
+/// A normal packed as signed 11:11:10 bits.
+fn unpack_normal(v: u32) -> [f32; 3] {
+    let v = v as i32;
+    [
+        (v << 21 >> 21) as f32 / 1023.0,
+        (v << 10 >> 21) as f32 / 1023.0,
+        (v >> 22) as f32 / 511.0,
+    ]
+}
+
+/// A strip becomes a list. Repeated indices only join strips together.
+fn strip_to_list(strip: &[u16]) -> Vec<u32> {
+    let mut out = Vec::with_capacity(strip.len() * 3);
+    for (i, t) in strip.windows(3).enumerate() {
+        let [a, b, c] = [t[0] as u32, t[1] as u32, t[2] as u32];
+        if a != b && b != c && a != c {
+            out.extend(if i % 2 == 0 { [a, b, c] } else { [b, a, c] });
+        }
+    }
+    out
+}
+
+impl Skin {
+    pub fn parse(d: &[u8]) -> Result<Skin> {
+        if u32_at(d, 4)? != SKIN_FILL {
+            return Err(Error::Format("not a .skin file".into()));
+        }
+        let mut materials = Vec::new();
+        for i in 0..u16_at(d, 0x22)? as usize {
+            let m = 0x30 + i * MATERIAL_SIZE;
+            materials.push(Material {
+                name: u32_at(d, m)?,
+                texture: u32_at(d, m + 0x40)?,
+                color: [
+                    f32_at(d, m + 0x50)? * 2.0,
+                    f32_at(d, m + 0x54)? * 2.0,
+                    f32_at(d, m + 0x58)? * 2.0,
+                ],
+                blend: u32_at(d, m + 0x0c)? & 0x100 != 0,
+            });
+        }
+
+        let scene = 0x20 + size_at(d, 0x24)?;
+        if u32_at(d, scene)? != SCENE_MAGIC {
+            return Err(Error::Format("no scene in .skin file".into()));
+        }
+        let mut meshes = Vec::new();
+        for i in 0..size_at(d, scene + 0x128)? {
+            let m = scene + 0x160 + i * MESH_SIZE;
+            let name = u32_at(d, m + 0x14)?;
+            let material = materials
+                .iter()
+                .position(|x| x.name == name)
+                .ok_or_else(|| Error::Format(format!("mesh {i} has no material {name:#010x}")))?;
+            let stride = u16_at(d, m + 0x18)? as usize;
+            let vertex_count = u16_at(d, m + 0x26)? as usize;
+            let index_count = size_at(d, m + 0x28)?;
+            let index_at = scene + 0x10 + size_at(d, m + 0x5c)?;
+            let vertex_at = scene + 0x1c + size_at(d, m + 0x7c)?;
+            if stride < 44 {
+                return Err(Error::Format(format!("mesh {i}: vertex size {stride}")));
+            }
+
+            let mut vertices = Vec::with_capacity(vertex_count);
+            for v in (0..vertex_count).map(|v| vertex_at + v * stride) {
+                let c: [u8; 4] = bytes(d, v + 32)?; // BGRA, 0x80 = 1.0
+                let c = c.map(|x| x as f32 / 128.0);
+                vertices.push(Vertex {
+                    pos: [f32_at(d, v)?, f32_at(d, v + 4)?, f32_at(d, v + 8)?],
+                    normal: unpack_normal(u32_at(d, v + 24)?),
+                    color: [c[2], c[1], c[0], c[3]],
+                    uv: [f32_at(d, v + 36)?, f32_at(d, v + 40)?],
+                });
+            }
+            let strip = (0..index_count)
+                .map(|n| u16_at(d, index_at + n * 2))
+                .collect::<Result<Vec<u16>>>()?;
+            if strip.iter().any(|&n| n as usize >= vertex_count) {
+                return Err(Error::Format(format!("mesh {i}: index out of range")));
+            }
+            meshes.push(Mesh {
+                material,
+                vertices,
+                indices: strip_to_list(&strip),
+            });
+        }
+        Ok(Skin { materials, meshes })
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Texture {
+    pub name: u32,
+    pub width: usize,
+    pub height: usize,
+    /// `width * height` RGBA pixels, top row first.
+    pub rgba: Vec<u8>,
+}
+
+/// Decode the largest mip level of every texture in a dictionary.
+pub fn parse_textures(d: &[u8]) -> Result<Vec<Texture>> {
+    if u32_at(d, 0)? != TEX_MAGIC {
+        return Err(Error::Format("not a texture dictionary".into()));
+    }
+    let table = size_at(d, 8)?;
+    let mut out = Vec::new();
+    for e in (0..u16_at(d, 6)? as usize).map(|i| table + i * 40) {
+        let width = u16_at(d, e + 8)? as usize;
+        let height = u16_at(d, e + 10)? as usize;
+        let [_mips, bits, _, dxt]: [u8; 4] = bytes(d, e + 16)?;
+        let data = d.get(size_at(d, e + 36)?..).ok_or(Error::Truncated(e))?;
+        out.push(Texture {
+            name: u32_at(d, e + 4)?,
+            width,
+            height,
+            rgba: match (dxt, bits) {
+                (0, 32) => unswizzle(&decode_bgra(data, width * height)?, width, height),
+                (0, 8) => {
+                    let palette = d
+                        .get(size_at(d, e + 28)?..)
+                        .ok_or(Error::Truncated(e))
+                        .and_then(|p| decode_bgra(p, 256))?;
+                    let pixels = data.get(..width * height).ok_or(Error::Truncated(e))?;
+                    let rgba: Vec<u8> = pixels
+                        .iter()
+                        .flat_map(|&i| &palette[i as usize * 4..][..4])
+                        .copied()
+                        .collect();
+                    unswizzle(&rgba, width, height)
+                }
+                _ => decode_dxt(data, width, height, dxt)?,
+            },
+        });
+    }
+    Ok(out)
+}
+
+fn decode_bgra(d: &[u8], pixels: usize) -> Result<Vec<u8>> {
+    let d = d.get(..pixels * 4).ok_or(Error::Truncated(d.len()))?;
+    Ok(d.as_chunks::<4>()
+        .0
+        .iter()
+        .flat_map(|p| [p[2], p[1], p[0], p[3]])
+        .collect())
+}
+
+/// Uncompressed textures are in the Xbox's order: the bits of x and y take
+/// turns in a pixel's position, until the shorter side runs out.
+fn unswizzle(rgba: &[u8], width: usize, height: usize) -> Vec<u8> {
+    let mut out = vec![0; rgba.len()];
+    for y in 0..height {
+        for x in 0..width {
+            let (mut from, mut shift, mut bit) = (0, 0, 1);
+            while bit < width || bit < height {
+                for (v, side) in [(x, width), (y, height)] {
+                    if bit < side {
+                        from |= usize::from(v & bit != 0) << shift;
+                        shift += 1;
+                    }
+                }
+                bit <<= 1;
+            }
+            // Only sizes that aren't a power of two could fall outside.
+            if let Some(p) = rgba.get(from * 4..from * 4 + 4) {
+                out[(y * width + x) * 4..][..4].copy_from_slice(p);
+            }
+        }
+    }
+    out
+}
+
+fn rgb565(c: u16) -> [u32; 3] {
+    let (r, g, b) = (c as u32 >> 11, c as u32 >> 5 & 63, c as u32 & 31);
+    [r << 3 | r >> 2, g << 2 | g >> 4, b << 3 | b >> 2]
+}
+
+fn decode_dxt(d: &[u8], width: usize, height: usize, dxt: u8) -> Result<Vec<u8>> {
+    let block = match dxt {
+        1 => 8,
+        5 => 16,
+        _ => return Err(Error::Format(format!("unknown texture format DXT{dxt}"))),
+    };
+    let mut out = vec![0; width * height * 4];
+    let mut at = 0;
+    for by in (0..height).step_by(4) {
+        for bx in (0..width).step_by(4) {
+            let mut alpha = [255u8; 8];
+            let mut alpha_bits = 0u64;
+            if dxt == 5 {
+                let a: [u8; 8] = bytes(d, at)?;
+                alpha_bits = u64::from_le_bytes(a) >> 16;
+                let (a0, a1) = (a[0] as u32, a[1] as u32);
+                alpha = std::array::from_fn(|i| {
+                    let i = i as u32;
+                    match i {
+                        0 => a0 as u8,
+                        1 => a1 as u8,
+                        _ if a0 > a1 => (((8 - i) * a0 + (i - 1) * a1) / 7) as u8,
+                        6 => 0,
+                        7 => 255,
+                        _ => (((6 - i) * a0 + (i - 1) * a1) / 5) as u8,
+                    }
+                });
+            }
+            let c = at + block - 8;
+            let (c0, c1) = (u16_at(d, c)?, u16_at(d, c + 2)?);
+            let bits = u32_at(d, c + 4)?;
+            let (p, q) = (rgb565(c0), rgb565(c1));
+            // DXT1 can have a see-through color; DXT5 never does.
+            let clear = dxt == 1 && c0 <= c1;
+            let mix = |a: u32, b: u32| std::array::from_fn(|i| (a * p[i] + b * q[i]) / (a + b));
+            let colors: [[u32; 3]; 4] = if clear {
+                [p, q, mix(1, 1), [0; 3]]
+            } else {
+                [p, q, mix(2, 1), mix(1, 2)]
+            };
+            for i in 0..16 {
+                let (x, y) = (bx + i % 4, by + i / 4);
+                if x >= width || y >= height {
+                    continue;
+                }
+                let n = (bits >> (2 * i) & 3) as usize;
+                let a = match dxt {
+                    5 => alpha[(alpha_bits >> (3 * i) & 7) as usize],
+                    _ if clear && n == 3 => 0,
+                    _ => 255,
+                };
+                let [r, g, b] = colors[n].map(|v| v as u8);
+                out[(y * width + x) * 4..][..4].copy_from_slice(&[r, g, b, a]);
+            }
+            at += block;
+        }
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn strips() {
+        // Two triangles, a join, and one more.
+        assert_eq!(
+            strip_to_list(&[0, 1, 2, 3, 3, 4, 4, 5, 6]),
+            [0, 1, 2, 2, 1, 3, 4, 5, 6]
+        );
+    }
+
+    #[test]
+    fn normals() {
+        assert_eq!(unpack_normal(1023), [1.0, 0.0, 0.0]);
+        assert_eq!(
+            unpack_normal((-1023i32 as u32 & 0x7ff) << 11),
+            [0.0, -1.0, 0.0]
+        );
+        assert_eq!(unpack_normal(511 << 22), [0.0, 0.0, 1.0]);
+    }
+
+    #[test]
+    fn swizzled() {
+        let px: Vec<u8> = (0..8).flat_map(|i| [i; 4]).collect();
+        let order: Vec<u8> = unswizzle(&px, 4, 2).chunks(4).map(|p| p[0]).collect();
+        assert_eq!(order, [0, 1, 4, 5, 2, 3, 6, 7]);
+    }
+
+    #[test]
+    fn dxt() {
+        // Red and blue; the first four pixels use each of the four colors.
+        let color = [0x00, 0xf8, 0x1f, 0x00, 0b1110_0100, 0, 0, 0];
+        let p = decode_dxt(&color, 4, 4, 1).unwrap();
+        assert_eq!(p[..8], [255, 0, 0, 255, 0, 0, 255, 255]);
+        assert_eq!(p[8..16], [170, 0, 85, 255, 85, 0, 170, 255]);
+        // Swapped, DXT1 has a see-through color.
+        let swapped = [0x1f, 0x00, 0x00, 0xf8, 0b1110_0100, 0, 0, 0];
+        assert_eq!(decode_dxt(&swapped, 4, 4, 1).unwrap()[12..16], [0; 4]);
+        let mut five = vec![200, 100, 0b001_000, 0, 0, 0, 0, 0];
+        five.extend(color);
+        let p = decode_dxt(&five, 4, 4, 5).unwrap();
+        assert_eq!((p[3], p[7]), (200, 100));
+        assert!(decode_dxt(&five[..9], 4, 4, 5).is_err());
+    }
+}

@@ -222,6 +222,93 @@ Field 0x10 is `qbkey("mission")` in every mission archive looked at. Field
 also in this archive: creating a character whose model isn't there crashes at
 `0x4c2740`.
 
+## Character models
+
+Read by `crates/gunfmt/src/model.rs` and `character.rs`. The full-detail models
+are in the archives of `playerhi`, `missionshi`, `ZonesHi` and `cutsceneshi`;
+the `*lo` folders have simpler copies.
+
+### Finding a model
+
+Scripts name a mesh by path, e.g. `models/peds/Ped_Crude/Ped_Crude.skin`. In
+the archive table its `name_a` is `qbkey(path) + pak_a`, so
+`qbkey(path) = name_a - pak_a` (32 bits, wrapping). The `pak_b` of a `.skin`
+entry is the `name_a` of its texture dictionary (`.stex`) in the same archive.
+
+`Appearance_*` in `scripts\appearance_ped.qb` lists a character's parts. Each
+key (`ped_body`, `ped_m_hats`...) is also the name of an array in
+`cas_ped_m.qb`, `cas_ped_f.qb` or `game\cas_skater_m.qb`. `desc_id` picks an
+entry of the array; `randomized_desc_id` picks any that isn't `no_random`. An
+entry has a `mesh` and sometimes a `tex`, a dictionary that replaces the mesh's
+own textures.
+
+### .skin
+
+Offsets are in bytes. The file starts with its size and `0xcabaaafa` filler up
+to `0x20`.
+
+| Offset | Type | Meaning |
+|---|---|---|
+| `0x22` | u16 | number of materials |
+| `0x24` | u32 | offset of the scene, counted from `0x20` |
+| `0x30` | | materials, `0x120` bytes each |
+
+Material:
+
+| Offset | Type | Meaning |
+|---|---|---|
+| `0x00` | u32 | checksum, used by the meshes |
+| `0x08` | u32 | number of passes, 1-4 |
+| `0x0c` | u32 | flags; `0x100` is see-through |
+| `0x40` | 4 u32 | texture checksum of each pass; the first is the base texture |
+| `0x50` | 4 x 4 f32 | color of each pass; 0.5 leaves the texture unchanged |
+| `0x90` | 4 u32 | blend mode of each pass; 0 is opaque, 5 is alpha |
+
+The scene starts with `0xbabeface`. Its bounding box is at `0x50`, the number
+of meshes at `0x128` and the meshes at `0x160`, `0xb0` bytes each:
+
+| Offset | Type | Meaning |
+|---|---|---|
+| `0x04` | 4 f32 | center and radius |
+| `0x14` | u32 | material checksum |
+| `0x18` | u16 | vertex size: 44, 52, 60 or 68 |
+| `0x26` | u16 | number of vertices |
+| `0x28` | u32 | number of indices |
+| `0x5c` | u32 | offset of the indices, counted from scene + `0x10` |
+| `0x7c` | u32 | offset of the vertices, counted from scene + `0x1c` |
+| `0x88` | u32 | size of the vertices |
+
+Indices are u16 and form one triangle strip. Vertices are in the bind pose, Y
+up:
+
+| Offset | Type | Meaning |
+|---|---|---|
+| 0 | 3 f32 | position |
+| 12 | 4 u8 | bone weights |
+| 16 | 4 u16 | bones |
+| 24 | u32 | normal, signed 11:11:10 bits |
+| 28 | u32 | probably the tangent, packed the same way |
+| 32 | 4 u8 | color, BGRA; `0x80` leaves the texture unchanged |
+| 36 | 2 f32 each | one to four sets of texture coordinates |
+
+### .stex
+
+`0xfacecaa2`, then the number of textures (u16 at 6) and the offset of the
+table (u32 at 8). An entry is 40 bytes:
+
+| Offset | Type | Meaning |
+|---|---|---|
+| 4 | u32 | checksum |
+| 8 | 2 u16 | width, height |
+| 16 | u8 | number of mip levels |
+| 17 | u8 | bits per pixel, for uncompressed textures |
+| 19 | u8 | 1 is DXT1, 5 is DXT5, 0 is uncompressed |
+| 28 | u32 | offset of the palette, for 8 bits per pixel |
+| 36 | u32 | offset of the pixels |
+
+Palettes and 32-bit pixels are BGRA. Uncompressed textures are in Morton order,
+as on the Xbox.
+
 ## Gun.exe
 
 PE32, image base `0x400000`, linked 2005-10-24, packed with **PECompact 2**.

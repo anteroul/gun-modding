@@ -59,6 +59,24 @@ gun pak build qb/ -o qb.pak.xbx                   # also writes qb.pab.xbx
 gun checksum run_speed                            # 0x........  run_speed
 ```
 
+## Look at the characters
+
+```sh
+nix-shell
+cargo build --release -p gun-viewer   # needs Rust 1.95 or newer
+target/release/gun-viewer             # or e.g. gun-viewer "jenny"
+```
+
+The list on the right has every character in the game files; the selected one
+turns slowly on the left. Drag to turn it yourself, scroll to zoom, use the up
+and down keys to go through the list. The game picks some characters' clothes
+and faces at random: "Another look" picks again.
+
+Characters stand with their arms out, which is how the models are stored;
+animations aren't read. The scripts name 68 more characters whose models never
+shipped; those are listed at the bottom. The viewer shows the original models
+even while mods are installed, and never writes to the game.
+
 ## Make a mod
 
 A mod is a folder of `.q` patch files laid out like the script paths:

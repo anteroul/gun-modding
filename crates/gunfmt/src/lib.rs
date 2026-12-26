@@ -1,11 +1,13 @@
 //! File formats used by GUN (2005, Neversoft, PC port of the Xbox build).
 
+pub mod character;
 pub mod checksum;
 pub mod dbg;
 pub mod game;
 pub mod lzss;
 pub mod mission;
 pub mod modding;
+pub mod model;
 pub mod pak;
 pub mod pe;
 pub mod qb;

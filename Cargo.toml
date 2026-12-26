@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
-members = ["crates/gunfmt", "crates/gun-cli"]
+members = ["crates/gunfmt", "crates/gun-cli", "crates/gun-viewer"]
+# The viewer is built with `-p gun-viewer`; it needs a lot more crates.
+default-members = ["crates/gunfmt", "crates/gun-cli"]
 
 [workspace.package]
 edition = "2021"

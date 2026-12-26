@@ -1,0 +1,12 @@
+[package]
+name = "gun-viewer"
+description = "Shows every character model in GUN (2005)"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+gunfmt = { path = "../gunfmt" }
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
