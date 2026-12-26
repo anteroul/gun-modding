@@ -1,3 +1,3 @@
 Restores a cut side mission: help a hunter in the Badlands kill 12 buffalo.
 requires: custom-missions
-assets: m_s_hb m_s_pex_jesse 0x12ba323d
+assets: m_s_hb debug 0xf434b04f

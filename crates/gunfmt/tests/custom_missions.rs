@@ -211,14 +211,15 @@ fn conflicts_are_named() {
     assert!(c[0].contains("a and b both replace Some_Value"), "{}", c[0]);
 }
 
-/// A model and its textures move from one stock mission to another.
+/// A model and its textures move into a stock mission, from another or from a
+/// zone. A zone's ids are for another kind of archive, so they change.
 #[test]
 fn assets_are_copied() {
     let d = setup("assets");
     let entry = |kind: &str, name_a, pak_b, data: &[u8]| Entry {
         kind: qbkey(kind),
         name_a,
-        pak_a: 7,
+        pak_a: qbkey("mission"),
         name_b: 0,
         pak_b,
         flags: 0,
@@ -241,6 +242,16 @@ fn assets_are_copied() {
             donor.write().unwrap().0,
         );
     }
+    let mut zone = donor;
+    for e in &mut zone.entries {
+        e.pak_a = 0;
+    }
+    for detail in ["ZonesHi", "ZonesLo"] {
+        d.put(
+            &format!("data/{detail}/shed/shed.pak.xbx"),
+            zone.write().unwrap().0,
+        );
+    }
     d.put("mods/pal/scripts/game/mission.q", "pal = 1");
     let before = snapshot(&d.0.join("data"));
 
@@ -248,7 +259,7 @@ fn assets_are_copied() {
         ("m_stock m_donor", "expected `assets:"),
         ("m_stock m_donor cc", "expected `assets:"),
         ("m_stock m_donor 0xdd", "has no file 0x000000dd"),
-        ("m_stock m_nope 0xcc", "no mission m_nope"),
+        ("m_stock m_nope 0xcc", "no mission or zone m_nope"),
     ] {
         d.put("mods/pal/mod.txt", format!("A pal\nassets: {line}\n"));
         let e = modding::load_all(&d.mods(&["pal"]))
@@ -258,19 +269,31 @@ fn assets_are_copied() {
         assert!(e.contains(want), "{line}: {e}");
     }
 
-    d.put("mods/pal/mod.txt", "A pal\nassets: m_stock m_donor 0xcc\n");
-    let mods = modding::load_all(&d.mods(&["pal"])).unwrap();
-    for _ in 0..2 {
-        modding::apply(&d.0, &mods, false).unwrap();
-        for detail in ["missionshi", "missionslo"] {
-            let p = d.0.join(format!("data/{detail}/M_Stock/m_stock.pak.xbx"));
-            let got: Vec<(u32, u32)> = game::read_pak(&p)
-                .unwrap()
-                .entries
-                .iter()
-                .map(|e| (e.name_a, e.pak_b))
-                .collect();
-            assert_eq!(got, [(0xbb, 0), (0xcc, 0xbb), (0x1234, 0)]);
+    let new = |id: u32| id + qbkey("mission");
+    for (from, want) in [
+        ("m_donor", [(0xbb, 0), (0xcc, 0xbb), (0x1234, 0)]),
+        (
+            "shed",
+            [(new(0xbb), 0), (new(0xcc), new(0xbb)), (0x1234, 0)],
+        ),
+    ] {
+        d.put(
+            "mods/pal/mod.txt",
+            format!("A pal\nassets: m_stock {from} 0xcc\n"),
+        );
+        let mods = modding::load_all(&d.mods(&["pal"])).unwrap();
+        for _ in 0..2 {
+            modding::apply(&d.0, &mods, false).unwrap();
+            for detail in ["missionshi", "missionslo"] {
+                let p = d.0.join(format!("data/{detail}/M_Stock/m_stock.pak.xbx"));
+                let got: Vec<(u32, u32)> = game::read_pak(&p)
+                    .unwrap()
+                    .entries
+                    .iter()
+                    .map(|e| (e.name_a, e.pak_b))
+                    .collect();
+                assert_eq!(got, want);
+            }
         }
     }
     Backup::open(&d.0).unwrap().restore().unwrap();

@@ -27,7 +27,7 @@ use std::path::{Path, PathBuf};
 
 use crate::game::{self, file_id_name, is_archive};
 use crate::mission::{self, Mission};
-use crate::pak::Pak;
+use crate::pak::{Entry, Pak};
 use crate::qb::{QbFile, Value};
 use crate::{qbkey, text, Error, Result};
 
@@ -62,9 +62,9 @@ pub struct Patch {
     pub merges: Vec<u32>,
 }
 
-/// `assets: <mission> <donor> <id>...` in `mod.txt`: copy models from one
-/// stock mission's archive into another's. An id is the checksum that names
-/// the model in the archive. Its textures come along.
+/// `assets: <mission> <donor> <id>...` in `mod.txt`: copy models into a stock
+/// mission's archive from that of another mission or a zone. An id is the
+/// checksum that names the model in the donor. Its textures come along.
 pub struct Asset {
     pub mission: String,
     pub donor: String,
@@ -87,6 +87,10 @@ impl Asset {
 
     /// Returns the number of files copied. What `to` already has is kept.
     fn copy(&self, from: &Pak, to: &mut Pak) -> Result<usize> {
+        // An id is the checksum of a path plus that of the kind of archive,
+        // so a model from a zone gets a new one.
+        let group = qbkey("mission");
+        let new_id = |id: u32, e: &Entry| id.wrapping_sub(e.pak_a).wrapping_add(group);
         let mut copied = 0;
         for &id in &self.ids {
             let find = |id| from.entries.iter().find(|e| e.name_a == id);
@@ -96,22 +100,27 @@ impl Asset {
             // A model names its textures here, and they have to come first.
             let textures = (model.pak_b != 0).then(|| find(model.pak_b)).flatten();
             for e in textures.into_iter().chain([model]) {
+                let mut e = Entry {
+                    name_a: new_id(e.name_a, e),
+                    pak_a: group,
+                    ..e.clone()
+                };
+                if let Some(t) = textures.filter(|t| t.name_a == e.pak_b) {
+                    e.pak_b = new_id(t.name_a, t);
+                }
                 if to.entries.iter().any(|x| x.name_a == e.name_a) {
                     continue;
                 }
-                let at = to
+                let mut at = to
                     .entries
                     .iter()
                     .rposition(|x| x.kind == model.kind)
                     .map_or(0, |i| i + 1);
                 // The model goes after the textures that were just added.
-                let at = at
-                    + usize::from(
-                        to.entries
-                            .get(at)
-                            .is_some_and(|x| model.pak_b != 0 && x.name_a == model.pak_b),
-                    );
-                to.entries.insert(at, e.clone());
+                if e.pak_b != 0 && to.entries.get(at).is_some_and(|x| x.name_a == e.pak_b) {
+                    at += 1;
+                }
+                to.entries.insert(at, e);
                 copied += 1;
             }
         }
@@ -524,18 +533,25 @@ pub struct Change {
     pub detail: String,
 }
 
-/// The archive of a stock mission, relative to `data/`.
-fn mission_pak<'a>(ix: &'a Index, id: &str, detail: &str) -> Result<&'a PathBuf> {
-    let want = norm(&format!("{detail}\\{id}\\{id}.pak.xbx"));
+/// The archive `<dir>/<id>/<id>.pak.xbx`, relative to `data/`.
+fn find_pak<'a>(ix: &'a Index, dir: &str, id: &str) -> Option<&'a PathBuf> {
+    let want = norm(&format!("{dir}\\{id}\\{id}.pak.xbx"));
     ix.archives
         .iter()
         .find(|p| norm(&p.to_string_lossy()) == want)
+}
+
+fn mission_pak<'a>(ix: &'a Index, id: &str, detail: &str) -> Result<&'a PathBuf> {
+    find_pak(ix, detail, id)
         .ok_or_else(|| Error::Format(format!("assets: the game has no mission {id}")))
 }
 
 /// The pristine archive of a stock mission, for its textures and geometry.
 fn donor_pak(ix: &Index, backup: &Backup, id: &str, detail: &str) -> Result<Pak> {
-    let rel = mission_pak(ix, id, detail)?;
+    pristine_pak(backup, mission_pak(ix, id, detail)?)
+}
+
+fn pristine_pak(backup: &Backup, rel: &Path) -> Result<Pak> {
     // On a dry run the live file may still be a modded one.
     let bak = backup.backup_path(&rel.to_string_lossy());
     game::read_pak(&if bak.exists() {
@@ -614,7 +630,16 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
     for m in mods {
         for a in &m.assets {
             for detail in mission::DETAIL_DIRS {
-                let donor = donor_pak(&ix, &backup, &a.donor, detail)?;
+                let zones = detail.replace("missions", "zones");
+                let donor = find_pak(&ix, detail, &a.donor)
+                    .or_else(|| find_pak(&ix, &zones, &a.donor))
+                    .ok_or_else(|| {
+                        Error::Format(format!(
+                            "assets: the game has no mission or zone {}",
+                            a.donor
+                        ))
+                    })?;
+                let donor = pristine_pak(&backup, donor)?;
                 let rel = mission_pak(&ix, &a.mission, detail)?;
                 let pak = match paks.get_mut(rel) {
                     Some(x) => x,
