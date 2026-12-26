@@ -217,6 +217,22 @@ now fires faster (0.35 s between shots instead of 0.6) and does 120 damage
 instead of 100. They're added at the first checkpoint after you have the first
 shotgun; pick them in the pause menu under SADDLEBAG > WEAPONS.
 
+### Noclip
+
+`mods/noclip` lets Colton fly through walls and terrain. Tap reload (L3 on a
+pad) three times quickly to start, on foot only. Then:
+
+| Button | Keyboard default | Does |
+|---|---|---|
+| move | WASD | fly where the camera points |
+| jump / crouch | Space / Left Shift | straight up / down |
+| fire | left mouse | hold to fly four times faster |
+| action | F | land; the fall does no damage |
+
+The speeds are `noclip_speed` and `noclip_fast_speed` in the mod's
+`core_play_control.q`. The shortcut is a debug one left in the game that killed
+the horse you were riding; the mod replaces that.
+
 ## Install / remove mods
 
 ```sh
