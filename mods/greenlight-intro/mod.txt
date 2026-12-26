@@ -1,0 +1,3 @@
+Restores the "Greenlight Intro", an early opening scene set in Las Vegas, New Mexico.
+requires: cutscene-menu
+folder: m_intro m

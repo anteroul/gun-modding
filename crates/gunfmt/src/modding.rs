@@ -5,7 +5,8 @@
 //!   mod.txt                       optional, first line is shown as a description;
 //!                                 `requires: a, b` names mods to apply first,
 //!                                 `assets:` copies models, see [`Asset`],
-//!                                 `stretch:` slows a camera down, see [`Stretch`]
+//!                                 `stretch:` slows a camera down, see [`Stretch`],
+//!                                 `folder:` moves a mission, see [`Folder`]
 //!   scripts/gun_params.q          patches scripts\gun_params.qb.xbx
 //!   scripts/game/weapons.q        patches scripts\game\weapons.qb.xbx
 //!   custom/m_example/             a custom mission, see [`crate::mission`]
@@ -61,6 +62,45 @@ pub struct Patch {
     pub qb: QbFile,
     /// Structs (or arrays) that are added to rather than replaced.
     pub merges: Vec<u32>,
+}
+
+/// `folder: <mission> <folder>` in `mod.txt`: also put a stock mission's
+/// archives, as patched by the mods, in another folder. The game looks for a
+/// mission called `<x>_intro` in the folder `<x>`, not in its own.
+pub struct Folder {
+    pub mission: String,
+    pub folder: String,
+}
+
+impl Folder {
+    fn parse(line: &str) -> Option<Folder> {
+        let words: Vec<&str> = line.split_whitespace().collect();
+        let [mission, folder] = words[..] else {
+            return None;
+        };
+        // It becomes part of a path.
+        let ok = |w: &str| w.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        (ok(mission) && ok(folder)).then(|| Folder {
+            mission: mission.to_string(),
+            folder: folder.to_string(),
+        })
+    }
+
+    /// The mission's archives and where the copies go, relative to `data/`.
+    fn archives(&self, ix: &Index, detail: &str) -> Result<Vec<(PathBuf, PathBuf)>> {
+        let dir = find_pak(ix, detail, &self.mission)
+            .and_then(|p| p.parent())
+            .ok_or_else(|| {
+                Error::Format(format!("folder: the game has no mission {}", self.mission))
+            })?;
+        let to = dir.with_file_name(&self.folder);
+        Ok(ix
+            .archives
+            .iter()
+            .filter(|a| a.parent() == Some(dir))
+            .map(|a| (a.clone(), to.join(a.file_name().unwrap())))
+            .collect())
+    }
 }
 
 /// `assets: <mission> <donor> <id>...` in `mod.txt`: copy models into a stock
@@ -188,6 +228,7 @@ pub struct Mod {
     pub requires: Vec<String>,
     pub assets: Vec<Asset>,
     pub stretches: Vec<Stretch>,
+    pub folders: Vec<Folder>,
     pub patches: Vec<Patch>,
     pub missions: Vec<Mission>,
 }
@@ -234,6 +275,19 @@ impl Mod {
                 })
             })
             .collect::<Result<Vec<Stretch>>>()?;
+        let folders = info
+            .lines()
+            .skip(1)
+            .filter_map(|l| l.trim().strip_prefix("folder:"))
+            .map(|l| {
+                Folder::parse(l).ok_or_else(|| {
+                    Error::Format(format!(
+                        "{}: expected `folder: <mission> <folder>`",
+                        dir.join("mod.txt").display()
+                    ))
+                })
+            })
+            .collect::<Result<Vec<Folder>>>()?;
         let mut patches = Vec::new();
         let mut missions = Vec::new();
         let custom = dir.join(mission::DIR);
@@ -290,6 +344,7 @@ impl Mod {
             requires,
             assets,
             stretches,
+            folders,
             patches,
             missions,
         })
@@ -809,6 +864,35 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
         }
     }
 
+    let mut copies = Vec::new();
+    for m in mods {
+        for f in &m.folders {
+            for detail in mission::DETAIL_DIRS {
+                for (from, to) in f.archives(&ix, detail)? {
+                    if ix.archives.contains(&to)
+                        && !backup.created.contains_key(&*to.to_string_lossy())
+                    {
+                        return Err(Error::Format(format!(
+                            "folder: the game already has {}",
+                            to.display()
+                        )));
+                    }
+                    // On a dry run the copy of an earlier apply is still there.
+                    paks.remove(&to);
+                    let (data, pab) = match paks.get(&from) {
+                        Some(p) => p.write()?,
+                        None => pristine_pak(&backup, &from)?.write()?,
+                    };
+                    let note = format!("{}: copy of {}", m.name, from.display());
+                    if let Some(pab) = pab {
+                        copies.push((game::pab_path(&to), pab, note.clone()));
+                    }
+                    copies.push((to, data, note));
+                }
+            }
+        }
+    }
+
     let mut changes = Vec::new();
     for (rel, q) in &loose {
         let rel_s = rel.to_string_lossy().to_string();
@@ -835,7 +919,10 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
             detail: notes[rel].join("; "),
         });
     }
-    for (rel, data, detail) in missions {
+    let copies = copies
+        .into_iter()
+        .map(|(rel, data, note)| (rel.to_string_lossy().to_string(), data, note));
+    for (rel, data, detail) in missions.into_iter().chain(copies) {
         if !dry_run {
             backup.write(&rel, &data)?;
         }
@@ -880,6 +967,15 @@ mod tests {
         assert!(stretch_camera(&mut ska, 5).is_none());
         assert_eq!(ska, old);
         assert!(stretch_camera(&mut [], 5).is_none());
+    }
+
+    #[test]
+    fn folder_line() {
+        let f = Folder::parse(" m_intro m").unwrap();
+        assert_eq!((f.mission.as_str(), f.folder.as_str()), ("m_intro", "m"));
+        for bad in ["", "m_intro", "m_intro m x", "m_intro ../m", "m_intro a/b"] {
+            assert!(Folder::parse(bad).is_none(), "{bad}");
+        }
     }
 
     #[test]

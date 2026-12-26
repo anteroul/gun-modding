@@ -134,6 +134,10 @@ donor's archive, as `gun pak list` shows it.
 `stretch: ss_outro 5 CAM_0` makes a camera track of a cutscene last five times
 as long. Set the `duration` in the cutscene's `_cifstruct` to match.
 
+`folder: m_intro m` also puts a stock mission's archives, patched, in the
+`missions` folder of another name. The game looks for `<x>_intro` in the folder
+of the mission `<x>`.
+
 ### Custom missions
 
 `mods/custom-missions` is the loader. It adds a **CUSTOM MISSIONS** entry to
@@ -160,6 +164,12 @@ the hero under his old name and look, "Soapy" is a rough cut of a ride with grey
 stand-ins (the mod adds the recorded conversation, which the finished game moved
 to the next mission), and "Test A" and "Test B" are developer tests. They end in
 the main menu, so save first.
+
+`mods/greenlight-intro` adds one more to that list, "Greenlight": an early
+opening scene set in Las Vegas, New Mexico, as Empire City was first called. The
+scene (`m_intro`) is still in the game's files, but the game looks for it in the
+wrong folder and crashes. The west end of the town was removed later, so the mod
+moves two of its four shots to streets that are still there.
 
 A mission is a folder `custom/<name>/` in a mod with `requires:
 custom-missions`. The name must be new to the game, start with `m_`, and only
