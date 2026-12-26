@@ -167,6 +167,11 @@ number of them can be installed together:
   His one line was recorded for another Kragen, Matt, and is never played in the
   finished game.
   `geometry.py` in its folder makes the wall.
+- `mods/hollister`: Hollister's Dynamite Run. He runs at you with dynamite
+  strapped to him, over and over, from every street into the town square of
+  Empire. Kill him as often as you can in five minutes. If he gets close he
+  blows up and it doesn't count. Kills give ammunition, and every fifth fills
+  the flask. Dying starts the five minutes again.
 
 `mods/cutscene-menu` uses the loader too, for the five cutscenes that ship with
 the game and never play. Pause during a game and pick OPTIONS > GUN >

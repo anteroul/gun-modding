@@ -215,6 +215,51 @@ fn conflicts_are_named() {
     assert!(c[0].contains("a and b both replace Some_Value"), "{}", c[0]);
 }
 
+/// Walking into one of the donor's trigger volumes crashes the game if the
+/// volume has no node, so the mission gets one without a script.
+#[test]
+fn trigger_volumes_get_nodes() {
+    let d = setup("triggers");
+    let nodes = text::compile(
+        "m_stock_NodeArray = [
+            { name = box pos = (1.0, 2.0, 3.0) shared_box triggerscript = boxScript }
+            { name = box2 class = levelgeometry triggerscript = box2Script }
+            { name = m_one_start class = levelgeometry triggerscript = oursScript }
+            { name = someone class = pedestrian triggerscript = NullScript }
+            { name = wall class = levelgeometry }
+        ]",
+    )
+    .unwrap();
+    for detail in ["missionshi", "missionslo"] {
+        let path = d.0.join(format!("data/{detail}/M_Stock/m_stock.pak.xbx"));
+        let mut p = game::read_pak(&path).unwrap();
+        p.entries.push(Entry {
+            kind: qbkey(".nqb"),
+            data: nodes.write(),
+            ..p.entries[0].clone()
+        });
+        fs::write(&path, p.write().unwrap().0).unwrap();
+    }
+    let mods = modding::load_all(&d.mods(&["one"])).unwrap();
+    modding::apply(&d.0, &mods, false).unwrap();
+    let p = game::read_pak(&d.0.join("data/missionshi/m_one/m_one.pak.xbx")).unwrap();
+    let i = p.find("missions\\m_one\\m_one.qb.xbx").unwrap();
+    let q = QbFile::parse(&p.entries[i].data).unwrap();
+    let want = text::compile(
+        "n = [
+            { name = m_one_start }
+            { name = box pos = (1.0, 2.0, 3.0) class = levelgeometry }
+            { name = box2 class = levelgeometry }
+        ]",
+    )
+    .unwrap();
+    assert_eq!(global(&q, "m_one_NodeArray"), global(&want, "n"));
+    let Some(Value::Array(names)) = global(&q, "m_one_NodeArray_SortedNames") else {
+        panic!()
+    };
+    assert_eq!(names.items.len(), 3);
+}
+
 /// A model and its textures move into a stock mission, from another or from a
 /// zone. A zone's ids are for another kind of archive, so they change.
 #[test]

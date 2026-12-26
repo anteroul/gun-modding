@@ -1,0 +1,3 @@
+Custom mission: Hollister's Dynamite Run. He keeps coming, strapped with dynamite. Kill him as often as you can in 5 minutes.
+requires: custom-missions
+assets: m_hollister m_km 0x69f7730f

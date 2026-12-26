@@ -228,6 +228,12 @@ sorted by the prefix's checksum. Loading it adds it to a list (`0x74a9d0`);
 unloading the node array of that name removes it. A table for an array that
 never loads stays on the list, and the next `kill prefix=` crashes at `0x4881b8`.
 
+When the player enters a trigger volume in the mission's geometry, the game
+looks up the volume's node and reads its `triggerscript`. Without a node it
+crashes at `0x41e593`; without a `triggerscript` nothing happens. A custom
+mission that borrows its geometry with `assets_from` therefore gets a bare node
+for each of the donor's volumes.
+
 ### Mission geometry
 
 Written by `crates/gunfmt/src/geometry.rs`. `.tex` has the textures, `.geom`

@@ -99,7 +99,7 @@ fn global(name: &str, value: Value) -> Item {
 
 /// The two lists the game uses to look nodes up by name: names ordered by
 /// checksum, and the index of each in the node array.
-fn sorted_nodes(nodes: &Array) -> std::result::Result<(Array, Array), String> {
+fn sorted_nodes(id: &str, nodes: &Array) -> std::result::Result<[Item; 2], String> {
     let mut names = BTreeMap::new();
     for (i, n) in nodes.items.iter().enumerate() {
         let Value::Struct(s) = n else {
@@ -112,17 +112,56 @@ fn sorted_nodes(nodes: &Array) -> std::result::Result<(Array, Array), String> {
             return Err(format!("nodes {first} and {i} have the same name"));
         }
     }
-    let list = |elem_type, items| Array { elem_type, items };
-    Ok((
+    let list = |suffix, elem_type, items| {
+        global(
+            &format!("{id}_NodeArray_{suffix}"),
+            Value::Array(Array { elem_type, items }),
+        )
+    };
+    Ok([
         list(
+            "SortedNames",
             ty::CHECKSUM,
             names.keys().map(|&n| Value::Checksum(n)).collect(),
         ),
         list(
+            "SortedIndices",
             ty::INT,
             names.values().map(|&i| Value::Int(i as i32)).collect(),
         ),
-    ))
+    ])
+}
+
+/// Nodes for the trigger volumes in the donor's geometry. The game looks up the
+/// node of any volume the player walks into and crashes if there is none. These
+/// have no `triggerscript`, so nothing happens.
+fn trigger_nodes(donor: &Pak) -> Result<Vec<Struct>> {
+    let mut out = Vec::new();
+    for e in donor.entries.iter().filter(|e| e.kind == qbkey(".nqb")) {
+        for item in QbFile::parse(&e.data)?.items {
+            let Value::Array(nodes) = item.value else {
+                continue;
+            };
+            for n in nodes.items {
+                let Value::Struct(n) = n else { continue };
+                let get = |k| field(&n, k).map(|i| n.items[i].clone());
+                let geometry = Value::Checksum(qbkey("levelgeometry"));
+                // Most have their class in a struct they share.
+                let is_geometry = get("class").is_none_or(|(_, c)| c == geometry);
+                if get("triggerscript").is_none() || !is_geometry {
+                    continue;
+                }
+                let mut items: Vec<_> = ["name", "pos", "angles"]
+                    .map(get)
+                    .into_iter()
+                    .flatten()
+                    .collect();
+                items.push((qbkey("class"), geometry));
+                out.push(Struct { items });
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// Type of the table that finds nodes by prefix. It starts with the checksum of
@@ -219,13 +258,9 @@ impl Mission {
         let Value::Array(list) = &nodes.items[i].value else {
             return Err(bad(&at, "nodes must be an [ array ]"));
         };
-        let (names, indices) = sorted_nodes(list).map_err(|m| bad(&at, m))?;
+        let lists = sorted_nodes(&id, list).map_err(|m| bad(&at, m))?;
         nodes.items[i].name = qbkey(&format!("{id}_NodeArray"));
-        for (suffix, a) in [("SortedNames", names), ("SortedIndices", indices)] {
-            nodes
-                .items
-                .push(global(&format!("{id}_NodeArray_{suffix}"), Value::Array(a)));
-        }
+        nodes.items.extend(lists);
 
         // Scripts, plus the entry points the engine calls by name
         let at = dir.join("scripts.q");
@@ -355,6 +390,29 @@ impl Mission {
         Ok(p.write()?.0)
     }
 
+    /// The node file with `extra` nodes, except those it already has.
+    fn nodes_with(&self, extra: Vec<Struct>) -> Result<QbFile> {
+        let mut q = self.nodes.clone();
+        let array = qbkey(&format!("{}_NodeArray", self.id));
+        let name = |s: &Struct| field(s, "name").map(|i| s.items[i].1.clone());
+        for item in q.items.iter_mut().filter(|i| i.name == array) {
+            let Value::Array(list) = &mut item.value else {
+                continue;
+            };
+            for n in extra.iter().filter(|n| name(n).is_some()) {
+                let taken = |v: &Value| matches!(v, Value::Struct(s) if name(s) == name(n));
+                if !list.items.iter().any(taken) {
+                    list.items.push(Value::Struct(n.clone()));
+                }
+            }
+            let lists = sorted_nodes(&self.id, list).map_err(|m| bad(&self.source, m))?;
+            q.items.retain(|i| lists.iter().all(|l| l.name != i.name));
+            q.items.extend(lists);
+            break;
+        }
+        Ok(q)
+    }
+
     /// The main archive. `donor` supplies the textures and geometry.
     pub fn build_pak(&self, donor: Option<&Pak>) -> Result<Vec<u8>> {
         // Every mission archive belongs to the same group.
@@ -376,7 +434,11 @@ impl Mission {
                     .data = data;
             }
         }
-        let mut nodes = self.entry(".nqb", "", group, &self.nodes);
+        let nodes = match (donor, &self.geometry) {
+            (Some(d), None) => self.nodes_with(trigger_nodes(d)?)?,
+            _ => self.nodes.clone(),
+        };
+        let mut nodes = self.entry(".nqb", "", group, &nodes);
         // The node array refers to the geometry it belongs to.
         nodes.pak_b = entries
             .iter()
@@ -414,7 +476,10 @@ mod tests {
         let Value::Array(a) = &q.items[0].value else {
             panic!()
         };
-        let (names, idx) = sorted_nodes(a).unwrap();
+        let [names, idx] = sorted_nodes("m_x", a).unwrap().map(|i| match i.value {
+            Value::Array(a) => a,
+            _ => panic!(),
+        });
         let mut want: Vec<(u32, i32)> = ["a", "b", "c"]
             .iter()
             .enumerate()
@@ -436,6 +501,6 @@ mod tests {
         let Value::Array(a) = &q.items[0].value else {
             panic!()
         };
-        assert!(sorted_nodes(a).is_err());
+        assert!(sorted_nodes("m_x", a).is_err());
     }
 }
