@@ -61,6 +61,8 @@ gun checksum run_speed                            # 0x........  run_speed
 
 ## Look at the characters
 
+![gun-viewer: Colton on the left, the list of characters on the right](docs/gun-viewer.png)
+
 ```sh
 nix-shell
 cargo build --release -p gun-viewer   # needs Rust 1.95 or newer
