@@ -51,7 +51,11 @@ fn setup(name: &str) -> Dir {
         data: data.to_vec(),
     };
     let stock = Pak {
-        entries: vec![entry(qbkey(".geom"), b"geometry")],
+        entries: vec![
+            // The donor's table of node prefixes, which must not be copied.
+            entry(0xa7de_a591, b"prefixes"),
+            entry(qbkey(".geom"), b"geometry"),
+        ],
         last: entry(last_key(), &Pak::standard_trailer()),
         split: false,
         table_pad: Vec::new(),
@@ -259,7 +263,10 @@ fn assets_are_copied() {
         ("m_stock m_donor", "expected `assets:"),
         ("m_stock m_donor cc", "expected `assets:"),
         ("m_stock m_donor 0xdd", "has no file 0x000000dd"),
-        ("m_stock m_nope 0xcc", "no mission or zone m_nope"),
+        (
+            "m_stock m_nope 0xcc",
+            "no mission, zone or player outfit m_nope",
+        ),
     ] {
         d.put("mods/pal/mod.txt", format!("A pal\nassets: {line}\n"));
         let e = modding::load_all(&d.mods(&["pal"]))
@@ -271,10 +278,18 @@ fn assets_are_copied() {
 
     let new = |id: u32| id + qbkey("mission");
     for (from, want) in [
-        ("m_donor", [(0xbb, 0), (0xcc, 0xbb), (0x1234, 0)]),
+        (
+            "m_donor",
+            [(0xbb, 0), (0xcc, 0xbb), (0x1234, 0), (0x1234, 0)],
+        ),
         (
             "shed",
-            [(new(0xbb), 0), (new(0xcc), new(0xbb)), (0x1234, 0)],
+            [
+                (new(0xbb), 0),
+                (new(0xcc), new(0xbb)),
+                (0x1234, 0),
+                (0x1234, 0),
+            ],
         ),
     ] {
         d.put(
@@ -295,6 +310,18 @@ fn assets_are_copied() {
                 assert_eq!(got, want);
             }
         }
+    }
+    // Into a custom mission of the same mod, next to those of its assets_from.
+    d.put(
+        "mods/one/mod.txt",
+        "One\nrequires: custom-missions\nassets: m_one shed 0xcc\n",
+    );
+    let mods = modding::load_all(&d.mods(&["one"])).unwrap();
+    modding::apply(&d.0, &mods, false).unwrap();
+    let p = d.0.join("data/missionslo/m_one/m_one.pak.xbx");
+    let got = game::read_pak(&p).unwrap();
+    for id in [0x1234, new(0xbb), new(0xcc)] {
+        assert!(got.entries.iter().any(|e| e.name_a == id), "{id:#x}");
     }
     Backup::open(&d.0).unwrap().restore().unwrap();
     assert!(before == snapshot(&d.0.join("data")));

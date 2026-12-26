@@ -103,9 +103,10 @@ impl Folder {
     }
 }
 
-/// `assets: <mission> <donor> <id>...` in `mod.txt`: copy models into a stock
-/// mission's archive from that of another mission or a zone. An id is the
-/// checksum that names the model in the donor. Its textures come along.
+/// `assets: <mission> <donor> <id>...` in `mod.txt`: copy models into the
+/// archive of a stock mission, or of one of the mod's custom missions, from that
+/// of another mission, a zone or one of the player's outfits. An id is the checksum that names the model in
+/// the donor. Its textures come along.
 pub struct Asset {
     pub mission: String,
     pub donor: String,
@@ -152,10 +153,9 @@ impl Asset {
                 if to.entries.iter().any(|x| x.name_a == e.name_a) {
                     continue;
                 }
-                let mut at = to
-                    .entries
-                    .iter()
-                    .rposition(|x| x.kind == model.kind)
+                let last = |kind| to.entries.iter().rposition(|x| x.kind == kind);
+                let mut at = last(model.kind)
+                    .or_else(|| last(qbkey(".skin")))
                     .map_or(0, |i| i + 1);
                 // The model goes after the textures that were just added.
                 if e.pak_b != 0 && to.entries.get(at).is_some_and(|x| x.name_a == e.pak_b) {
@@ -674,6 +674,20 @@ fn donor_pak(ix: &Index, backup: &Backup, id: &str, detail: &str) -> Result<Pak>
     pristine_pak(backup, mission_pak(ix, id, detail)?)
 }
 
+/// The pristine archive that an `assets:` line copies from.
+fn asset_donor(ix: &Index, backup: &Backup, a: &Asset, detail: &str) -> Result<Pak> {
+    let rel = ["missions", "zones", "player"]
+        .iter()
+        .find_map(|d| find_pak(ix, &detail.replace("missions", d), &a.donor))
+        .ok_or_else(|| {
+            Error::Format(format!(
+                "assets: the game has no mission, zone or player outfit {}",
+                a.donor
+            ))
+        })?;
+    pristine_pak(backup, rel)
+}
+
 fn pristine_pak(backup: &Backup, rel: &Path) -> Result<Pak> {
     // On a dry run the live file may still be a modded one.
     let bak = backup.backup_path(&rel.to_string_lossy());
@@ -715,10 +729,16 @@ fn build_missions(
                 }
             }
             for detail in mission::DETAIL_DIRS {
-                let donor = match &ms.donor {
+                let mut donor = match &ms.donor {
                     Some(d) => Some(donor_pak(ix, backup, d, detail)?),
                     None => None,
                 };
+                for a in m.assets.iter().filter(|a| a.mission == ms.id) {
+                    let to = donor.as_mut().ok_or_else(|| {
+                        Error::Format(format!("assets: {} needs an assets_from", ms.id))
+                    })?;
+                    a.copy(&asset_donor(ix, backup, a, detail)?, to)?;
+                }
                 for (path, data) in [
                     (ms.pak_path(detail), ms.build_pak(donor.as_ref())?),
                     (ms.text_pak_path(detail), ms.build_text_pak()?),
@@ -751,18 +771,11 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
     let mut notes: BTreeMap<PathBuf, Vec<String>> = BTreeMap::new();
 
     for m in mods {
-        for a in &m.assets {
+        // Those for the mod's own missions are already in.
+        let own = |a: &&Asset| m.missions.iter().any(|ms| ms.id == a.mission);
+        for a in m.assets.iter().filter(|a| !own(a)) {
             for detail in mission::DETAIL_DIRS {
-                let zones = detail.replace("missions", "zones");
-                let donor = find_pak(&ix, detail, &a.donor)
-                    .or_else(|| find_pak(&ix, &zones, &a.donor))
-                    .ok_or_else(|| {
-                        Error::Format(format!(
-                            "assets: the game has no mission or zone {}",
-                            a.donor
-                        ))
-                    })?;
-                let donor = pristine_pak(&backup, donor)?;
+                let donor = asset_donor(&ix, &backup, a, detail)?;
                 let rel = mission_pak(&ix, &a.mission, detail)?;
                 let pak = match paks.get_mut(rel) {
                     Some(x) => x,

@@ -21,6 +21,7 @@ use std::path::{Path, PathBuf};
 
 use crate::checksum::qbkey;
 use crate::game::file_id_name;
+use crate::geometry::Geometry;
 use crate::pak::{Entry, Pak, FLAG_HAS_NAME};
 use crate::qb::{ty, Array, Item, QbFile, Struct, Value};
 use crate::{text, Error, Result};
@@ -49,6 +50,8 @@ pub struct Mission {
     scripts: QbFile,
     text: QbFile,
     orders: Option<QbFile>,
+    /// From `geometry.obj`: takes the place of the donor's geometry.
+    geometry: Option<Geometry>,
 }
 
 fn bad(at: &Path, m: impl std::fmt::Display) -> Error {
@@ -121,6 +124,11 @@ fn sorted_nodes(nodes: &Array) -> std::result::Result<(Array, Array), String> {
         ),
     ))
 }
+
+/// Type of the table that finds nodes by prefix. It starts with the checksum of
+/// its node array's name, and the game only lets go of it together with that
+/// array. The donor's would stay behind and crash the main menu.
+const PREFIXES: u32 = 0xa7de_a591;
 
 impl Mission {
     pub fn load(dir: &Path) -> Result<Mission> {
@@ -250,6 +258,17 @@ impl Mission {
             }
         }
 
+        let at = dir.join("geometry.obj");
+        let geometry = if at.is_file() {
+            if donor.is_none() {
+                return Err(bad(&at, "geometry needs an assets_from, for its textures"));
+            }
+            let src = text::read_source(&at)?;
+            Some(Geometry::parse(&src).map_err(|e| bad(dir, e))?)
+        } else {
+            None
+        };
+
         Ok(Mission {
             source: dir.to_path_buf(),
             link,
@@ -259,6 +278,7 @@ impl Mission {
             scripts,
             text: read("text")?.unwrap_or_default(),
             orders: read("orders")?,
+            geometry,
             id,
         })
     }
@@ -342,9 +362,20 @@ impl Mission {
         let mut entries: Vec<Entry> = donor
             .iter()
             .flat_map(|p| &p.entries)
-            .filter(|e| e.name.is_none())
+            .filter(|e| e.name.is_none() && e.kind != PREFIXES)
             .cloned()
             .collect();
+        if let Some(g) = &self.geometry {
+            for (ext, data) in [(".geom", g.build_geom()), (".col", g.build_col())] {
+                // The last is the mission's own; some have a second one.
+                entries
+                    .iter_mut()
+                    .rev()
+                    .find(|e| e.kind == qbkey(ext))
+                    .ok_or_else(|| bad(&self.source, format!("the assets_from has no {ext}")))?
+                    .data = data;
+            }
+        }
         let mut nodes = self.entry(".nqb", "", group, &self.nodes);
         // The node array refers to the geometry it belongs to.
         nodes.pak_b = entries

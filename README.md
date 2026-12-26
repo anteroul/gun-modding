@@ -126,8 +126,9 @@ applied first. If two mods replace the same script or global, `gun mod apply`
 warns and uses the later mod's.
 
 Another optional line, `assets: m_s_hb debug 0xf434b04f`, copies a character
-model and its textures into a stock mission (first name) from another mission
-or a zone (second name) in your own install. A mission crashes if it creates a
+model and its textures into a mission (first name) from a stock mission, a zone
+or an outfit of the hero, like `cowboy_male` (second name), in your own install. The first can be a stock mission or a
+custom one from the same mod. A mission crashes if it creates a
 character whose model it doesn't have. The number is the model's id in the
 donor's archive, as `gun pak list` shows it.
 
@@ -156,6 +157,16 @@ number of them can be installed together:
   railroad tunnel join the herd, and the hunter pays his $5. The
   hunter also gets the unused "Debug" old-timer's model instead of a Chinese
   townsman's.
+- `mods/kragen`: Kragen's Stronghold, after a mission Neversoft cut that came
+  back in the PSP version, Gun Showdown. Climb the mountain above Piper Lake on
+  foot, fight through the Kragen boys and kill Joe Kragen for Hoodoo Brown. It
+  is a new mission based on descriptions of that one, not a copy: nothing in it
+  comes from the PSP game. Kragen has his own model, which the finished game
+  only uses for the marshal in Empire. He holds out in the old mill behind a log
+  wall and throws bundles of dynamite. The weapons are those of Law & Order.
+  His one line was recorded for another Kragen, Matt, and is never played in the
+  finished game.
+  `geometry.py` in its folder makes the wall.
 
 `mods/cutscene-menu` uses the loader too, for the five cutscenes that ship with
 the game and never play. Pause during a game and pick OPTIONS > GUN >
@@ -182,16 +193,29 @@ use a-z, 0-9 and _.
 | `scripts.q` | `<name>_checkpoints` and the scripts they run |
 | `text.q` | objective texts (optional) |
 | `orders.q` | AI orders (optional) |
+| `geometry.obj` | new scenery (optional) |
 
 Fields of `mission` that the tool or the loader adds to the game's own:
 
 - `assets_from = "m_test"`: copy the character models, textures and geometry
   of that stock mission from your own game files. **The game crashes when a
   mission creates a character whose model it doesn't have**, so pick one that
-  has the characters you use.
+  has the characters you use. An `assets:` line in `mod.txt` can add more from
+  elsewhere.
 - `menu_text`, `menu_hilite`: a shorter title for the menus, and the width of
   its highlight.
 - `custom_stats`, `custom_items`: the hero's stats and weapons.
+
+`geometry.obj` is a Wavefront file in the game's own coordinates (inches, Y up).
+It replaces the scenery that comes with `assets_from`, but uses its textures:
+
+- each `o` is an object, and needs a node of the same name with
+  `class = levelgeometry` and `collisionmode = Geometry`
+- `usemtl 0x2f61508a` draws faces with that texture; one per object
+- `usemtl collision` faces are solid but not drawn. An object without any is
+  solid where it's drawn. At most 255 solid corners per object
+- `v x y z r g b` colors a corner. The game doesn't light scenery, so shading
+  has to be in these colors
 
 Each entry of `<name>_checkpoints` is a stage. Its `run` script plays it, and
 when that returns the next stage starts. Dying restarts the current stage.

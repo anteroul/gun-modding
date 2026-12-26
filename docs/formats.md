@@ -222,6 +222,58 @@ Field 0x10 is `qbkey("mission")` in every mission archive looked at. Field
 also in this archive: creating a character whose model isn't there crashes at
 `0x4c2740`.
 
+Type `0xa7dea591` is a table for finding nodes by prefix. It starts with the
+checksum of its node array's name, the number of entries and 12-byte entries
+sorted by the prefix's checksum. Loading it adds it to a list (`0x74a9d0`);
+unloading the node array of that name removes it. A table for an array that
+never loads stays on the list, and the next `kill prefix=` crashes at `0x4881b8`.
+
+### Mission geometry
+
+Written by `crates/gunfmt/src/geometry.rs`. `.tex` has the textures, `.geom`
+the scene (its `pak_b` is the `.tex`) and `.col` the collision (its `pak_b` is
+the `.geom`, as is that of the `.nqb`). Objects are found by the checksum of
+their node's name. Coordinates are absolute.
+
+`.geom` is laid out like a `.skin`, described below, with these differences.
+Offsets in the scene count from 8 bytes past its start:
+
+| Offset | Type | Meaning |
+|---|---|---|
+| `0x48`, `0x58` | 4 f32 | bounding box |
+| `0x84` | u32 | number of objects |
+| `0x88` | u32 | offset of the objects, `0x30` bytes each, name at 4 |
+| `0x8c` | u32 | offset of their boxes, `0x68` each: min at `0x18`, max at `0x28`, number of meshes at `0x44` |
+| `0x98` | u32 | offset of the meshes, `0xb0` each |
+
+The offsets of a mesh's indices and vertices also count from there, and a
+12-byte header comes before the vertices. These have no bones: position, normal
+(3 f32 each), packed tangent, color and texture coordinates, 40 bytes.
+
+`.col` starts with u32s: version 10, number of objects, vertices, 0, faces with
+u8 indices, faces with u16 indices, vertices stored as u16, 3 zeros, 2 unknown
+(1 works). A bounding box follows at `0x30`, then the objects at `0x50`, 64
+bytes each:
+
+| Offset | Type | Meaning |
+|---|---|---|
+| 0 | u32 | name |
+| 6 | u16 | number of vertices |
+| 8 | u16 | number of faces |
+| 10 | u8 | 1: vertex indices are u8 |
+| 11 | u8 | 1: positions are u16, in 1/16 units from the box's corner |
+| 12 | u32 | offset of the faces |
+| 16 | 8 f32 | bounding box |
+| 48 | u32 | offset of the vertices |
+| 52 | u32 | offset of the root of its tree |
+| 56 | u32 | first vertex |
+
+Then come all vertices, a brightness byte for each, and from the next multiple
+of 4 the faces: u16 flags, u16 terrain, 3 indices and a byte (8 bytes with u8
+indices). Last are the size of the trees in bytes, their 8-byte nodes and lists
+of u16 face numbers. A leaf is u16 3, u16 number of faces, u32 first list entry;
+one leaf per object is enough.
+
 ## Character models
 
 Read by `crates/gunfmt/src/model.rs` and `character.rs`. The full-detail models

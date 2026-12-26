@@ -1,0 +1,5 @@
+Custom mission: Kragen's Stronghold. Climb a mountain and kill Joe Kragen for Hoodoo Brown.
+requires: custom-missions
+assets: m_kragen m_s_master 0x8e145599
+assets: m_kragen m_km 0x69f7730f
+assets: m_kragen cowboy_male 0xf451a98c

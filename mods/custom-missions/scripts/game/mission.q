@@ -23,6 +23,8 @@ endscript
 
 script custom_mission_deinit
     killspawnedscript id=custom_mission_scripts
+    // It walks a list in the mission's pak, which is about to be unloaded.
+    killspawnedscript id=custom_mission_arrows
 endscript
 
 

@@ -76,7 +76,7 @@ fn unpack_normal(v: u32) -> [f32; 3] {
 }
 
 /// A strip becomes a list. Repeated indices only join strips together.
-fn strip_to_list(strip: &[u16]) -> Vec<u32> {
+pub(crate) fn strip_to_list(strip: &[u16]) -> Vec<u32> {
     let mut out = Vec::with_capacity(strip.len() * 3);
     for (i, t) in strip.windows(3).enumerate() {
         let [a, b, c] = [t[0] as u32, t[1] as u32, t[2] as u32];

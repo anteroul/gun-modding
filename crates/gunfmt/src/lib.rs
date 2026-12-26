@@ -4,6 +4,7 @@ pub mod character;
 pub mod checksum;
 pub mod dbg;
 pub mod game;
+pub mod geometry;
 pub mod lzss;
 pub mod mission;
 pub mod modding;
