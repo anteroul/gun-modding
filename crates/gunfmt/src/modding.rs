@@ -4,7 +4,8 @@
 //! mods/my-mod/
 //!   mod.txt                       optional, first line is shown as a description;
 //!                                 `requires: a, b` names mods to apply first,
-//!                                 `assets:` copies models, see [`Asset`]
+//!                                 `assets:` copies models, see [`Asset`],
+//!                                 `stretch:` slows a camera down, see [`Stretch`]
 //!   scripts/gun_params.q          patches scripts\gun_params.qb.xbx
 //!   scripts/game/weapons.q        patches scripts\game\weapons.qb.xbx
 //!   custom/m_example/             a custom mission, see [`crate::mission`]
@@ -128,12 +129,65 @@ impl Asset {
     }
 }
 
+/// `stretch: <cutscene> <factor> <track>...` in `mod.txt`: slow down camera
+/// tracks of a cutscene, which are named `CAM_0`, `CAM_1` and so on.
+pub struct Stretch {
+    pub cutscene: String,
+    pub factor: u16,
+    pub tracks: Vec<String>,
+}
+
+impl Stretch {
+    fn parse(line: &str) -> Option<Stretch> {
+        let mut words = line.split_whitespace();
+        let cutscene = words.next()?.to_string();
+        let factor = words.next()?.parse().ok().filter(|f| *f > 0)?;
+        let tracks: Vec<String> = words.map(str::to_string).collect();
+        (!tracks.is_empty()).then_some(Stretch {
+            cutscene,
+            factor,
+            tracks,
+        })
+    }
+
+    /// The cutscene's archives in `cutsceneshi` or `cutsceneslo`.
+    fn archives<'a>(&self, ix: &'a Index, detail: &str) -> Vec<&'a PathBuf> {
+        let folder = norm(&format!("cutscenes{detail}\\{}\\", self.cutscene));
+        ix.archives
+            .iter()
+            .filter(|p| norm(&p.to_string_lossy()).starts_with(&folder))
+            .collect()
+    }
+}
+
+/// Multiply every time in a camera's `.ska` by `factor`. After a 44-byte header
+/// come rotation keys, position keys and events (field of view, scripts to
+/// run), 16 bytes each and starting with their frame, at 60 a second.
+fn stretch_camera(ska: &mut [u8], factor: u16) -> Option<()> {
+    const HEADER: usize = 44;
+    let count = |at: usize| Some(u16::from_le_bytes(ska.get(at..at + 2)?.try_into().ok()?));
+    let (bones, rot, pos, events) = (*ska.get(13)?, count(14)?, count(16)?, count(18)?);
+    let keys = usize::from(rot) + usize::from(pos) + usize::from(events);
+    if bones != 1 || ska.len() != HEADER + 16 * keys {
+        return None;
+    }
+    let seconds = f32::from_le_bytes(ska[8..12].try_into().ok()?);
+    ska[8..12].copy_from_slice(&(seconds * f32::from(factor)).to_le_bytes());
+    for at in (HEADER..ska.len()).step_by(16) {
+        let frame = &mut ska[at..at + 4];
+        let old = u32::from_le_bytes((&*frame).try_into().ok()?);
+        frame.copy_from_slice(&old.checked_mul(u32::from(factor))?.to_le_bytes());
+    }
+    Some(())
+}
+
 pub struct Mod {
     pub name: String,
     pub description: String,
     /// Mods that have to be applied before this one.
     pub requires: Vec<String>,
     pub assets: Vec<Asset>,
+    pub stretches: Vec<Stretch>,
     pub patches: Vec<Patch>,
     pub missions: Vec<Mission>,
 }
@@ -167,6 +221,19 @@ impl Mod {
                 })
             })
             .collect::<Result<Vec<Asset>>>()?;
+        let stretches = info
+            .lines()
+            .skip(1)
+            .filter_map(|l| l.trim().strip_prefix("stretch:"))
+            .map(|l| {
+                Stretch::parse(l).ok_or_else(|| {
+                    Error::Format(format!(
+                        "{}: expected `stretch: <cutscene> <factor> <track>...`",
+                        dir.join("mod.txt").display()
+                    ))
+                })
+            })
+            .collect::<Result<Vec<Stretch>>>()?;
         let mut patches = Vec::new();
         let mut missions = Vec::new();
         let custom = dir.join(mission::DIR);
@@ -222,6 +289,7 @@ impl Mod {
             description,
             requires,
             assets,
+            stretches,
             patches,
             missions,
         })
@@ -655,6 +723,39 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
                     .push(format!("{}: {n} file(s) from {}", m.name, a.donor));
             }
         }
+        for x in &m.stretches {
+            for (detail, track) in ["hi", "lo"]
+                .iter()
+                .flat_map(|d| x.tracks.iter().map(move |t| (d, t)))
+            {
+                let bad =
+                    |why: &str| Error::Format(format!("stretch: {} {}: {why}", x.cutscene, track));
+                let mut found = false;
+                for rel in x.archives(&ix, detail) {
+                    if !paks.contains_key(rel) {
+                        let pk = game::read_pak(&data_dir.join(rel))?;
+                        if !pk.entries.iter().any(|e| e.name_a == qbkey(track)) {
+                            continue;
+                        }
+                        paks.insert(rel.clone(), pk);
+                    }
+                    let pak = paks.get_mut(rel).unwrap();
+                    let Some(e) = pak.entries.iter_mut().find(|e| e.name_a == qbkey(track)) else {
+                        continue;
+                    };
+                    stretch_camera(&mut e.data, x.factor)
+                        .ok_or_else(|| bad("not a camera track"))?;
+                    found = true;
+                    notes
+                        .entry(rel.clone())
+                        .or_default()
+                        .push(format!("{}: {track} {}x as long", m.name, x.factor));
+                }
+                if !found {
+                    return Err(bad("the game has no such track"));
+                }
+            }
+        }
         for p in &m.patches {
             let key = norm(&p.target);
             let hits_loose = ix.loose.get(&key).cloned().unwrap_or_default();
@@ -745,4 +846,55 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
         backup.save()?;
     }
     Ok(changes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stretch_a_camera() {
+        // Two rotation keys, one position key, one event.
+        let mut ska = vec![0u8; 44 + 16 * 4];
+        ska[8..12].copy_from_slice(&2.5f32.to_le_bytes());
+        ska[13] = 1;
+        ska[14] = 2;
+        ska[16] = 1;
+        ska[18] = 1;
+        for (i, frame) in [0u32, 150, 0, 149].iter().enumerate() {
+            let at = 44 + 16 * i;
+            ska[at..at + 4].copy_from_slice(&frame.to_le_bytes());
+            ska[at + 4..at + 16].fill(7);
+        }
+        let old = ska.clone();
+        stretch_camera(&mut ska, 5).unwrap();
+        assert_eq!(ska[8..12], 12.5f32.to_le_bytes());
+        for (i, frame) in [0u32, 750, 0, 745].iter().enumerate() {
+            let at = 44 + 16 * i;
+            assert_eq!(ska[at..at + 4], frame.to_le_bytes());
+            assert_eq!(ska[at + 4..at + 16], old[at + 4..at + 16]);
+        }
+        // Anything else is left alone.
+        ska.pop();
+        let old = ska.clone();
+        assert!(stretch_camera(&mut ska, 5).is_none());
+        assert_eq!(ska, old);
+        assert!(stretch_camera(&mut [], 5).is_none());
+    }
+
+    #[test]
+    fn stretch_line() {
+        let s = Stretch::parse(" ss_outro 5 CAM_0 CAM_1").unwrap();
+        assert_eq!((s.cutscene.as_str(), s.factor), ("ss_outro", 5));
+        assert_eq!(s.tracks, ["CAM_0", "CAM_1"]);
+        for bad in [
+            "",
+            "ss_outro",
+            "ss_outro 5",
+            "ss_outro 0 CAM_0",
+            "ss_outro CAM_0 5",
+        ] {
+            assert!(Stretch::parse(bad).is_none(), "{bad}");
+        }
+    }
 }

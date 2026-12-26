@@ -34,8 +34,8 @@ missionlinks = #merge {
         tod = tod_manager_default_afternoon
         sky = "default_sky"
     }
-    // Colton and Soapy's ride, with grey stand-ins. It ends after 7 seconds,
-    // but its subtitles go on to 29.
+    // Colton and Soapy's ride, with grey stand-ins. It has no sound of its
+    // own; see unused_cutscene_soapy_voices.
     UNUSED_SS_OUTRO_CUT = {
         text = "UNUSED: SS Outro"
         name = "cutscenes\SS_Outro.cut"
@@ -81,6 +81,8 @@ missionlinks = #merge {
 // m_mainmenu, which is only an empty world. Open the menu itself once it's
 // there. This mustn't block or stop that change: the game freezes.
 script unused_cutscene_done
+    killspawnedscript name=unused_cutscene_soapy_voices
+    StopaudioStreams
     spawnscriptlater noqbid unused_cutscene_to_menu
 endscript
 
@@ -94,6 +96,38 @@ script unused_cutscene_to_menu
         endif
     repeat
     create_main_menu
+endscript
+
+
+// Colton and Soapy's conversation was recorded, and is heard in the finished
+// game while riding in the next mission (m_ef). next is the time until the
+// following line. The subtitles in ss_outro_text.q have the same timing.
+unused_cutscene_soapy_lines = [
+    { line=EF_SOAPY_RIDE_01 next=3.55 }
+    { line=EF_COLTON_RIDE_01 next=4.65 }
+    { line=EF_SOAPY_RIDE_02 next=3.65 }
+    { line=EF_COLTON_RIDE_02 next=2.15 }
+    { line=EF_SOAPY_RIDE_03 next=2.95 }
+    { line=EF_COLTON_RIDE_03 next=2.05 }
+    { line=EF_SOAPY_RIDE_04 next=5.05 }
+    { line=EF_COLTON_RIDE_04 next=2.55 }
+    { line=EF_SOAPY_RIDE_05 next=3.15 }
+    { line=EF_COLTON_RIDE_05 next=2.0 }
+]
+
+// Started by the cutscene's first frame.
+script unused_cutscene_soapy_voices
+    // Cutscenes mute everything but their own soundtrack.
+    SetSfxVolume PreviousSfxLevel
+    wait 1.0 seconds
+    GetArraySize unused_cutscene_soapy_lines
+    <index>=0
+    begin
+        <entry>=(unused_cutscene_soapy_lines [ <index> ])
+        PlayStream (<entry>.line) vol=300 priority=StreamPriority_VoiceMission no_pitch_mod=1
+        wait (<entry>.next) seconds
+        <index>=(<index> + 1)
+    repeat <array_size>
 endscript
 
 

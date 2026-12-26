@@ -131,6 +131,9 @@ or a zone (second name) in your own install. A mission crashes if it creates a
 character whose model it doesn't have. The number is the model's id in the
 donor's archive, as `gun pak list` shows it.
 
+`stretch: ss_outro 5 CAM_0` makes a camera track of a cutscene last five times
+as long. Set the `duration` in the cutscene's `_cifstruct` to match.
+
 ### Custom missions
 
 `mods/custom-missions` is the loader. It adds a **CUSTOM MISSIONS** entry to
@@ -152,7 +155,8 @@ number of them can be installed together:
 - `mods/cutscene-menu`: not missions, but the five cutscenes that ship with the
   game and never play. "Hollister" is an earlier version of the dynamite
   scene, "Seth" is the hero under his old name and look, "Soapy" is a rough cut
-  of a ride with grey stand-ins, and "Test A" and "Test B" are developer tests.
+  of a ride with grey stand-ins (the mod adds the recorded conversation, which
+  the finished game moved to the next mission), and "Test A" and "Test B" are developer tests.
 
 A mission is a folder `custom/<name>/` in a mod with `requires:
 custom-missions`. The name must be new to the game, start with `m_`, and only
