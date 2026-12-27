@@ -7,6 +7,8 @@ afterword_needs_100 = 1
 // doesn't have crashes the game.
 AFTERWORD_HUNTER_DONE = 200
 AFTERWORD_HUNTER_MET = 201
+AFTERWORD_TRAIN_DONE = 202
+AFTERWORD_TRAIN_MET = 203
 
 // Missions that strangers send you on. They are side missions: Colton keeps his
 // own things, and gets back to where he was. on_complete is for cm_complete.
@@ -23,6 +25,7 @@ missionlinks = #merge {
         stranger
         on_complete = afterword_complete
         done = AFTERWORD_HUNTER_DONE
+        award_text = "THE STRANGER PAYS UP"
         award = [ { stat=Cash increment=5 } ]
     }
 }
@@ -50,6 +53,7 @@ script mastersidemissioninit
     FormatText checksumname=monitor_checksum textname=mytext "%s_Zone_Monitor" s=(missionlinks.<mastersidemission>.name)
     spawnscriptlater <monitor_checksum>
     spawnscriptlater afterword_hunter_watch
+    spawnscriptlater afterword_train_watch
 endscript
 
 
@@ -85,19 +89,28 @@ script afterword_enter
 endscript
 
 
-// Spawned with noqbid by cm_complete when a stranger's mission is won.
+// Spawned with noqbid by cm_complete when a stranger's mission is won. He pays
+// once: a mission played again from the pause menu is only for fun.
 script afterword_complete
     GetMissionName
     <link>=(missionlinks.<mission>)
     SetGlobalFlag flag=STATE_MISSION_COMPLETE
     <done>=(<link>.done)
+    <paid>=0
+    if getGlobalFlag flag=<done>
+        <paid>=1
+    endif
     SetGlobalFlag flag=<done>
-    <award>=(<link>.award)
-    AwardStats stats=<award>
     kill_start_key_binding
     pausegame
     root_window:settags awards_finished=false
-    HUD_mission_success stats=<award> brief="THE STRANGER PAYS UP"
+    if (<paid>=1)
+        HUD_mission_success brief="YOU COMPLETED THE MISSION"
+    else
+        <award>=(<link>.award)
+        AwardStats stats=<award>
+        HUD_mission_success stats=<award> brief=(<link>.award_text)
+    endif
     begin
         root_window:getsingletag awards_finished
         if (<awards_finished>=true)

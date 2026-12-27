@@ -55,6 +55,12 @@ fn setup(name: &str) -> Dir {
             // The donor's table of node prefixes, which must not be copied.
             entry(0xa7de_a591, b"prefixes"),
             entry(qbkey(".geom"), b"geometry"),
+            // A model's own script comes along, though it has a name.
+            Entry {
+                flags: 0x20,
+                name: Some("models\\car.qb.xbx".to_string()),
+                ..entry(qbkey(".mqb"), b"car")
+            },
         ],
         last: entry(last_key(), &Pak::standard_trailer()),
         split: false,
@@ -131,11 +137,28 @@ fn apply_and_restore() {
         let keys: Vec<u32> = links.items.iter().map(|(k, _)| *k).collect();
         assert_eq!(keys, ["m_stock", "m_one", "m_two"].map(qbkey));
     }
+    // An unlisted one is a mission like the others, but not in the menus.
+    let m = d.0.join("mods/two/custom/m_two/mission.q");
+    let listed = fs::read_to_string(&m).unwrap();
+    fs::write(&m, listed.replace("text", "unlisted text")).unwrap();
+    let some = modding::load_all(&d.mods(&["one", "two"])).unwrap();
+    modding::apply(&d.0, &some, false).unwrap();
+    let q = QbFile::parse(&fs::read(d.0.join(LINKS)).unwrap()).unwrap();
+    match (
+        global(&q, "custom_missions_list"),
+        global(&q, "missionlinks"),
+    ) {
+        (Some(Value::Array(list)), Some(Value::Struct(links))) => {
+            assert_eq!((list.items.len(), links.items.len()), (1, 3))
+        }
+        _ => panic!(),
+    }
     // Still fine while the missions are installed.
     modding::apply(&d.0, &mods, true).unwrap();
 
     let p = game::read_pak(&d.0.join("data/missionshi/m_one/m_one.pak.xbx")).unwrap();
     assert_eq!(p.entries[0].data, b"geometry");
+    assert_eq!(p.entries[1].data, b"car");
     let member = |n: &str| {
         let i = p.find(&format!("missions\\m_one\\{n}.qb.xbx")).unwrap();
         QbFile::parse(&p.entries[i].data).unwrap()
@@ -279,7 +302,7 @@ fn assets_are_copied() {
         entries: vec![
             entry(".img", 0xaa, 0, b"other"),
             entry(".img", 0xbb, 0, b"textures"),
-            entry(".skin", 0xcc, 0xbb, b"model"),
+            entry(".skin", 0xcc, 0xbb, b"a made-up model"),
         ],
         last: entry("last", 0, 0, &Pak::standard_trailer()),
         split: false,
@@ -301,16 +324,24 @@ fn assets_are_copied() {
             zone.write().unwrap().0,
         );
     }
+    for detail in ["cutscenesHi", "cutscenesLo"] {
+        d.put(
+            &format!("data/{detail}/M_Scene/xbx/m_scene_main/m_scene_main.pak.xbx"),
+            zone.write().unwrap().0,
+        );
+    }
     d.put("mods/pal/scripts/game/mission.q", "pal = 1");
-    let before = snapshot(&d.0.join("data"));
 
     for (line, want) in [
         ("m_stock m_donor", "expected `assets:"),
         ("m_stock m_donor cc", "expected `assets:"),
+        ("m_stock m_donor 0xcc:head", "expected `assets:"),
+        // The bone is for real models only.
+        ("m_stock m_donor 0xcc:96", "not a .skin file"),
         ("m_stock m_donor 0xdd", "has no file 0x000000dd"),
         (
             "m_stock m_nope 0xcc",
-            "no mission, zone or player outfit m_nope",
+            "no mission, zone, player outfit or cutscene m_nope",
         ),
     ] {
         d.put("mods/pal/mod.txt", format!("A pal\nassets: {line}\n"));
@@ -325,13 +356,30 @@ fn assets_are_copied() {
     for (from, want) in [
         (
             "m_donor",
-            [(0xbb, 0), (0xcc, 0xbb), (0x1234, 0), (0x1234, 0)],
+            [
+                (0xbb, 0),
+                (0xcc, 0xbb),
+                (0x1234, 0),
+                (0x1234, 0),
+                (0x1234, 0),
+            ],
         ),
         (
             "shed",
             [
                 (new(0xbb), 0),
                 (new(0xcc), new(0xbb)),
+                (0x1234, 0),
+                (0x1234, 0),
+                (0x1234, 0),
+            ],
+        ),
+        (
+            "m_scene",
+            [
+                (new(0xbb), 0),
+                (new(0xcc), new(0xbb)),
+                (0x1234, 0),
                 (0x1234, 0),
                 (0x1234, 0),
             ],
@@ -396,6 +444,58 @@ fn assets_are_copied() {
     let got = game::read_pak(&p).unwrap();
     for id in [0x1234, new(0xbb), new(0xcc)] {
         assert!(got.entries.iter().any(|e| e.name_a == id), "{id:#x}");
+    }
+    Backup::open(&d.0).unwrap().restore().unwrap();
+    assert!(before == snapshot(&d.0.join("data")));
+}
+
+#[test]
+fn sounds_are_copied() {
+    let d = setup("sounds");
+    let mission = d.0.join("mods/one/custom/m_one/mission.q");
+    let text = fs::read_to_string(&mission).unwrap();
+    fs::write(
+        &mission,
+        text.replace("text", "sounds_from = \"m_stock\" text"),
+    )
+    .unwrap();
+    let apply =
+        || modding::load_all(&d.mods(&["one"])).and_then(|m| modding::apply(&d.0, &m, false));
+    let e = apply().err().unwrap().to_string();
+    assert!(e.contains("m_stock has no sounds"), "{e}");
+
+    let table = "m_stock_sfx_addresses_xbx = [ { offset=0 size=5 checksum=7 } ]\n\
+                 m_stock_sfx_size_xbx = 5\n";
+    for detail in ["hi", "lo"] {
+        let p =
+            d.0.join(format!("data/missions{detail}/M_Stock/m_stock.pak.xbx"));
+        let mut pak = game::read_pak(&p).unwrap();
+        pak.entries.push(Entry {
+            kind: qbkey(".qb"),
+            name_a: 0x99,
+            data: text::compile(table).unwrap().write(),
+            ..pak.entries[0].clone()
+        });
+        fs::write(&p, pak.write().unwrap().0).unwrap();
+        d.put(
+            &format!("data/sounds{detail}/pak/M_Stock_sfx.pak.xbx"),
+            detail.repeat(9),
+        );
+    }
+    let before = snapshot(&d.0.join("data"));
+    apply().unwrap();
+    for detail in ["hi", "lo"] {
+        let data =
+            fs::read(d.0.join(format!("data/sounds{detail}/pak/m_one_sfx.pak.xbx"))).unwrap();
+        assert_eq!(data, detail.repeat(9).as_bytes());
+        let p =
+            d.0.join(format!("data/missions{detail}/m_one/m_one.pak.xbx"));
+        let q = QbFile::parse(&game::read_pak(&p).unwrap().entries[0].data).unwrap();
+        assert!(global(&q, "m_one_sfx_addresses_xbx").is_some());
+        assert!(matches!(
+            global(&q, "m_one_sfx_size_xbx"),
+            Some(Value::Int(5))
+        ));
     }
     Backup::open(&d.0).unwrap().restore().unwrap();
     assert!(before == snapshot(&d.0.join("data")));

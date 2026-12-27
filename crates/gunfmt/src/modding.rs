@@ -105,12 +105,16 @@ impl Folder {
 
 /// `assets: <mission> <donor> <id>...` in `mod.txt`: copy models into the
 /// archive of a stock mission, or of one of the mod's custom missions, from that
-/// of another mission, a zone or one of the player's outfits. An id is the checksum that names the model in
-/// the donor. Its textures come along.
+/// of another mission, a zone, one of the player's outfits or a cutscene. An id
+/// is the checksum that names the model in the donor. Its textures come along.
+///
+/// `<id>:<bone>` ties the whole model to one bone. The heads in cutscenes need
+/// it: they have a face skeleton of their own, which the game's people lack.
 pub struct Asset {
     pub mission: String,
     pub donor: String,
-    pub ids: Vec<u32>,
+    /// Each with the bone to tie it to, if any.
+    pub ids: Vec<(u32, Option<u16>)>,
 }
 
 impl Asset {
@@ -118,8 +122,15 @@ impl Asset {
         let mut words = line.split_whitespace();
         let (mission, donor) = (words.next()?.to_string(), words.next()?.to_string());
         let ids = words
-            .map(|w| u32::from_str_radix(w.strip_prefix("0x")?, 16).ok())
-            .collect::<Option<Vec<u32>>>()?;
+            .map(|w| {
+                let (id, bone) = match w.split_once(':') {
+                    Some((id, bone)) => (id, Some(bone.parse().ok()?)),
+                    None => (w, None),
+                };
+                let id = u32::from_str_radix(id.strip_prefix("0x")?, 16).ok()?;
+                Some((id, bone))
+            })
+            .collect::<Option<Vec<_>>>()?;
         (!ids.is_empty()).then_some(Asset {
             mission,
             donor,
@@ -140,7 +151,7 @@ impl Asset {
             .map_or_else(|| qbkey("mission"), |e| e.pak_a);
         let new_id = |id: u32, e: &Entry| id.wrapping_sub(e.pak_a).wrapping_add(group);
         let mut copied = 0;
-        for &id in &self.ids {
+        for &(id, bone) in &self.ids {
             let find = |id| from.entries.iter().find(|e| e.name_a == id);
             let model = find(id).ok_or_else(|| {
                 Error::Format(format!("assets: {} has no file {id:#010x}", self.donor))
@@ -158,6 +169,9 @@ impl Asset {
                 }
                 if to.entries.iter().any(|x| x.name_a == e.name_a) {
                     continue;
+                }
+                if let Some(bone) = bone.filter(|_| e.kind == model.kind) {
+                    crate::model::tie_to_bone(&mut e.data, bone)?;
                 }
                 let last = |kind| to.entries.iter().rposition(|x| x.kind == kind);
                 let mut at = last(model.kind)
@@ -262,7 +276,7 @@ impl Mod {
             .map(|l| {
                 Asset::parse(l).ok_or_else(|| {
                     Error::Format(format!(
-                        "{}: expected `assets: <mission> <donor mission> 0x<id>...`",
+                        "{}: expected `assets: <mission> <donor> 0x<id>[:<bone>]...`",
                         dir.join("mod.txt").display()
                     ))
                 })
@@ -686,12 +700,22 @@ fn donor_pak(ix: &Index, backup: &Backup, id: &str, detail: &str) -> Result<Pak>
 
 /// The pristine archive that an `assets:` line copies from.
 fn asset_donor(ix: &Index, backup: &Backup, a: &Asset, detail: &str) -> Result<Pak> {
+    let cutscene = norm(&format!(
+        "{}\\{1}\\xbx\\{1}_main\\{1}_main.pak.xbx",
+        detail.replace("missions", "cutscenes"),
+        a.donor
+    ));
     let rel = ["missions", "zones", "player"]
         .iter()
         .find_map(|d| find_pak(ix, &detail.replace("missions", d), &a.donor))
+        .or_else(|| {
+            ix.archives
+                .iter()
+                .find(|p| norm(&p.to_string_lossy()) == cutscene)
+        })
         .ok_or_else(|| {
             Error::Format(format!(
-                "assets: the game has no mission, zone or player outfit {}",
+                "assets: the game has no mission, zone, player outfit or cutscene {}",
                 a.donor
             ))
         })?;
@@ -706,6 +730,41 @@ fn pristine_pak(backup: &Backup, rel: &Path) -> Result<Pak> {
     } else {
         backup.data_dir.join(rel)
     })
+}
+
+/// The sounds of a stock mission for `sounds_from`: their table and the data.
+/// The table is in the archive of the mission's intro, or in its main one.
+fn mission_sounds(
+    ix: &Index,
+    backup: &Backup,
+    to: &Mission,
+    donor: &str,
+    detail: &str,
+) -> Result<(Entry, Vec<u8>)> {
+    let none = || Error::Format(format!("sounds_from: {donor} has no sounds of its own"));
+    let main = mission_pak(ix, donor, detail)?;
+    let intro = main.with_file_name(format!("{donor}_intro.pak.xbx"));
+    let want = norm(&intro.to_string_lossy());
+    let intro = ix
+        .archives
+        .iter()
+        .find(|p| norm(&p.to_string_lossy()) == want);
+    let mut table = None;
+    for rel in [Some(main), intro].into_iter().flatten() {
+        table = table.or(to.sounds_table(donor, &pristine_pak(backup, rel)?));
+    }
+    // Raw sounds, not an archive like the others, so the index leaves them out.
+    // No mod changes them.
+    let want = norm(&Mission::sounds_path(detail, donor).to_string_lossy());
+    let p = game::files(&backup.data_dir)
+        .map_err(io(&backup.data_dir))?
+        .into_iter()
+        .find(|p| {
+            p.strip_prefix(&backup.data_dir)
+                .is_ok_and(|p| norm(&p.to_string_lossy()) == want)
+        })
+        .ok_or_else(none)?;
+    Ok((table.ok_or_else(none)?, fs::read(&p).map_err(io(&p))?))
 }
 
 /// Build the archives of every custom mission in `mods`: (path relative to
@@ -749,10 +808,17 @@ fn build_missions(
                     })?;
                     a.copy(&asset_donor(ix, backup, a, detail)?, to)?;
                 }
-                for (path, data) in [
-                    (ms.pak_path(detail), ms.build_pak(donor.as_ref())?),
+                let sounds = match &ms.sounds {
+                    Some(d) => Some(mission_sounds(ix, backup, ms, d, detail)?),
+                    None => None,
+                };
+                let (table, sounds) = sounds.unzip();
+                let mut files = vec![
+                    (ms.pak_path(detail), ms.build_pak(donor.as_ref(), table)?),
                     (ms.text_pak_path(detail), ms.build_text_pak()?),
-                ] {
+                ];
+                files.extend(sounds.map(|d| (Mission::sounds_path(detail, &ms.id), d)));
+                for (path, data) in files {
                     out.push((
                         path.to_string_lossy().to_string(),
                         data,

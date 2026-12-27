@@ -250,6 +250,26 @@ crashes at `0x41e593`; without a `triggerscript` nothing happens. A custom
 mission that borrows its geometry with `assets_from` therefore gets a bare node
 for each of the donor's volumes.
 
+### Trains and mission sounds
+
+The train cars (`class = train`, `profile = TrainCar_*`) and other vehicles have
+a script of their own, a named `.mqb` entry in the mission's archive. Creating
+one without it crashes the game, so the tool copies those along with
+`assets_from`. The nodes of a train are joined with `Train_LinkTrain` and follow
+waypoints with `obj_followpath`; `Train_RunUp` moves the whole train to the
+start of its way at once. The part you can stand on is a separate object, `<node
+name>_box`. In its space +x is to the left and +z forward. The hero rides along
+by himself. Other people don't: `obj_locktoobject` them to the box, after
+`navigation_pauseverticalmovement` and `navigation_settraversal`.
+
+A mission's own sounds are in `sounds*/pak/<name>_sfx.pak.xbx`. What is where in
+that file is in two globals, `<name>_sfx_addresses_xbx` (offset, size and
+checksum of each) and `<name>_sfx_size_xbx`, in a `.qb` entry of the mission's
+`_intro` archive or its main one. `sounds_from` copies both under the new name.
+
+`IsAlive name=x` is true for as long as the object exists, body included.
+`Ai_IsDead` is the one that asks about health.
+
 ### Mission geometry
 
 Written by `crates/gunfmt/src/geometry.rs`. `.tex` has the textures, `.geom`

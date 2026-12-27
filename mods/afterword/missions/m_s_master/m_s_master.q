@@ -15,6 +15,20 @@ m_s_master_NodeArray = #append [
         lod_dist2 = 350
     }
     {
+        cell_id = 6559
+        pos = (49977.0, -1201.0, -9500.0)
+        angles = (0.0, 1.54, 0.0)
+        name = afterword_train_ped
+        class = pedestrian
+        type = Ped_Conductor
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_Conductor
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
         cell_id = 3018
         pos = (30207.072, -1353.5814, -10611.722)
         angles = (0.0, 0.0, 0.0)

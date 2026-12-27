@@ -155,6 +155,34 @@ impl Skin {
     }
 }
 
+/// Make a `.skin` follow one bone, instead of the bones each vertex names. That
+/// drops whatever its own skeleton could do, such as move the face.
+pub fn tie_to_bone(d: &mut [u8], bone: u16) -> Result<()> {
+    const WEIGHTS: usize = 12;
+    const BONES: usize = 16;
+    if u32_at(d, 4)? != SKIN_FILL {
+        return Err(Error::Format("not a .skin file".into()));
+    }
+    let scene = 0x20 + size_at(d, 0x24)?;
+    for i in 0..size_at(d, scene + 0x128)? {
+        let m = scene + 0x160 + i * MESH_SIZE;
+        if u32_at(d, m + 0x7c)? == u32::MAX {
+            continue; // no vertices
+        }
+        let (stride, count) = (u16_at(d, m + 0x18)? as usize, u16_at(d, m + 0x26)? as usize);
+        let vertex_at = scene + 0x1c + size_at(d, m + 0x7c)?;
+        for v in (0..count).map(|v| vertex_at + v * stride) {
+            let weights: [u8; 4] = bytes(d, v + WEIGHTS)?;
+            bytes::<8>(d, v + BONES)?;
+            for k in (0..4).filter(|&k| weights[k] != 0) {
+                let at = v + BONES + k * 2;
+                d[at..at + 2].copy_from_slice(&bone.to_le_bytes());
+            }
+        }
+    }
+    Ok(())
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Texture {
     pub name: u32,
@@ -312,6 +340,30 @@ mod tests {
             strip_to_list(&[0, 1, 2, 3, 3, 4, 4, 5, 6]),
             [0, 1, 2, 2, 1, 3, 4, 5, 6]
         );
+    }
+
+    #[test]
+    fn tied_to_a_bone() {
+        // One mesh with two vertices of 24 bytes, and one without any.
+        let scene = 0x20;
+        let vertex_at = scene + 0x160 + 2 * MESH_SIZE;
+        let mut d = vec![0; vertex_at + 48];
+        let mut put = |at: usize, b: &[u8]| d[at..at + b.len()].copy_from_slice(b);
+        put(4, &SKIN_FILL.to_le_bytes());
+        put(scene + 0x128, &2u32.to_le_bytes());
+        let m = scene + 0x160;
+        put(m + 0x18, &24u16.to_le_bytes());
+        put(m + 0x26, &2u16.to_le_bytes());
+        put(m + 0x7c, &((vertex_at - scene - 0x1c) as u32).to_le_bytes());
+        put(m + MESH_SIZE + 0x7c, &u32::MAX.to_le_bytes());
+        put(vertex_at + 12, &[200, 55, 0, 0, 1, 0, 2, 0, 3, 0, 4, 0]);
+        put(vertex_at + 24 + 12, &[255, 0, 0, 0, 5, 0, 6, 0, 7, 0, 8, 0]);
+        tie_to_bone(&mut d, 0x160).unwrap();
+        // Only the bones that have a weight.
+        let bones = |v: usize| d[vertex_at + v * 24 + 16..][..8].to_vec();
+        assert_eq!(bones(0), [0x60, 1, 0x60, 1, 3, 0, 4, 0]);
+        assert_eq!(bones(1), [0x60, 1, 6, 0, 7, 0, 8, 0]);
+        assert!(tie_to_bone(&mut [0; 64], 1).is_err());
     }
 
     #[test]

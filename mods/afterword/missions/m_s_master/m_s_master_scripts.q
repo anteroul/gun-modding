@@ -1,28 +1,81 @@
-// The hunter is in the Badlands while Colton is near enough to hear his shots.
-// There's nothing on the map until they have met.
-script afterword_hunter_watch
+// A stranger is out there while Colton is near: created closer than near, gone
+// again past far. There's nothing on the map until they have met.
+script afterword_watch
     <here>=0
+    GetArraySize <peds>
     begin
         wait 1 second
-        if afterword_open done=AFTERWORD_HUNTER_DONE
+        if afterword_open done=<done>
             hero:obj_getposition
-            GetDistance posa=<pos> posb=(29578.0, -1362.0, -10631.0)
+            GetDistance posa=<pos> posb=<spot>
             if (<here>=0)
-                if (<dist_atob> < 5000)
+                if (<dist_atob> < <near>)
                     <here>=1
-                    Forced_create name=afterword_hunter_ped
-                    Forced_create name=afterword_hunter_buffalo
+                    <index>=0
+                    begin
+                        Forced_create name=(<peds> [ <index> ])
+                        <index>=(<index> + 1)
+                    repeat <array_size>
                     wait 1 gameframe
-                    spawnscriptlater afterword_hunter_act
+                    spawnscriptlater <act>
                 endif
             else
-                if (<dist_atob> > 7000)
+                if (<dist_atob> > <far>)
                     <here>=0
-                    killspawnedscript name=afterword_hunter_act
-                    kill name=afterword_hunter_ped
-                    kill name=afterword_hunter_buffalo
+                    killspawnedscript name=<act>
+                    <index>=0
+                    begin
+                        kill name=(<peds> [ <index> ])
+                        <index>=(<index> + 1)
+                    repeat <array_size>
                 endif
             endif
+        endif
+    repeat
+endscript
+
+
+// Near enough to hear his shots.
+script afterword_hunter_watch
+    afterword_watch {
+    done=AFTERWORD_HUNTER_DONE
+    spot=(29578.0, -1362.0, -10631.0)
+    near=5000
+    far=7000
+    peds=[ afterword_hunter_ped afterword_hunter_buffalo ]
+    act=afterword_hunter_act
+    }
+endscript
+
+
+script afterword_train_watch
+    afterword_watch {
+    done=AFTERWORD_TRAIN_DONE
+    spot=(49977.0, -1201.0, -9500.0)
+    near=2500
+    far=3500
+    peds=[ afterword_train_ped ]
+    act=afterword_train_act
+    }
+endscript
+
+
+// Stands by the tracks in Dodge.
+script afterword_train_act
+    afterword_train_ped:StandIdle
+    begin
+        if not IsAlive name=afterword_train_ped
+            break
+        endif
+        afterword_talk ped=afterword_train_ped name="THE CONDUCTOR" met=AFTERWORD_TRAIN_MET
+        M_S_yes_no_dialog_box {
+        title="THE CONDUCTOR"
+        brief="BOARD THE NIGHT TRAIN?"
+        descrip="The railroad is finished, and tonight Magruder's last gold leaves on it for Empire. So do two dozen of his men."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_night_train stage=ride }
+            break
         endif
     repeat
 endscript

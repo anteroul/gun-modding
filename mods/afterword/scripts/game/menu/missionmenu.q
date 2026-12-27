@@ -13,10 +13,23 @@ afterword_map_information = {
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
     }
+    m_night_train = {
+        id = missionmenu_afterword_train
+        title = "Stranger: THE CONDUCTOR"
+        text = "MAGRUDER'S LAST GOLD LEAVES DODGE TONIGHT."
+        pos = (49977.0, -1201.0, -9500.0)
+        Icon = map_icon_guntrick
+        head = map_head_3
+        tooltip = "CONDUCTOR"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
 }
 
+// stage is where the mission starts, button its line under AFTERWORD.
 afterword_strangers = [
-    { mission=afterword_hunter met=AFTERWORD_HUNTER_MET done=AFTERWORD_HUNTER_DONE }
+    { mission=afterword_hunter met=AFTERWORD_HUNTER_MET done=AFTERWORD_HUNTER_DONE stage=Side_HB_Start_Mission button=afterword_again_hunter }
+    { mission=m_night_train met=AFTERWORD_TRAIN_MET done=AFTERWORD_TRAIN_DONE stage=ride button=afterword_again_train }
 ]
 
 // The game's own script, plus the last line.

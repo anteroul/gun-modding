@@ -129,11 +129,14 @@ applied first. If two mods replace the same script or global, `gun mod apply`
 warns and uses the later mod's.
 
 Another optional line, `assets: m_s_hb debug 0xf434b04f`, copies a character
-model and its textures into a mission (first name) from a stock mission, a zone
-or an outfit of the hero, like `cowboy_male` (second name), in your own install. The first can be a stock mission or a
-custom one from the same mod. A mission crashes if it creates a
+model and its textures into a mission (first name) from a stock mission, a
+zone, an outfit of the hero, like `cowboy_male`, or a cutscene, like
+`hoodoo_intro` (second name), in your own install. The first can be a stock
+mission or a custom one from the same mod. A mission crashes if it creates a
 character whose model it doesn't have. The number is the model's id in the
-donor's archive, as `gun pak list` shows it.
+donor's archive, as `gun pak list` shows it. Heads from cutscenes move with a
+face skeleton that people in the game don't have: write `0xdcb6e5e3:96` to tie
+such a model to one bone, 96 being the head.
 
 `stretch: ss_outro 5 CAM_0` makes a camera track of a cutscene last five times
 as long. Set the `duration` in the cutscene's `_cifstruct` to match.
@@ -210,6 +213,9 @@ Fields of `mission` that the tool or the loader adds to the game's own:
   mission creates a character whose model it doesn't have**, so pick one that
   has the characters you use. An `assets:` line in `mod.txt` can add more from
   elsewhere.
+- `sounds_from = "m_st"`: also use the sounds that only that mission has.
+- `unlisted`: leave the mission out of the CUSTOM MISSIONS menu, for one that
+  something else in the mod starts.
 - `menu_text`, `menu_hilite`: a shorter title for the menus, and the width of
   its highlight.
 - `custom_stats`, `custom_items`: the hero's stats and weapons.
@@ -261,10 +267,19 @@ them all and the money is gone. The tournaments no longer count towards 100%.
 
 ### Afterword
 
-`mods/afterword` is for things to do after 100%. So far that's one stranger,
-the hunter from `mods/buffalo-hunt`, who is out in the Badlands shooting at a
-buffalo. He isn't on the map until you've met him, so listen for the shots. Help
-him and you go hunting as your own Colton, for $5. He pays once per save.
+`mods/afterword` is for things to do after 100%. Strangers start them, and they
+aren't on the map until you've met them:
+
+- **The hunter** from `mods/buffalo-hunt` is out in the Badlands shooting at a
+  buffalo, so listen for the shots. Help him and you go hunting as your own
+  Colton, for $5.
+- **The conductor** stands by the tracks in Dodge. His Night Train carries the
+  last of Magruder's gold to Empire. Start on the roof of the last car and
+  fight your way to the strongbox before the train gets there. It is always
+  played on Insane, with no checkpoints, and pays $25.
+
+Each pays once per save. After that the mission is under AFTERWORD in the pause
+menu, to play again for nothing.
 
 Strangers show up when the story is finished and the game is 100% complete. Set
 `afterword_needs_100` in `scripts/game/mission.q` to 0 to meet them any time in

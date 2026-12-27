@@ -52,6 +52,8 @@ pub struct Mission {
     orders: Option<QbFile>,
     /// From `geometry.obj`: takes the place of the donor's geometry.
     geometry: Option<Geometry>,
+    /// The stock mission whose sounds it uses.
+    pub sounds: Option<String>,
 }
 
 fn bad(at: &Path, m: impl std::fmt::Display) -> Error {
@@ -237,6 +239,11 @@ impl Mission {
             Some(Value::String(s)) => Some(String::from_utf8_lossy(&s).to_string()),
             Some(_) => return Err(bad(&at, "assets_from must be a string, e.g. \"m_test\"")),
         };
+        let sounds = match field(&link, "sounds_from").map(|i| link.items.remove(i).1) {
+            None => None,
+            Some(Value::String(s)) => Some(String::from_utf8_lossy(&s).to_string()),
+            Some(_) => return Err(bad(&at, "sounds_from must be a string, e.g. \"m_st\"")),
+        };
         let mut take = |f: &str| field(&link, f).map(|i| link.items.remove(i).1);
         let (menu_text, menu_hilite) = (take("menu_text"), take("menu_hilite"));
         let title = link.items[field(&link, "text").unwrap()].1.clone();
@@ -332,27 +339,29 @@ impl Mission {
             text: read("text")?.unwrap_or_default(),
             orders: read("orders")?,
             geometry,
+            sounds,
             id,
         })
     }
 
-    /// Changes to the game's mission list: the `missionlinks` entry and the
-    /// entry in the loader's menus.
+    /// Changes to the game's mission list: the `missionlinks` entry and, unless
+    /// the mission is `unlisted`, the entry in the loader's menus.
     pub fn registration(&self) -> (QbFile, Vec<u32>) {
         let id = qbkey(&self.id);
         let links = Struct {
             items: vec![(id, Value::Struct(self.link.clone()))],
         };
-        let list = Array {
-            elem_type: ty::STRUCT,
-            items: vec![Value::Struct(self.menu.clone())],
-        };
-        let q = QbFile {
-            items: vec![
-                global("missionlinks", Value::Struct(links)),
-                global(REGISTRY, Value::Array(list)),
-            ],
-        };
+        let mut items = vec![global("missionlinks", Value::Struct(links))];
+        // Bare flag: something else in the mod starts this one.
+        let unlisted = (0, Value::Checksum(qbkey("unlisted")));
+        if !self.link.items.contains(&unlisted) {
+            let list = Array {
+                elem_type: ty::STRUCT,
+                items: vec![Value::Struct(self.menu.clone())],
+            };
+            items.push(global(REGISTRY, Value::Array(list)));
+        }
+        let q = QbFile { items };
         let merges = q.items.iter().map(|i| i.name).collect();
         (q, merges)
     }
@@ -367,6 +376,39 @@ impl Mission {
     pub fn text_pak_path(&self, detail: &str) -> PathBuf {
         self.pak_path(detail)
             .with_file_name(format!("{}_text.pak.xbx", self.id))
+    }
+
+    /// Path of the archive with the mission's own sounds, relative to `data/`.
+    pub fn sounds_path(detail: &str, id: &str) -> PathBuf {
+        Path::new(&detail.replace("missions", "sounds"))
+            .join("pak")
+            .join(format!("{id}_sfx.pak.xbx"))
+    }
+
+    /// The table that says what is where in the sounds of `donor`, under this
+    /// mission's name. `from` is an archive of the donor, which may have it.
+    pub fn sounds_table(&self, donor: &str, from: &Pak) -> Option<Entry> {
+        let globals = ["addresses", "size"].map(|n| format!("_sfx_{n}_xbx"));
+        for e in from.entries.iter().filter(|e| e.kind == qbkey(".qb")) {
+            let Ok(mut q) = QbFile::parse(&e.data) else {
+                continue;
+            };
+            q.items.retain_mut(|i| {
+                let Some(n) = globals
+                    .iter()
+                    .find(|n| i.name == qbkey(&format!("{donor}{n}")))
+                else {
+                    return false;
+                };
+                i.name = qbkey(&format!("{}{n}", self.id));
+                i.file_id = 0;
+                true
+            });
+            if q.items.len() == globals.len() {
+                return Some(self.entry(".qb", "_sfx_dat_xbx", qbkey("mission"), &q));
+            }
+        }
+        None
     }
 
     fn entry(&self, ext: &str, suffix: &str, group: u32, q: &QbFile) -> Entry {
@@ -431,16 +473,21 @@ impl Mission {
         Ok(q)
     }
 
-    /// The main archive. `donor` supplies the textures and geometry.
-    pub fn build_pak(&self, donor: Option<&Pak>) -> Result<Vec<u8>> {
+    /// The main archive. `donor` supplies the textures and geometry, `sounds` is
+    /// the [`Mission::sounds_table`].
+    pub fn build_pak(&self, donor: Option<&Pak>, sounds: Option<Entry>) -> Result<Vec<u8>> {
         // Every mission archive belongs to the same group.
         let group = qbkey("mission");
         let mut entries: Vec<Entry> = donor
             .iter()
             .flat_map(|p| &p.entries)
-            .filter(|e| e.name.is_none() && e.kind != PREFIXES)
+            // Of the files with names, only the ones that belong to a model: a
+            // train car without its .mqb has no skeleton, and crashes the game.
+            .filter(|e| e.name.is_none() || e.kind == qbkey(".mqb"))
+            .filter(|e| e.kind != PREFIXES)
             .cloned()
             .collect();
+        entries.splice(0..0, sounds);
         if let Some(g) = &self.geometry {
             for (ext, data) in [(".geom", g.build_geom()), (".col", g.build_col())] {
                 // The last is the mission's own; some have a second one.
