@@ -214,6 +214,10 @@ Fields of `mission` that the tool or the loader adds to the game's own:
   has the characters you use. An `assets:` line in `mod.txt` can add more from
   elsewhere.
 - `sounds_from = "m_st"`: also use the sounds that only that mission has.
+- `open_ends = [ #0xff3f7bbe ]`: take away the invisible walls across the ends
+  of these train cars from `assets_from`. The flatcars have them, and they keep
+  you from walking along a train. The number is the id of the car's collision,
+  the entry after its `.mdl` in `gun pak list`.
 - `unlisted`: leave the mission out of the CUSTOM MISSIONS menu, for one that
   something else in the mod starts.
 - `menu_text`, `menu_hilite`: a shorter title for the menus, and the width of

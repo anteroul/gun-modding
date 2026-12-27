@@ -47,7 +47,7 @@ nodes = [
         suspenddistance = 1000000
         lod_dist1 = 400
         lod_dist2 = 450
-        profile = TrainCar_Flatbed_A
+        profile = TrainCar_Night_Flatbed_A
     }
     {
         pos = (49312.04, -1255.4403, -9700.821)
@@ -59,7 +59,7 @@ nodes = [
         suspenddistance = 1000000
         lod_dist1 = 400
         lod_dist2 = 450
-        profile = TrainCar_Flatbed_B
+        profile = TrainCar_Night_Flatbed_B
     }
     {
         pos = (50031.086, -1255.4403, -9694.383)
@@ -71,7 +71,7 @@ nodes = [
         suspenddistance = 1000000
         lod_dist1 = 400
         lod_dist2 = 450
-        profile = TrainCar_Flatbed_A
+        profile = TrainCar_Night_Flatbed_A
     }
     {
         pos = (50763.49, -1255.4403, -9677.176)
@@ -83,7 +83,7 @@ nodes = [
         suspenddistance = 1000000
         lod_dist1 = 400
         lod_dist2 = 450
-        profile = TrainCar_Flatbed_B
+        profile = TrainCar_Night_Flatbed_B
     }
     {
         pos = (51490.0, -1255.4403, -9660.0)

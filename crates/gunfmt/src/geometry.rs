@@ -408,6 +408,50 @@ impl Geometry {
     }
 }
 
+/// Takes away the invisible walls across the ends of a train car, given its
+/// collision. The ones along the sides stay. Returns how many faces that was.
+pub fn open_ends(d: &mut [u8]) -> Result<usize> {
+    // Not drawn, and stops the hero.
+    const WALL: u16 = 0x108c;
+    let short = || Error::Format("this isn't the collision of a model".into());
+    let u16_at = |d: &[u8], o: usize| {
+        let b = d.get(o..o + 2).ok_or_else(short)?;
+        Ok::<_, Error>(u16::from_le_bytes([b[0], b[1]]) as usize)
+    };
+    if d.len() < 0x90 || d[..8] != [10, 0, 0, 0, 1, 0, 0, 0] || d[0x5a..0x5c] != [0, 1] {
+        return Err(short());
+    }
+    let (vertices, faces) = (u16_at(d, 0x56)?, u16_at(d, 0x58)?);
+    let start = (0x90 + vertices * 7).next_multiple_of(4);
+    let (mut ends, mut keep) = (Vec::new(), None);
+    for f in 0..faces {
+        let at = start + f * 10;
+        if u16_at(d, at)? as u16 != WALL {
+            continue;
+        }
+        // Across the car: all corners are as far along it.
+        let mut along = [0; 3];
+        for (i, y) in along.iter_mut().enumerate() {
+            *y = u16_at(d, 0x90 + u16_at(d, at + 4 + i * 2)? * 6 + 2)?;
+        }
+        if along[0] == along[1] && along[1] == along[2] {
+            ends.push(at);
+        } else {
+            keep = Some(at);
+        }
+    }
+    // The tree refers to faces by number, so none can go: make them copies of a
+    // side.
+    if let Some(side) = keep {
+        for at in &ends {
+            d.copy_within(side..side + 10, *at);
+        }
+    } else {
+        ends.clear();
+    }
+    Ok(ends.len())
+}
+
 /// Half is the texture's own brightness.
 fn pack_color(c: V3) -> u32 {
     let [r, g, b] = c.map(|x| (x.clamp(0.0, 1.0) * 128.0) as u32);
@@ -488,5 +532,32 @@ mod tests {
         // Header, 2 objects, 7 corners (+ shade), 3 faces, 2 leaves.
         let want = 0x50 + 2 * 64 + (7 * 6 + 7usize).next_multiple_of(4) + 3 * 8 + 4 + 2 * 8 + 3 * 2;
         assert_eq!(d.len(), want);
+    }
+
+    #[test]
+    fn ends_open() {
+        let mut d = vec![0u8; 0x90];
+        d[0] = 10;
+        d[4] = 1;
+        (d[0x56], d[0x58], d[0x5b]) = (4, 3, 1);
+        for v in [[0u16, 0, 0], [9, 0, 0], [0, 0, 9], [0, 9, 0]] {
+            d.extend(v.iter().flat_map(|x| x.to_le_bytes()));
+        }
+        d.extend([0x80; 4]);
+        // A wall across the end, one along the side, and a drawn end.
+        for f in [
+            [0x108cu16, 0, 0, 1, 2],
+            [0x108c, 0, 0, 2, 3],
+            [0x9c, 29, 0, 1, 2],
+        ] {
+            d.extend(f.iter().flat_map(|x| x.to_le_bytes()));
+        }
+        let old = d.clone();
+        assert_eq!(open_ends(&mut d).unwrap(), 1);
+        let at = 0x90 + 28;
+        assert_eq!(d[at..at + 10], old[at + 10..at + 20]);
+        assert_eq!(d[at + 10..], old[at + 10..]);
+        assert_eq!(open_ends(&mut d).unwrap(), 0);
+        assert!(open_ends(&mut [0; 20]).is_err());
     }
 }

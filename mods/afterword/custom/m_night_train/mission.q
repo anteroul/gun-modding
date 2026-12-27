@@ -2,6 +2,7 @@ mission = {
     text = "NIGHT TRAIN"
     assets_from = "m_st"
     sounds_from = "m_st"
+    open_ends = [ #0xff3f7bbe #0xdae99f45 ]
     start_zone = "z_dodgeskirts"
     time = night
     type = side

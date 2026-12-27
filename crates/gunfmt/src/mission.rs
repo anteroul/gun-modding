@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 
 use crate::checksum::{qbkey, qbkey_append};
 use crate::game::file_id_name;
-use crate::geometry::Geometry;
+use crate::geometry::{open_ends, Geometry};
 use crate::pak::{Entry, Pak, FLAG_HAS_NAME};
 use crate::qb::{ty, Array, Item, QbFile, Struct, Value};
 use crate::{text, Error, Result};
@@ -54,6 +54,8 @@ pub struct Mission {
     geometry: Option<Geometry>,
     /// The stock mission whose sounds it uses.
     pub sounds: Option<String>,
+    /// Collision of train cars from the donor that loses its end walls.
+    open_ends: Vec<u32>,
 }
 
 fn bad(at: &Path, m: impl std::fmt::Display) -> Error {
@@ -244,6 +246,18 @@ impl Mission {
             Some(Value::String(s)) => Some(String::from_utf8_lossy(&s).to_string()),
             Some(_) => return Err(bad(&at, "sounds_from must be a string, e.g. \"m_st\"")),
         };
+        let open_ends = match field(&link, "open_ends").map(|i| link.items.remove(i).1) {
+            None => Vec::new(),
+            Some(Value::Array(a)) => a
+                .items
+                .iter()
+                .map(|v| match v {
+                    Value::Checksum(id) => Ok(*id),
+                    _ => Err(bad(&at, "open_ends must list ids, e.g. #0xff3f7bbe")),
+                })
+                .collect::<Result<_>>()?,
+            Some(_) => return Err(bad(&at, "open_ends must be a list")),
+        };
         let mut take = |f: &str| field(&link, f).map(|i| link.items.remove(i).1);
         let (menu_text, menu_hilite) = (take("menu_text"), take("menu_hilite"));
         let title = link.items[field(&link, "text").unwrap()].1.clone();
@@ -340,6 +354,7 @@ impl Mission {
             orders: read("orders")?,
             geometry,
             sounds,
+            open_ends,
             id,
         })
     }
@@ -487,6 +502,18 @@ impl Mission {
             .filter(|e| e.kind != PREFIXES)
             .cloned()
             .collect();
+        for id in &self.open_ends {
+            let opened = match entries.iter_mut().find(|e| e.name_a == *id) {
+                Some(e) => open_ends(&mut e.data).map_err(|e| bad(&self.source, e))?,
+                None => 0,
+            };
+            if opened == 0 {
+                return Err(bad(
+                    &self.source,
+                    format!("open_ends: the assets_from has no car 0x{id:08x} with walls across its ends"),
+                ));
+            }
+        }
         entries.splice(0..0, sounds);
         if let Some(g) = &self.geometry {
             for (ext, data) in [(".geom", g.build_geom()), (".col", g.build_col())] {

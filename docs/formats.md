@@ -262,6 +262,16 @@ name>_box`. In its space +x is to the left and +z forward. The hero rides along
 by himself. Other people don't: `obj_locktoobject` them to the box, after
 `navigation_pauseverticalmovement` and `navigation_settraversal`.
 
+The collision of a car is the `0x6290993b` entry after its `.mdl`, in the format
+of `.col` below, with y along the car. Faces with the flags `0x108c` are walls
+that aren't drawn. The flatcars have them on both sides and across one end (the
+front of `Flatbed_A`, the rear of `Flatbed_B`), higher than their load. They only
+stop the hero from the outside: he can fall off the sides, but he can't get onto
+a `Flatbed_B` from the car behind it. `open_ends` removes the ones across the
+end. `link_dist` in the profile of a car (`profile_train.q`) is how far its
+coupling sticks out. With the game's 65 there's a gap between flatcars that he
+falls into, with 55 there is none.
+
 A mission's own sounds are in `sounds*/pak/<name>_sfx.pak.xbx`. What is where in
 that file is in two globals, `<name>_sfx_addresses_xbx` (offset, size and
 checksum of each) and `<name>_sfx_size_xbx`, in a `.qb` entry of the mission's
@@ -311,10 +321,10 @@ bytes each:
 | 56 | u32 | first vertex |
 
 Then come all vertices, a brightness byte for each, and from the next multiple
-of 4 the faces: u16 flags, u16 terrain, 3 indices and a byte (8 bytes with u8
-indices). Last are the size of the trees in bytes, their 8-byte nodes and lists
-of u16 face numbers. A leaf is u16 3, u16 number of faces, u32 first list entry;
-one leaf per object is enough.
+of 4 the faces: u16 flags, u16 terrain, 3 indices. With u8 indices a byte
+follows, for 8 bytes in all; with u16 it's 10. Last are the size of the trees in
+bytes, their 8-byte nodes and lists of u16 face numbers. A leaf is u16 3, u16
+number of faces, u32 first list entry; one leaf per object is enough.
 
 ## Character models
 
