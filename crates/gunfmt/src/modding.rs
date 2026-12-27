@@ -6,7 +6,11 @@
 //!                                 `requires: a, b` names mods to apply first,
 //!                                 `assets:` copies models, see [`Asset`],
 //!                                 `stretch:` slows a camera down, see [`Stretch`],
-//!                                 `folder:` moves a mission, see [`Folder`]
+//!                                 `folder:` moves a mission, see [`Folder`],
+//!                                 `image:` loads a picture at startup, see
+//!                                 [`add_image`],
+//!                                 `weapon:` copies a first-person weapon, see
+//!                                 [`Weapon`]
 //!   scripts/gun_params.q          patches scripts\gun_params.qb.xbx
 //!   scripts/game/weapons.q        patches scripts\game\weapons.qb.xbx
 //!   custom/m_example/             a custom mission, see [`crate::mission`]
@@ -189,6 +193,73 @@ impl Asset {
     }
 }
 
+/// `weapon: <name> <type> <donor>` in `mod.txt`: copy one of the game's
+/// first-person weapons to another name, and maybe another type (`rifle`,
+/// `pistol`, `sharpshooter`, `bow`). A weapon can only show those of its own type.
+/// The model of the copy is `weapons\FP_<name>\FP_<name>.skin`.
+pub struct Weapon {
+    pub name: String,
+    pub kind: String,
+    pub donor: String,
+}
+
+impl Weapon {
+    fn parse(line: &str) -> Option<Weapon> {
+        let words: Vec<&str> = line.split_whitespace().collect();
+        let [name, kind, donor] = words[..] else {
+            return None;
+        };
+        // They become part of a path.
+        let ok = |w: &&str| w.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        words.iter().all(ok).then(|| Weapon {
+            name: name.to_string(),
+            kind: kind.to_string(),
+            donor: donor.to_string(),
+        })
+    }
+
+    /// The donor's archive and where the copy goes, relative to `data/`.
+    /// `detail` is `hi` or `lo`.
+    fn archives<'a>(&self, ix: &'a Index, detail: &str) -> Result<(&'a PathBuf, PathBuf)> {
+        let dir = format!("weapons{detail}\\");
+        let find = |start: &str, end: &str| {
+            ix.archives.iter().find(|a| {
+                let a = norm(&a.to_string_lossy());
+                a.starts_with(&norm(start)) && a.ends_with(&norm(end))
+            })
+        };
+        let end = format!("\\{0}\\{0}.pak.xbx", self.donor);
+        let from = find(&dir, &end)
+            .ok_or_else(|| Error::Format(format!("weapon: the game has no {}", self.donor)))?;
+        let to = find(&format!("{dir}{}\\", self.kind), ".pak.xbx")
+            .and_then(|a| a.parent()?.parent())
+            .ok_or_else(|| Error::Format(format!("weapon: the game has no type {}", self.kind)))?
+            .join(&self.name)
+            .join(format!("{}.pak.xbx", self.name));
+        Ok((from, to))
+    }
+
+    /// Give the model and its textures the ids of the new name. The donor may be
+    /// loaded at the same time.
+    fn rename(&self, pak: &mut Pak) -> Result<()> {
+        let model = qbkey(&format!("models\\weapons\\FP_{0}\\FP_{0}.skin", self.name));
+        let textures = qbkey(&format!("models\\weapons\\FP_{0}\\FP_{0}.tex", self.name));
+        let skin = pak
+            .entries
+            .iter_mut()
+            .find(|e| e.kind == qbkey(".skin"))
+            .ok_or_else(|| Error::Format(format!("weapon: {} has no model", self.donor)))?;
+        skin.name_a = model;
+        let old = std::mem::replace(&mut skin.pak_b, textures);
+        pak.entries
+            .iter_mut()
+            .find(|e| e.name_a == old)
+            .ok_or_else(|| Error::Format(format!("weapon: {} has no textures", self.donor)))?
+            .name_a = textures;
+        Ok(())
+    }
+}
+
 /// `stretch: <cutscene> <factor> <track>...` in `mod.txt`: slow down camera
 /// tracks of a cutscene, which are named `CAM_0`, `CAM_1` and so on.
 pub struct Stretch {
@@ -249,6 +320,9 @@ pub struct Mod {
     pub assets: Vec<Asset>,
     pub stretches: Vec<Stretch>,
     pub folders: Vec<Folder>,
+    /// Paths under `data/images`, without `.img.xbx`.
+    pub images: Vec<String>,
+    pub weapons: Vec<Weapon>,
     pub patches: Vec<Patch>,
     pub missions: Vec<Mission>,
 }
@@ -308,6 +382,25 @@ impl Mod {
                 })
             })
             .collect::<Result<Vec<Folder>>>()?;
+        let weapons = info
+            .lines()
+            .skip(1)
+            .filter_map(|l| l.trim().strip_prefix("weapon:"))
+            .map(|l| {
+                Weapon::parse(l).ok_or_else(|| {
+                    Error::Format(format!(
+                        "{}: expected `weapon: <name> <type> <donor>`",
+                        dir.join("mod.txt").display()
+                    ))
+                })
+            })
+            .collect::<Result<Vec<Weapon>>>()?;
+        let images = info
+            .lines()
+            .skip(1)
+            .filter_map(|l| l.trim().strip_prefix("image:"))
+            .map(|l| l.trim().to_string())
+            .collect();
         let mut patches = Vec::new();
         let mut missions = Vec::new();
         let custom = dir.join(mission::DIR);
@@ -365,6 +458,8 @@ impl Mod {
             assets,
             stretches,
             folders,
+            images,
+            weapons,
             patches,
             missions,
         })
@@ -688,6 +783,34 @@ fn find_pak<'a>(ix: &'a Index, dir: &str, id: &str) -> Option<&'a PathBuf> {
         .find(|p| norm(&p.to_string_lossy()) == want)
 }
 
+/// `image: <path>` in `mod.txt`: add a picture from `data/images` to the global
+/// archive. Most are there twice, but some that the game doesn't use are only
+/// loose files, and `LoadTexture` finds nothing but the archive at startup.
+fn add_image(global: &mut Pak, path: &str, data: Vec<u8>) -> Result<bool> {
+    let kind = qbkey(".img");
+    let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
+    let id = qbkey(name);
+    if global
+        .entries
+        .iter()
+        .any(|e| e.kind == kind && e.name_a == id)
+    {
+        return Ok(false);
+    }
+    let last = global
+        .entries
+        .iter()
+        .rposition(|e| e.kind == kind)
+        .ok_or_else(|| Error::Format("image: the global archive has no pictures".into()))?;
+    let e = Entry {
+        name_a: id,
+        data,
+        ..global.entries[last].clone()
+    };
+    global.entries.insert(last + 1, e);
+    Ok(true)
+}
+
 fn mission_pak<'a>(ix: &'a Index, id: &str, detail: &str) -> Result<&'a PathBuf> {
     find_pak(ix, detail, id)
         .ok_or_else(|| Error::Format(format!("assets: the game has no mission {id}")))
@@ -867,6 +990,35 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
                     .push(format!("{}: {n} file(s) from {}", m.name, a.donor));
             }
         }
+        for path in &m.images {
+            let want = norm(&format!("images\\{path}.img.xbx"));
+            let file = game::files(&data_dir)
+                .map_err(io(&data_dir))?
+                .into_iter()
+                .find(|f| {
+                    f.strip_prefix(&data_dir)
+                        .is_ok_and(|f| norm(&f.to_string_lossy()) == want)
+                })
+                .ok_or_else(|| Error::Format(format!("image: the game has no picture {path}")))?;
+            let data = fs::read(&file).map_err(io(&file))?;
+            for zones in ["zoneshi", "zoneslo"] {
+                let rel = find_pak(&ix, zones, "global")
+                    .ok_or_else(|| Error::Format("image: the game has no global archive".into()))?;
+                let pak = match paks.get_mut(rel) {
+                    Some(x) => x,
+                    None => {
+                        let pk = game::read_pak(&data_dir.join(rel))?;
+                        paks.entry(rel.clone()).or_insert(pk)
+                    }
+                };
+                if add_image(pak, path, data.clone())? {
+                    notes
+                        .entry(rel.clone())
+                        .or_default()
+                        .push(format!("{}: picture {path}", m.name));
+                }
+            }
+        }
         for x in &m.stretches {
             for (detail, track) in ["hi", "lo"]
                 .iter()
@@ -955,6 +1107,22 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
 
     let mut copies = Vec::new();
     for m in mods {
+        for w in &m.weapons {
+            for detail in ["hi", "lo"] {
+                let (from, to) = w.archives(&ix, detail)?;
+                if ix.archives.contains(&to) && !backup.created.contains_key(&*to.to_string_lossy())
+                {
+                    return Err(Error::Format(format!(
+                        "weapon: the game already has {}",
+                        to.display()
+                    )));
+                }
+                let mut pak = pristine_pak(&backup, from)?;
+                w.rename(&mut pak)?;
+                let note = format!("{}: copy of {}", m.name, from.display());
+                copies.push((to, pak.write()?.0, note));
+            }
+        }
         for f in &m.folders {
             for detail in mission::DETAIL_DIRS {
                 for (from, to) in f.archives(&ix, detail)? {
@@ -1056,6 +1224,69 @@ mod tests {
         assert!(stretch_camera(&mut ska, 5).is_none());
         assert_eq!(ska, old);
         assert!(stretch_camera(&mut [], 5).is_none());
+    }
+
+    #[test]
+    fn image_goes_after_the_others() {
+        let entry = |kind, name| Entry {
+            kind: qbkey(kind),
+            name_a: qbkey(name),
+            pak_a: 0,
+            name_b: 0,
+            pak_b: 0,
+            flags: 0,
+            name: None,
+            data: vec![1],
+        };
+        let mut pak = Pak {
+            entries: vec![entry(".img", "one"), entry(".mdl", "two")],
+            last: entry("last", "last"),
+            split: false,
+            table_pad: Vec::new(),
+        };
+        assert!(add_image(&mut pak, "pausenew/Inventory\\Three", vec![3]).unwrap());
+        assert!(!add_image(&mut pak, "three", vec![4]).unwrap());
+        assert_eq!(pak.entries.len(), 3);
+        assert_eq!(pak.entries[1].name_a, qbkey("three"));
+        assert_eq!(pak.entries[1].data, [3]);
+        pak.entries.retain(|e| e.kind != qbkey(".img"));
+        assert!(add_image(&mut pak, "three", vec![3]).is_err());
+    }
+
+    #[test]
+    fn weapon_gets_ids_of_its_own() {
+        let w = Weapon::parse(" colt1855 rifle sharpshoot02").unwrap();
+        for bad in ["", "a rifle", "a rifle b c", "../a rifle b"] {
+            assert!(Weapon::parse(bad).is_none(), "{bad}");
+        }
+        let entry = |kind, name_a, pak_b| Entry {
+            kind,
+            name_a,
+            pak_a: 0,
+            name_b: 0,
+            pak_b,
+            flags: 0,
+            name: None,
+            data: vec![1],
+        };
+        let mut pak = Pak {
+            entries: vec![entry(1, 5, 0), entry(qbkey(".skin"), 6, 5)],
+            last: entry(qbkey("last"), 0, 0),
+            split: false,
+            table_pad: Vec::new(),
+        };
+        w.rename(&mut pak).unwrap();
+        let [textures, model] = &pak.entries[..] else {
+            panic!()
+        };
+        assert_eq!(
+            model.name_a,
+            qbkey("models\\weapons\\FP_colt1855\\FP_colt1855.skin")
+        );
+        assert_eq!(model.pak_b, textures.name_a);
+        assert_ne!(textures.name_a, 5);
+        pak.entries.pop();
+        assert!(w.rename(&mut pak).is_err());
     }
 
     #[test]

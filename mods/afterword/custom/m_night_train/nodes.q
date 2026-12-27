@@ -4,6 +4,30 @@
 nodes = [
     {
         cell_id = 10939
+        pos = (48520.0, -1250.0, -9500.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_night_train_whiskey_1
+        class = gameobject
+        type = canteen
+        profile = Collectable_Canteen
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+    }
+    {
+        cell_id = 10939
+        pos = (48520.0, -1250.0, -9500.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_night_train_whiskey_2
+        class = gameobject
+        type = canteen
+        profile = Collectable_Canteen
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+    }
+    {
+        cell_id = 10939
         pos = (48571.0, -1250.0, -9500.0)
         angles = (0.0, -1.54, 0.0)
         name = m_night_train_start
@@ -195,22 +219,6 @@ nodes = [
     }
     {
         cell_id = 10939
-        pos = (48520.0, -1250.0, -9500.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_night_train_45
-        class = pedestrian
-        type = Ped_Empire_Shotgun
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Empire_Shotgun
-        suspenddistance = 100000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 10939
         pos = (48550.0, -1250.0, -9500.0)
         angles = (0.0, 0.0, 0.0)
         name = m_night_train_31
@@ -269,22 +277,6 @@ nodes = [
         SelectRenderOnly
         skeletonname = gun
         profile = Ped_Empire_Rifle
-        suspenddistance = 100000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 10939
-        pos = (48670.0, -1250.0, -9500.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_night_train_35
-        class = pedestrian
-        type = Ped_Empire_Shotgun
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Empire_Shotgun
         suspenddistance = 100000
         lod_dist1 = 250
         lod_dist2 = 350
@@ -355,22 +347,6 @@ nodes = [
     }
     {
         cell_id = 10939
-        pos = (48820.0, -1250.0, -9500.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_night_train_25
-        class = pedestrian
-        type = Ped_Empire_Shotgun
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Empire_Shotgun
-        suspenddistance = 100000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 10939
         pos = (48850.0, -1250.0, -9500.0)
         angles = (0.0, 0.0, 0.0)
         name = m_night_train_11
@@ -429,22 +405,6 @@ nodes = [
         SelectRenderOnly
         skeletonname = gun
         profile = Ped_Empire_Pistol
-        suspenddistance = 100000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 10939
-        pos = (48970.0, -1250.0, -9500.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_night_train_15
-        class = pedestrian
-        type = Ped_Empire_Shotgun
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Empire_Shotgun
         suspenddistance = 100000
         lod_dist1 = 250
         lod_dist2 = 350

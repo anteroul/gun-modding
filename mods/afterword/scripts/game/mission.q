@@ -9,6 +9,13 @@ AFTERWORD_HUNTER_DONE = 200
 AFTERWORD_HUNTER_MET = 201
 AFTERWORD_TRAIN_DONE = 202
 AFTERWORD_TRAIN_MET = 203
+GUN_STORE_HENRY = 210
+GUN_STORE_COLT = 211
+GUN_STORE_PISTOL_LOADER = 212
+GUN_STORE_RIFLE_LOADER = 213
+GUN_STORE_FLASK = 214
+GUN_STORE_DYNAMITE = 215
+GUN_STORE_HORSE = 216
 
 // Missions that strangers send you on. They are side missions: Colton keeps his
 // own things, and gets back to where he was. on_complete is for cm_complete.
@@ -54,13 +61,18 @@ script mastersidemissioninit
     spawnscriptlater <monitor_checksum>
     spawnscriptlater afterword_hunter_watch
     spawnscriptlater afterword_train_watch
+    spawnscriptlater gun_store_watch
+    gun_store_give_rifles
+    gun_store_apply_upgrades
 endscript
 
 
 // Is there still a stranger to meet?
 script afterword_open
-    if getGlobalFlag flag=<done>
-        return false
+    if GotParam done
+        if getGlobalFlag flag=<done>
+            return false
+        endif
     endif
     if (afterword_needs_100=1)
         if not getGlobalFlag flag=ALL_GAME_COMPLETED
@@ -120,4 +132,53 @@ script afterword_complete
     repeat
     restore_start_key_binding
     ExitSideMission
+endscript
+
+
+// The rifles are normal inventory items. This also gives them back to someone who
+// took the mod out for a while.
+script gun_store_give_rifles
+    if getGlobalFlag flag=GUN_STORE_HENRY
+        gun_store_give_rifle item=RIFLE_START
+    endif
+    if getGlobalFlag flag=GUN_STORE_COLT
+        gun_store_give_rifle item=joe_kragen_rifle
+    endif
+endscript
+
+
+script gun_store_give_rifle
+    if not hero:heroinventory_hasitem type=rifle item=<item>
+        hero:heroinventory_additem type=rifle item=<item> ammo=(weapons.<item>.bulletcapacity) no_equip
+    endif
+endscript
+
+
+// A third level is a better second level: the game only knows two. Runs whenever free
+// roam starts, so another save doesn't keep the values of the last one.
+script gun_store_apply_upgrades
+    <pistol>=0.5
+    <rifle>=0.5
+    <horse>=0.8
+    <flask>=1
+    <dynamite>=1
+    if getGlobalFlag flag=GUN_STORE_PISTOL_LOADER
+        <pistol>=0.35
+    endif
+    if getGlobalFlag flag=GUN_STORE_RIFLE_LOADER
+        <rifle>=0.35
+    endif
+    if getGlobalFlag flag=GUN_STORE_HORSE
+        <horse>=0.6
+    endif
+    if getGlobalFlag flag=GUN_STORE_FLASK
+        <flask>=2
+    endif
+    if getGlobalFlag flag=GUN_STORE_DYNAMITE
+        <dynamite>=3
+    endif
+    <scalar>={ (gunupgrades_scalarupgrades) speedloadp_2=<pistol> speedloadr_2=<rifle> horsehealth_1=<horse> }
+    <additive>={ (gunupgrades_additiveupgrades) bonusswig_2=<flask> dynamitecap_2=<dynamite> }
+    change gunupgrades_scalarupgrades=<scalar>
+    change gunupgrades_additiveupgrades=<additive>
 endscript

@@ -145,6 +145,15 @@ as long. Set the `duration` in the cutscene's `_cifstruct` to match.
 `missions` folder of another name. The game looks for `<x>_intro` in the folder
 of the mission `<x>`.
 
+`image: pausenew/inventory/inv_rifle_henry1860rep_152` packs a picture from
+`data/images` with those the game loads at startup. Some that it doesn't use
+are only loose files, and `LoadTexture` doesn't find those at that point.
+
+`weapon: colt1855 rifle sharpshoot02` copies the Remington's first-person model to
+the rifles under a new name, since a weapon can only show models of its own type.
+Its model is then `weapons\FP_colt1855\FP_colt1855.skin`. The game also needs it in
+`WeaponModelRifleLinks` and `weapon_sizes_xbx`.
+
 ### Custom missions
 
 `mods/custom-missions` is the loader. It adds a **CUSTOM MISSIONS** entry to
@@ -280,15 +289,38 @@ aren't on the map until you've met them:
 - **The conductor** stands by the tracks in Dodge. His Night Train carries the
   last of Magruder's gold to Empire. Start on the roof of the last car and
   fight your way to the strongbox before the train gets there. It is always
-  played on Insane, with no checkpoints, and pays $25.
+  played on Insane, with no checkpoints, and pays $25. There is whiskey on the
+  second and the fourth flatcar.
+- **The gunsmith** stands outside his shop in Dodge, the one with the GUNSMITH
+  sign. He sells two rifles and a third level of some upgrades:
 
-Each pays once per save. After that the mission is under AFTERWORD in the pause
+  | Item | Price | |
+  |---|---|---|
+  | Henry 1860 | $300 | 16 light shots, very fast |
+  | Colt revolving rifle 1855 | $400 | 6 heavy shots, slow to reload |
+  | Pistol / rifle speed loader 3 | $150 / $200 | 30% quicker than level 2 |
+  | 3rd extra health slot | $250 | one more swig in the flask |
+  | 3rd extra dynamite slot | $150 | two more sticks |
+  | Cavalry horse chow | $200 | a tougher horse |
+
+  A third level needs the second one first. The rifles have no models of their
+  own: the Henry looks like the Winchester, the Colt like the Remington.
+
+The missions pay once per save. After that the mission is under AFTERWORD in the pause
 menu, to play again for nothing.
 
 Strangers show up when the story is finished and the game is 100% complete. Set
 `afterword_needs_100` in `scripts/game/mission.q` to 0 to meet them any time in
 free roam. What you've done is kept in spare flags of the normal save, which
 still loads without the mod. You can't save during a stranger's mission.
+
+The gunsmith's rifles are stored under the names of two rifles that the game has
+but never hands out, `RIFLE_START` and `joe_kragen_rifle`. Without the mod they
+turn into those. The second is also Kragen's rifle in `mods/cut-weapons`, so with
+both mods installed that one is the Colt or Kragen's, whichever mod comes last.
+
+The mod also fixes a bug of the game: people blown apart more than 60 feet away,
+as Ned's Ferguson does, were left standing with their arms out.
 
 ### Noclip
 

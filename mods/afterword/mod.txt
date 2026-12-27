@@ -1,6 +1,10 @@
-Things to do after 100%: strangers with trouble of their own, out in the open. A hunter in the Badlands, and a conductor in Dodge with a night train to rob.
+Things to do after 100%: strangers with trouble of their own, out in the open. A hunter in the Badlands, a conductor in Dodge with a night train to rob, and a gunsmith with new rifles.
 requires: custom-missions, buffalo-hunt
 assets: m_s_master debug 0xf434b04f
 assets: m_s_master m_s_hb 0xa6f06fc0 0x22fe05a9
 assets: m_s_master m_sb 0x7ec221a2
+assets: m_s_master m_s_ktp 0x1a9d3862
 assets: m_night_train hoodoo_intro 0x84dc28a5 0xdcb6e5e3:96
+image: pausenew/inventory/inv_rifle_henry1860rep_152
+image: pausenew/inventory/inv_rifle_colt1855revolving_159
+weapon: colt1855 rifle sharpshoot02

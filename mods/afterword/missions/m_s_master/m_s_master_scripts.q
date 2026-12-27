@@ -5,7 +5,7 @@ script afterword_watch
     GetArraySize <peds>
     begin
         wait 1 second
-        if afterword_open done=<done>
+        if afterword_open <...>
             hero:obj_getposition
             GetDistance posa=<pos> posb=<spot>
             if (<here>=0)
@@ -131,4 +131,26 @@ script afterword_talk
     <ped>:Ai_DisableGoalAgent
     <ped>:locator_setfootprint footprint=footprint_human_no_push
     SetGlobalFlag flag=<met>
+endscript
+
+
+// The gunsmith stands outside his shop in Dodge, across from the general store.
+script gun_store_watch
+    afterword_watch {
+    spot=(52487.0, -1202.0, -8920.0)
+    near=3500
+    far=4500
+    peds=[ gun_store_ped ]
+    act=gun_store_act
+    }
+endscript
+
+
+// The store menu is a side mission too, the general store's.
+script gun_store_act
+    gun_store_ped:StandIdle
+    BlockUntilGoalPed name="THE GUNSMITH" node=gun_store_ped side_mission=true starts_side_mission_type=store
+    BlockWithSimpleCutscene start targetid=gun_store_ped StreamAndText=M_S_Master_TownShop_alt2 end
+    change WhichStore=3
+    spawnscriptlater noqbid afterword_enter params={ mission=m_s_store1 stage=Side_STORE1_Start_Mission }
 endscript

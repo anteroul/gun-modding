@@ -43,4 +43,18 @@ m_s_master_NodeArray = #append [
         lod_dist2 = 500
         Extra_Anims = animload_Anl_Cow
     }
+    {
+        cell_id = 6878
+        pos = (52487.258, -1202.6243, -8920.588)
+        angles = (0.0, 3.135653, 0.0)
+        name = gun_store_ped
+        class = pedestrian
+        type = Ped_Bald_Bartender
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_Bald_Bartender
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
 ]

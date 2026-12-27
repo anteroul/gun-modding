@@ -34,28 +34,24 @@ night_train_crew_4 = [
     { ped=m_night_train_42 at=(-52.0, 7.0, -46.0) }
     { ped=m_night_train_43 at=(-50.0, 7.0, 252.0) }
     { ped=m_night_train_44 at=(70.0, 7.0, 288.0) }
-    { ped=m_night_train_45 at=(15.0, 7.0, 180.0) }
 ]
 night_train_crew_3 = [
     { ped=m_night_train_31 at=(70.0, 7.0, 208.0) }
     { ped=m_night_train_32 at=(-72.0, 7.0, 224.0) }
     { ped=m_night_train_33 at=(-51.0, 7.0, -42.0) }
     { ped=m_night_train_34 at=(62.0, 7.0, -98.0) }
-    { ped=m_night_train_35 at=(0.0, 7.0, 285.0) }
 ]
 night_train_crew_2 = [
     { ped=m_night_train_21 at=(55.0, 7.0, -8.0) }
     { ped=m_night_train_22 at=(-52.0, 7.0, -46.0) }
     { ped=m_night_train_23 at=(-50.0, 7.0, 252.0) }
     { ped=m_night_train_24 at=(70.0, 7.0, 288.0) }
-    { ped=m_night_train_25 at=(15.0, 7.0, 180.0) }
 ]
 night_train_crew_1 = [
     { ped=m_night_train_11 at=(70.0, 7.0, 208.0) }
     { ped=m_night_train_12 at=(-72.0, 7.0, 224.0) }
     { ped=m_night_train_13 at=(-51.0, 7.0, -42.0) }
     { ped=m_night_train_14 at=(62.0, 7.0, -98.0) }
-    { ped=m_night_train_15 at=(0.0, 7.0, 285.0) }
 ]
 night_train_crew_0 = [
     { ped=m_night_train_01 at=(-25.0, 92.0, -60.0) }
@@ -63,10 +59,10 @@ night_train_crew_0 = [
 ]
 
 night_train_everyone = [
-    m_night_train_41 m_night_train_42 m_night_train_43 m_night_train_44 m_night_train_45
-    m_night_train_31 m_night_train_32 m_night_train_33 m_night_train_34 m_night_train_35
-    m_night_train_21 m_night_train_22 m_night_train_23 m_night_train_24 m_night_train_25
-    m_night_train_11 m_night_train_12 m_night_train_13 m_night_train_14 m_night_train_15
+    m_night_train_41 m_night_train_42 m_night_train_43 m_night_train_44
+    m_night_train_31 m_night_train_32 m_night_train_33 m_night_train_34
+    m_night_train_21 m_night_train_22 m_night_train_23 m_night_train_24
+    m_night_train_11 m_night_train_12 m_night_train_13 m_night_train_14
     m_night_train_01 m_night_train_02
 ]
 
@@ -120,6 +116,8 @@ script night_train_ride
     night_train_crew car=m_night_train_flat_2_box crew=night_train_crew_2
     night_train_crew car=m_night_train_flat_1_box crew=night_train_crew_1
     night_train_crew car=m_night_train_tender_box crew=night_train_crew_0
+    night_train_bottle name=m_night_train_whiskey_1 car=m_night_train_flat_3_box at=(0.0, 7.0, 255.0)
+    night_train_bottle name=m_night_train_whiskey_2 car=m_night_train_flat_1_box at=(0.0, 7.0, 255.0)
     m_night_train_box_box:obj_getposition
     // The node is for the direction: forward.
     hero:Teleport node=m_night_train_start orient
@@ -215,6 +213,14 @@ script night_train_crew
         <ped>:StandIdle
         <index>=(<index> + 1)
     repeat <array_size>
+endscript
+
+
+// Whiskey for the way. Between where two of the crew stand, so it's on Colton's way.
+script night_train_bottle
+    Forced_create name=<name>
+    wait 1 gameframe
+    <name>:obj_locktoobject objectname=<car> <at> norotation
 endscript
 
 
