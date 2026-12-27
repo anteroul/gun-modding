@@ -246,6 +246,16 @@ now fires faster (0.35 s between shots instead of 0.6) and does 120 damage
 instead of 100. They're added at the first checkpoint after you have the first
 shotgun; pick them in the pause menu under SADDLEBAG > WEAPONS.
 
+### Poker
+
+`mods/poker` turns the poker tournaments into a game you can play for money
+whenever you like. The card dealers in Dodge and Empire are both there from the
+moment the first tournament would have opened. A buy-in gets you 100 chips: $10
+in Dodge, $25 in Empire, and once the game is 100% complete there's a $100 table
+in Empire too. Leave when you want and cash in the chips you have, rounded down
+to whole dollars; clean out the table and that's five times the buy-in. Lose
+them all and the money is gone. The tournaments no longer count towards 100%.
+
 ### Noclip
 
 `mods/noclip` lets Colton fly through walls and terrain. Tap reload (L3 on a
