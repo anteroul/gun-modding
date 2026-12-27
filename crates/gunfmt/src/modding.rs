@@ -130,8 +130,14 @@ impl Asset {
     /// Returns the number of files copied. What `to` already has is kept.
     fn copy(&self, from: &Pak, to: &mut Pak) -> Result<usize> {
         // An id is the checksum of a path plus that of the kind of archive,
-        // so a model from a zone gets a new one.
-        let group = qbkey("mission");
+        // so a model from a zone gets a new one. It's the same for all
+        // missions but m_s_master, which is loaded next to another one.
+        let skin = |e: &&Entry| e.kind == qbkey(".skin") && e.pak_a != 0;
+        let group = to
+            .entries
+            .iter()
+            .find(skin)
+            .map_or_else(|| qbkey("mission"), |e| e.pak_a);
         let new_id = |id: u32, e: &Entry| id.wrapping_sub(e.pak_a).wrapping_add(group);
         let mut copied = 0;
         for &id in &self.ids {
@@ -492,6 +498,10 @@ pub fn merge(target: &mut QbFile, patch: &Patch) -> Result<(usize, usize)> {
                 added += 1;
             }
         }
+    }
+    for &name in merges {
+        mission::resort_nodes(target, name)
+            .map_err(|m| Error::Format(format!("{target_path}: {m}")))?;
     }
     Ok((replaced, added))
 }

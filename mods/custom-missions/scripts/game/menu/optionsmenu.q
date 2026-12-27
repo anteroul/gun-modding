@@ -5,5 +5,9 @@ script create_save_menu
         show_not_implemented
         return
     endif
+    if StructureContains structure=(missionlinks.<mission>) stranger
+        show_not_implemented
+        return
+    endif
     create_save_menu_guts
 endscript

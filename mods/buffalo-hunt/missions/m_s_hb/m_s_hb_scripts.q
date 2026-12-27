@@ -2,6 +2,8 @@
 // - The opening waited for a trigger that never fires, so it starts by itself.
 // - Objectives are shown.
 // - Buffalo that were stuck beside the railroad tunnel can join the herd.
+// - With the afterword mod he is a stranger you meet in free roam, and the
+//   mission starts with him talking.
 // - The hunter pays the $5 he promises.
 // - It ends like a custom mission. The original moved on to the next campaign
 //   mission.
@@ -33,23 +35,29 @@ script m_s_hb
                         CASE_VERIFY_RESTART state=<state> stage=<stage>
                     case main
                         CASE_VERIFY_MAIN state=<state> stage=<stage>
-                        wait 3 seconds
-                        M_S_HB_TRG_TRADER01:Autofire {
-                        enemy=M_S_HB_TRG_Tbuffalo01
-                        reaction_time=0.1
-                        delay_between_shots=5
-                        shooting_range_max=2400
-                        max_hit_probability=1
-                        shooting_range_min_hit_probability=1
-                        target_lateral_speed_min_hit_probability=1
-                        target_lateral_speed_max=1
-                        reload_time=0.1
-                        ammo=1000
-                        }
-                        BlockUntilDead deathlist=[ M_S_HB_TRG_Tbuffalo01 ]
-                        M_S_HB_TRG_TRADER01:StandIdle
-                        cm_objective text=str_m_s_hb_talk
-                        BlockUntilGoalPed node=<Hunter> name=str_m_s_hb_3 side_mission=true
+                        GetMissionName
+                        if StructureContains structure=(missionlinks.<mission>) stranger
+                            // They have already talked (the afterword mod).
+                            wait 1 second
+                        else
+                            wait 3 seconds
+                            M_S_HB_TRG_TRADER01:Autofire {
+                            enemy=M_S_HB_TRG_Tbuffalo01
+                            reaction_time=0.1
+                            delay_between_shots=5
+                            shooting_range_max=2400
+                            max_hit_probability=1
+                            shooting_range_min_hit_probability=1
+                            target_lateral_speed_min_hit_probability=1
+                            target_lateral_speed_max=1
+                            reload_time=0.1
+                            ammo=1000
+                            }
+                            BlockUntilDead deathlist=[ M_S_HB_TRG_Tbuffalo01 ]
+                            M_S_HB_TRG_TRADER01:StandIdle
+                            cm_objective text=str_m_s_hb_talk
+                            BlockUntilGoalPed node=<Hunter> name=str_m_s_hb_3 side_mission=true
+                        endif
                         BlockWithSimpleCutscene {
                         start
                         targetid=<Hunter>
@@ -72,6 +80,7 @@ script m_s_hb
                         Forced_create name=M_S_HB_TRG_SFX_Ghost01
                     case main
                         CASE_VERIFY_MAIN state=<state> stage=<stage>
+                        GetMissionName
                         M_S_HB_TRG_Buffalo01:SetMapArrow
                         free_stuck_buffalo
                         Buffalo_herd_ai
@@ -87,7 +96,10 @@ script m_s_hb
                         targetid=<Hunter>
                         StreamAndText=M_S_HB_trader_DL_03
                         end }
-                        add_cash amount=5
+                        // cm_complete pays when it's a stranger's mission.
+                        if not StructureContains structure=(missionlinks.<mission>) stranger
+                            add_cash amount=5
+                        endif
                         wait 2 seconds
                         cm_complete
                     case restart

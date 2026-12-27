@@ -37,8 +37,13 @@ pub fn crc_raw(bytes: &[u8]) -> u32 {
 
 /// Checksum of a script name or path, as the engine computes it.
 pub fn qbkey(name: &str) -> u32 {
-    let mut crc = 0xFFFF_FFFFu32;
-    for &b in name.as_bytes() {
+    qbkey_append(0xFFFF_FFFF, name)
+}
+
+/// Checksum of a name plus `suffix`, from the checksum of the name.
+pub fn qbkey_append(name: u32, suffix: &str) -> u32 {
+    let mut crc = name;
+    for &b in suffix.as_bytes() {
         let b = match b {
             b'/' => b'\\',
             b => b.to_ascii_lowercase(),
@@ -62,5 +67,9 @@ mod tests {
         assert_eq!(qbkey("last"), 0xb524_565f);
         assert_eq!(qbkey(".qb"), 0xa7f5_05c4);
         assert_eq!(qbkey("a/b"), qbkey("A\\B"));
+        assert_eq!(
+            qbkey_append(qbkey("m_x"), "_NodeArray"),
+            qbkey("m_x_nodearray")
+        );
     }
 }

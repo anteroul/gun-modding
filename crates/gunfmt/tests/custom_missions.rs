@@ -356,6 +356,35 @@ fn assets_are_copied() {
             }
         }
     }
+    // Into a mission whose own models are filed under another group.
+    let mut other = entry(".skin", 0xee, 0, b"own model");
+    other.pak_a = 0x77;
+    let master = Pak {
+        entries: vec![other],
+        last: entry("last", 0, 0, &Pak::standard_trailer()),
+        split: false,
+        table_pad: Vec::new(),
+    };
+    for detail in ["missionshi", "missionslo"] {
+        d.put(
+            &format!("data/{detail}/m_master/m_master.pak.xbx"),
+            master.write().unwrap().0,
+        );
+    }
+    let before = {
+        Backup::open(&d.0).unwrap().restore().unwrap();
+        snapshot(&d.0.join("data"))
+    };
+    d.put("mods/pal/mod.txt", "A pal\nassets: m_master m_donor 0xcc\n");
+    let mods = modding::load_all(&d.mods(&["pal"])).unwrap();
+    modding::apply(&d.0, &mods, false).unwrap();
+    let p = d.0.join("data/missionshi/m_master/m_master.pak.xbx");
+    let got = game::read_pak(&p).unwrap();
+    let id = |id: u32| id.wrapping_sub(qbkey("mission")).wrapping_add(0x77);
+    let model = got.entries.iter().find(|e| e.name_a == id(0xcc)).unwrap();
+    assert_eq!((model.pak_a, model.pak_b), (0x77, id(0xbb)));
+    assert!(got.entries.iter().any(|e| e.name_a == id(0xbb)));
+
     // Into a custom mission of the same mod, next to those of its assets_from.
     d.put(
         "mods/one/mod.txt",

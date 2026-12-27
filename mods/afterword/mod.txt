@@ -1,0 +1,4 @@
+Things to do after 100%: strangers with trouble of their own, out in the open. So far one, a hunter in the Badlands.
+requires: custom-missions, buffalo-hunt
+assets: m_s_master debug 0xf434b04f
+assets: m_s_master m_s_hb 0xa6f06fc0 0x22fe05a9

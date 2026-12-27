@@ -95,9 +95,16 @@ script cm_wave leader_health=800
 endscript
 
 
-// The mission is won. Doesn't return.
+// The mission is won. Doesn't return. on_complete in the mission's link is a
+// script to run instead of going back to the main menu.
 script cm_complete
-    spawnscriptlater noqbid custom_mission_complete
+    GetMissionName
+    if StructureContains structure=(missionlinks.<mission>) on_complete
+        <on_complete>=(missionlinks.<mission>.on_complete)
+        spawnscriptlater noqbid <on_complete>
+    else
+        spawnscriptlater noqbid custom_mission_complete
+    endif
     block
 endscript
 

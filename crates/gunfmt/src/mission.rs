@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::checksum::qbkey;
+use crate::checksum::{qbkey, qbkey_append};
 use crate::game::file_id_name;
 use crate::geometry::Geometry;
 use crate::pak::{Entry, Pak, FLAG_HAS_NAME};
@@ -99,7 +99,7 @@ fn global(name: &str, value: Value) -> Item {
 
 /// The two lists the game uses to look nodes up by name: names ordered by
 /// checksum, and the index of each in the node array.
-fn sorted_nodes(id: &str, nodes: &Array) -> std::result::Result<[Item; 2], String> {
+fn sorted_nodes(array: u32, nodes: &Array) -> std::result::Result<[Item; 2], String> {
     let mut names = BTreeMap::new();
     for (i, n) in nodes.items.iter().enumerate() {
         let Value::Struct(s) = n else {
@@ -112,24 +112,41 @@ fn sorted_nodes(id: &str, nodes: &Array) -> std::result::Result<[Item; 2], Strin
             return Err(format!("nodes {first} and {i} have the same name"));
         }
     }
-    let list = |suffix, elem_type, items| {
-        global(
-            &format!("{id}_NodeArray_{suffix}"),
-            Value::Array(Array { elem_type, items }),
-        )
+    let list = |suffix, elem_type, items| Item {
+        name: qbkey_append(array, suffix),
+        file_id: 0,
+        value: Value::Array(Array { elem_type, items }),
     };
     Ok([
         list(
-            "SortedNames",
+            "_SortedNames",
             ty::CHECKSUM,
             names.keys().map(|&n| Value::Checksum(n)).collect(),
         ),
         list(
-            "SortedIndices",
+            "_SortedIndices",
             ty::INT,
             names.values().map(|&i| Value::Int(i as i32)).collect(),
         ),
     ])
+}
+
+/// Sort the lists that go with node array `array` again, after a patch added
+/// nodes to it. Does nothing for any other array.
+pub(crate) fn resort_nodes(q: &mut QbFile, array: u32) -> std::result::Result<(), String> {
+    let find = |q: &QbFile, name| q.items.iter().position(|i| i.name == name);
+    let Some(Value::Array(nodes)) = find(q, array).map(|i| &q.items[i].value) else {
+        return Ok(());
+    };
+    if find(q, qbkey_append(array, "_SortedNames")).is_none() {
+        return Ok(());
+    }
+    for list in sorted_nodes(array, nodes)? {
+        if let Some(i) = find(q, list.name) {
+            q.items[i].value = list.value;
+        }
+    }
+    Ok(())
 }
 
 /// Nodes for the trigger volumes in the donor's geometry. The game looks up the
@@ -258,8 +275,9 @@ impl Mission {
         let Value::Array(list) = &nodes.items[i].value else {
             return Err(bad(&at, "nodes must be an [ array ]"));
         };
-        let lists = sorted_nodes(&id, list).map_err(|m| bad(&at, m))?;
-        nodes.items[i].name = qbkey(&format!("{id}_NodeArray"));
+        let array = qbkey(&format!("{id}_NodeArray"));
+        let lists = sorted_nodes(array, list).map_err(|m| bad(&at, m))?;
+        nodes.items[i].name = array;
         nodes.items.extend(lists);
 
         // Scripts, plus the entry points the engine calls by name
@@ -405,7 +423,7 @@ impl Mission {
                     list.items.push(Value::Struct(n.clone()));
                 }
             }
-            let lists = sorted_nodes(&self.id, list).map_err(|m| bad(&self.source, m))?;
+            let lists = sorted_nodes(array, list).map_err(|m| bad(&self.source, m))?;
             q.items.retain(|i| lists.iter().all(|l| l.name != i.name));
             q.items.extend(lists);
             break;
@@ -471,15 +489,47 @@ mod tests {
     }
 
     #[test]
+    fn added_nodes_are_sorted_in() {
+        let src = |nodes: &str, names: &str, idx: &str| {
+            text::compile(&format!(
+                "m_x_NodeArray = [ {nodes} ]\n\
+                 m_x_NodeArray_SortedNames = [ {names} ]\n\
+                 m_x_NodeArray_SortedIndices = [ {idx} ]"
+            ))
+            .unwrap()
+        };
+        let mut q = src("{ name = a } { name = b } { name = c }", "a", "0");
+        resort_nodes(&mut q, qbkey("m_x_NodeArray")).unwrap();
+        let mut names = [("a", 0), ("b", 1), ("c", 2)];
+        names.sort_by_key(|(n, _)| qbkey(n));
+        let list =
+            |f: &dyn Fn(&(&str, i32)) -> String| names.iter().map(f).collect::<Vec<_>>().join(" ");
+        let want = src(
+            "{ name = a } { name = b } { name = c }",
+            &list(&|n| n.0.to_string()),
+            &list(&|n| n.1.to_string()),
+        );
+        assert_eq!(q.write(), want.write());
+
+        // Not a node array: left alone.
+        let before = q.write();
+        resort_nodes(&mut q, qbkey("m_x_NodeArray_SortedNames")).unwrap();
+        assert_eq!(q.write(), before);
+    }
+
+    #[test]
     fn nodes_are_sorted_by_checksum() {
         let q = text::compile("n = [ { name = a } { name = b } { name = c } ]").unwrap();
         let Value::Array(a) = &q.items[0].value else {
             panic!()
         };
-        let [names, idx] = sorted_nodes("m_x", a).unwrap().map(|i| match i.value {
-            Value::Array(a) => a,
-            _ => panic!(),
-        });
+        let [names, idx] =
+            sorted_nodes(qbkey("m_x_NodeArray"), a)
+                .unwrap()
+                .map(|i| match i.value {
+                    Value::Array(a) => a,
+                    _ => panic!(),
+                });
         let mut want: Vec<(u32, i32)> = ["a", "b", "c"]
             .iter()
             .enumerate()
@@ -501,6 +551,6 @@ mod tests {
         let Value::Array(a) = &q.items[0].value else {
             panic!()
         };
-        assert!(sorted_nodes("m_x", a).is_err());
+        assert!(sorted_nodes(qbkey("m_x_NodeArray"), a).is_err());
     }
 }

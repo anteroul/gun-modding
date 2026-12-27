@@ -120,6 +120,9 @@ To add to the end of an array, use `#append`:
 some_list = #append [ another_entry ]
 ```
 
+This also works for a mission's `_NodeArray`, to put new people and things in
+it: the tool then sorts the lists that go with it again.
+
 A mod that needs another one says so on a line in its `mod.txt`:
 `requires: other-mod, third-mod`. Those are looked up in the same folder and
 applied first. If two mods replace the same script or global, `gun mod apply`
@@ -231,7 +234,7 @@ These help in run scripts:
 | `cm_objective text=...` | shows a new objective |
 | `cm_ally name=...` | creates someone who fights alongside you and can't die |
 | `cm_wave peds=...` | creates a group that attacks, and waits until they're dead; `leader=` one of them gets `leader_health` (800) |
-| `cm_complete` | wins the mission |
+| `cm_complete` | wins the mission; an `on_complete` script in its `missionlinks` entry runs instead of the main menu |
 
 Custom missions use a throwaway hero and can't be saved. Starting one from the
 pause menu leaves the current game, so it asks first.
@@ -255,6 +258,18 @@ in Dodge, $25 in Empire, and once the game is 100% complete there's a $100 table
 in Empire too. Leave when you want and cash in the chips you have, rounded down
 to whole dollars; clean out the table and that's five times the buy-in. Lose
 them all and the money is gone. The tournaments no longer count towards 100%.
+
+### Afterword
+
+`mods/afterword` is for things to do after 100%. So far that's one stranger,
+the hunter from `mods/buffalo-hunt`, who is out in the Badlands shooting at a
+buffalo. He isn't on the map until you've met him, so listen for the shots. Help
+him and you go hunting as your own Colton, for $5. He pays once per save.
+
+Strangers show up when the story is finished and the game is 100% complete. Set
+`afterword_needs_100` in `scripts/game/mission.q` to 0 to meet them any time in
+free roam. What you've done is kept in spare flags of the normal save, which
+still loads without the mod. You can't save during a stranger's mission.
 
 ### Noclip
 

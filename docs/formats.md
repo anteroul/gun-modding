@@ -222,6 +222,22 @@ Field 0x10 is `qbkey("mission")` in every mission archive looked at. Field
 also in this archive: creating a character whose model isn't there crashes at
 `0x4c2740`.
 
+Animations (`.ska`) are there too. The id of one is `qbkey` of its name (the
+`descchecksum` in `allanims.q`) plus that of the skeleton (`gun` for people)
+plus field 0x10. An `assets:` line can copy them; run the `animload_` script
+that lists them before use, or the character stands in a stiff rest pose.
+
+`m_s_master`, the free roam, is loaded next to another mission, and there field
+0x10 is `qbkey("m_s_master")`. Its models have ids made with that. Its `_INIT`
+isn't run then; `mastersidemissioninit` starts its scripts.
+
+`GetUnlockedMissions` (`0x51fbf0`) walks `side_mission_information` and looks
+up each mission in the save's own table. It crashes on one that isn't there, so
+a new mission can't be in that struct.
+
+There are 256 global flags, all in every save. The game uses numbers up to 123.
+`ALL_GAME_COMPLETED` (116) stays set when the story is played again.
+
 Type `0xa7dea591` is a table for finding nodes by prefix. It starts with the
 checksum of its node array's name, the number of entries and 12-byte entries
 sorted by the prefix's checksum. Loading it adds it to a list (`0x74a9d0`);
