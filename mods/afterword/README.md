@@ -1,0 +1,56 @@
+# Afterword
+
+Things to do after 100%. Strangers start them, and they aren't on the map until
+you've met them:
+
+- **The hunter** from `mods/buffalo-hunt` is out in the Badlands shooting at a
+  buffalo, so listen for the shots. Help him and you go hunting as your own
+  Colton, for $5.
+- **Pat Denton** is back in front of the marshal's office in Dodge, and on the
+  map from the start. He tells you about the Night Train, which carries the last
+  of Magruder's gold to Empire. Start on the roof of the last car and
+  fight your way to the strongbox before the train gets there. It is always
+  played on Insane, with no checkpoints, and pays $25. There is whiskey on the
+  second and the fourth flatcar.
+- **Fights at Dawn** needs help once the train has been robbed. The gold was
+  Captain Silas Holloway's, who now leads what is left of Magruder's men and
+  blames Colton White for it. Pat Denton tells you, and the fort shows up on
+  the map. Talk to Fights at Dawn in its yard to start Holloway's
+  Crusade: cannon from the towers against three waves of riders, then canoes and
+  keelboats on the river, and in the end the captain himself. Don't let the gate
+  fall. Each part has a checkpoint. It is played on Insane and pays $25.
+- **The gunsmith** stands outside his shop in Dodge, the one with the GUNSMITH
+  sign. He sells two rifles and a third level of some upgrades:
+
+  | Item | Price | |
+  |---|---|---|
+  | Henry 1860 | $300 | 16 light shots, very fast |
+  | Colt revolving rifle 1855 | $400 | 6 heavy shots, slow to reload |
+  | Pistol / rifle speed loader 3 | $150 / $200 | 30% quicker than level 2 |
+  | 3rd extra health slot | $250 | one more swig in the flask |
+  | 3rd extra dynamite slot | $150 | two more sticks |
+  | Cavalry horse chow | $200 | a tougher horse |
+
+  A third level needs the second one first. The rifles have no models of their
+  own: the Henry looks like the Winchester, the Colt like the Remington.
+
+The missions pay once per save. After that the mission is under AFTERWORD in the
+pause menu, to play again for nothing.
+
+Strangers show up when the story is finished and the game is 100% complete. Set
+`afterword_needs_100` in `scripts/game/mission.q` to 0 to meet them any time in
+free roam. What you've done is kept in spare flags of the normal save, which
+still loads without the mod. You can't save during a stranger's mission.
+
+The gunsmith's rifles are stored under the names of two rifles that the game has
+but never hands out, `RIFLE_START` and `joe_kragen_rifle`. Without the mod they
+turn into those. The second is also Kragen's rifle in `mods/cut-weapons`, so
+with both mods installed that one is the Colt or Kragen's, whichever mod comes
+last.
+
+The mod also fixes a bug of the game: people blown apart more than 60 feet away,
+as Ned's Ferguson does, were left standing with their arms out.
+
+What is planned next, and the story behind it:
+[docs/afterword-design.md](../../docs/afterword-design.md). It gives away the
+ending.

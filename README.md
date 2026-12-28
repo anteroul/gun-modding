@@ -163,195 +163,27 @@ Its model is then `weapons\FP_colt1855\FP_colt1855.skin`. The game also needs it
 
 ### Custom missions
 
-`mods/custom-missions` is the loader. It adds a **CUSTOM MISSIONS** entry to
-the main menu, and with `mods/debug-menu` also a list in the pause menu under
-OPTIONS > GUN > MISSIONS > CUSTOM. The missions come from other mods, and any
-number of them can be installed together:
+New missions go in a mod too: who stands where, what happens, new scenery. See
+[mods/custom-missions](mods/custom-missions/README.md).
 
-- `mods/example-mission`: the smallest one that works, one outlaw. Copy it to
-  start your own.
-- `mods/dodge-showdown`: three waves of the Red Hand gang in Dodge City.
-- `mods/buffalo-hunt`: a side mission Neversoft cut, restored. A hunter in the
-  Badlands wants 12 buffalo killed. The mission (`m_s_hb`) is still in the
-  game's files, with recorded dialogue, but nothing could start it. The mod
-  lists it and patches its script: the opening no longer waits for a trigger
-  that never fires, objectives are shown, 13 buffalo that were stuck beside the
-  railroad tunnel join the herd, and the hunter pays his $5. The
-  hunter also gets the unused "Debug" old-timer's model instead of a Chinese
-  townsman's.
-- `mods/kragen`: Kragen's Stronghold, after a mission Neversoft cut that came
-  back in the PSP version, Gun Showdown. Climb the mountain above Piper Lake on
-  foot, fight through the Kragen boys and kill Joe Kragen for Hoodoo Brown. It
-  is a new mission based on descriptions of that one, not a copy: nothing in it
-  comes from the PSP game. Kragen has his own model, which the finished game
-  only uses for the marshal in Empire. He holds out in the old mill behind a log
-  wall and throws bundles of dynamite. The weapons are those of Law & Order.
-  His one line was recorded for another Kragen, Matt, and is never played in the
-  finished game.
-  `geometry.py` in its folder makes the wall.
-- `mods/hollister`: Hollister's Dynamite Run. He runs at you with dynamite
-  strapped to him, over and over, from every street into the town square of
-  Empire. Kill him as often as you can in five minutes. If he gets close he
-  blows up and it doesn't count. Kills give ammunition, and every fifth fills
-  the flask. Dying starts the five minutes again.
+## The mods in this repository
 
-`mods/cutscene-menu` uses the loader too, for the five cutscenes that ship with
-the game and never play. Pause during a game and pick OPTIONS > GUN >
-CUTSCENES. "Hollister" is an earlier version of the dynamite scene, "Seth" is
-the hero under his old name and look, "Soapy" is a rough cut of a ride with grey
-stand-ins (the mod adds the recorded conversation, which the finished game moved
-to the next mission), and "Test A" and "Test B" are developer tests. They end in
-the main menu, so save first.
-
-`mods/greenlight-intro` adds one more to that list, "Greenlight": an early
-opening scene set in Las Vegas, New Mexico, as Empire City was first called. The
-scene (`m_intro`) is still in the game's files, but the game looks for it in the
-wrong folder and crashes. The west end of the town was removed later, so the mod
-moves two of its four shots to streets that are still there.
-
-A mission is a folder `custom/<name>/` in a mod with `requires:
-custom-missions`. The name must be new to the game, start with `m_`, and only
-use a-z, 0-9 and _.
-
-| file | what's in it |
-|------|--------------|
-| `mission.q` | `mission = { ... }`: title, briefing, zone, time of day, loadout |
-| `nodes.q` | `nodes = [ ... ]`: who stands where |
-| `scripts.q` | `<name>_checkpoints` and the scripts they run |
-| `text.q` | objective texts (optional) |
-| `orders.q` | AI orders (optional) |
-| `geometry.obj` | new scenery (optional) |
-
-Fields of `mission` that the tool or the loader adds to the game's own:
-
-- `assets_from = "m_test"`: copy the character models, textures and geometry
-  of that stock mission from your own game files. **The game crashes when a
-  mission creates a character whose model it doesn't have**, so pick one that
-  has the characters you use. An `assets:` line in `mod.txt` can add more from
-  elsewhere.
-- `sounds_from = "m_st"`: also use the sounds that only that mission has.
-- `open_ends = [ #0xff3f7bbe ]`: take away the invisible walls across the ends
-  of these train cars from `assets_from`. The flatcars have them, and they keep
-  you from walking along a train. The number is the id of the car's collision,
-  the entry after its `.mdl` in `gun pak list`.
-- `unlisted`: leave the mission out of the CUSTOM MISSIONS menu, for one that
-  something else in the mod starts.
-- `menu_text`, `menu_hilite`: a shorter title for the menus, and the width of
-  its highlight.
-- `custom_stats`, `custom_items`: the hero's stats and weapons.
-
-`geometry.obj` is a Wavefront file in the game's own coordinates (inches, Y up).
-It replaces the scenery that comes with `assets_from`, but uses its textures:
-
-- each `o` is an object, and needs a node of the same name with
-  `class = levelgeometry` and `collisionmode = Geometry`
-- `usemtl 0x2f61508a` draws faces with that texture; one per object
-- `usemtl collision` faces are solid but not drawn. An object without any is
-  solid where it's drawn. At most 255 solid corners per object
-- `v x y z r g b` colors a corner. The game doesn't light scenery, so shading
-  has to be in these colors
-
-Each entry of `<name>_checkpoints` is a stage. Its `run` script plays it, and
-when that returns the next stage starts. Dying restarts the current stage.
-These help in run scripts:
-
-| script | what it does |
-|--------|--------------|
-| `cm_objective text=...` | shows a new objective |
-| `cm_ally name=...` | creates someone who fights alongside you and can't die |
-| `cm_wave peds=...` | creates a group that attacks, and waits until they're dead; `leader=` one of them gets `leader_health` (800) |
-| `cm_complete` | wins the mission; an `on_complete` script in its `missionlinks` entry runs instead of the main menu |
-
-Custom missions use a throwaway hero and can't be saved. Starting one from the
-pause menu leaves the current game, so it asks first.
-
-### Cut weapons
-
-`mods/cut-weapons` gives Colton three weapons that are in the game's tables but
-that nothing hands out: Joe Kragen's Rifle, an improved Colt Navy (45 damage
-instead of 30, faster reload) and a wooden club. The Colt is renamed, as it had
-the same name as the first one. The rifle was a Winchester with less range; it
-now fires faster (0.35 s between shots instead of 0.6) and does 120 damage
-instead of 100. They're added at the first checkpoint after you have the first
-shotgun; pick them in the pause menu under SADDLEBAG > WEAPONS.
-
-### Poker
-
-`mods/poker` turns the poker tournaments into a game you can play for money
-whenever you like. The card dealers in Dodge and Empire are both there from the
-moment the first tournament would have opened. A buy-in gets you 100 chips: $10
-in Dodge, $25 in Empire, and once the game is 100% complete there's a $100 table
-in Empire too. Leave when you want and cash in the chips you have, rounded down
-to whole dollars; clean out the table and that's five times the buy-in. Lose
-them all and the money is gone. The tournaments no longer count towards 100%.
-
-### Afterword
-
-`mods/afterword` is for things to do after 100%. Strangers start them, and they
-aren't on the map until you've met them:
-
-- **The hunter** from `mods/buffalo-hunt` is out in the Badlands shooting at a
-  buffalo, so listen for the shots. Help him and you go hunting as your own
-  Colton, for $5.
-- **Pat Denton** is back in front of the marshal's office in Dodge, and on the
-  map from the start. He tells you about the Night Train, which carries the last
-  of Magruder's gold to Empire. Start on the roof of the last car and
-  fight your way to the strongbox before the train gets there. It is always
-  played on Insane, with no checkpoints, and pays $25. There is whiskey on the
-  second and the fourth flatcar.
-- **Fights at Dawn** needs help once the train has been robbed. The gold was
-  Captain Silas Holloway's, who now leads what is left of Magruder's men and
-  blames Colton White for it. Pat Denton tells you, and the fort shows up on
-  the map. Talk to Fights at Dawn in its yard to start Holloway's
-  Crusade: cannon from the towers against three waves of riders, then canoes and
-  keelboats on the river, and in the end the captain himself. Don't let the gate
-  fall. Each part has a checkpoint. It is played on Insane and pays $25.
-- **The gunsmith** stands outside his shop in Dodge, the one with the GUNSMITH
-  sign. He sells two rifles and a third level of some upgrades:
-
-  | Item | Price | |
-  |---|---|---|
-  | Henry 1860 | $300 | 16 light shots, very fast |
-  | Colt revolving rifle 1855 | $400 | 6 heavy shots, slow to reload |
-  | Pistol / rifle speed loader 3 | $150 / $200 | 30% quicker than level 2 |
-  | 3rd extra health slot | $250 | one more swig in the flask |
-  | 3rd extra dynamite slot | $150 | two more sticks |
-  | Cavalry horse chow | $200 | a tougher horse |
-
-  A third level needs the second one first. The rifles have no models of their
-  own: the Henry looks like the Winchester, the Colt like the Remington.
-
-The missions pay once per save. After that the mission is under AFTERWORD in the pause
-menu, to play again for nothing.
-
-Strangers show up when the story is finished and the game is 100% complete. Set
-`afterword_needs_100` in `scripts/game/mission.q` to 0 to meet them any time in
-free roam. What you've done is kept in spare flags of the normal save, which
-still loads without the mod. You can't save during a stranger's mission.
-
-The gunsmith's rifles are stored under the names of two rifles that the game has
-but never hands out, `RIFLE_START` and `joe_kragen_rifle`. Without the mod they
-turn into those. The second is also Kragen's rifle in `mods/cut-weapons`, so with
-both mods installed that one is the Colt or Kragen's, whichever mod comes last.
-
-The mod also fixes a bug of the game: people blown apart more than 60 feet away,
-as Ned's Ferguson does, were left standing with their arms out.
-
-### Noclip
-
-`mods/noclip` lets Colton fly through walls and terrain. Tap reload (L3 on a
-pad) three times quickly to start, on foot only. Then:
-
-| Button | Keyboard default | Does |
-|---|---|---|
-| move | WASD | fly where the camera points |
-| jump / crouch | Space / Left Shift | straight up / down |
-| fire | left mouse | hold to fly four times faster |
-| action | F | land; the fall does no damage |
-
-The speeds are `noclip_speed` and `noclip_fast_speed` in the mod's
-`core_play_control.q`. The shortcut is a debug one left in the game that killed
-the horse you were riding; the mod replaces that.
+| Mod | What it does |
+|---|---|
+| [afterword](mods/afterword/README.md) | New missions, strangers and a gunsmith after 100% |
+| [poker](mods/poker/README.md) | Poker for money, whenever you like |
+| [buffalo-hunt](mods/buffalo-hunt/README.md) | A side mission Neversoft cut, restored |
+| [kragen](mods/kragen/README.md) | Kragen's Stronghold, a new mission after a cut one |
+| [hollister](mods/hollister/README.md) | Hollister's Dynamite Run: five minutes, as many kills as you can |
+| [dodge-showdown](mods/dodge-showdown/README.md) | Three waves of the Red Hand gang in Dodge City |
+| [cut-weapons](mods/cut-weapons/README.md) | Three weapons the game never hands out |
+| [cutscene-menu](mods/cutscene-menu/README.md) | Five cutscenes the game never plays |
+| [greenlight-intro](mods/greenlight-intro/README.md) | An early opening scene, restored |
+| [noclip](mods/noclip/README.md) | Fly through walls |
+| [debug-menu](mods/debug-menu/README.md) | Neversoft's leftover debug menu |
+| [custom-missions](mods/custom-missions/README.md) | The loader custom missions run on, and how to make one |
+| [example-mission](mods/example-mission/README.md) | The smallest custom mission, to copy |
+| [fast-gunslinger](mods/fast-gunslinger/README.md) | The smallest mod, as an example |
 
 ## Install / remove mods
 
