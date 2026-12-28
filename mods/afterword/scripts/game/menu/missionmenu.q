@@ -1,4 +1,4 @@
-// The map shows a stranger once Colton has met him, until the job is done.
+// What the map says about them.
 // They have their own list: the engine reads side_mission_information too, and
 // crashes on a mission that isn't the game's.
 afterword_map_information = {
@@ -15,21 +15,53 @@ afterword_map_information = {
     }
     m_night_train = {
         id = missionmenu_afterword_train
-        title = "Stranger: THE CONDUCTOR"
+        title = "PAT DENTON"
         text = "MAGRUDER'S LAST GOLD LEAVES DODGE TONIGHT."
-        pos = (49977.0, -1201.0, -9500.0)
+        pos = (52050.0, -1202.0, -8868.0)
+        Icon = map_icon_guntrick
+        head = mission_pic_pat_denton
+        tooltip = "PAT DENTON"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
+    afterword_news = {
+        id = missionmenu_afterword_news
+        title = "PAT DENTON"
+        text = "HE HAS NEWS ABOUT THE GOLD."
+        pos = (52050.0, -1202.0, -8868.0)
+        Icon = map_icon_guntrick
+        head = mission_pic_pat_denton
+        tooltip = "PAT DENTON"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
+    m_holloway = {
+        id = missionmenu_afterword_fort
+        title = "FIGHTS AT DAWN"
+        text = "WARN HIM AT THE FORT: CAPTAIN HOLLOWAY IS COMING."
+        pos = (46230.0, -447.0, -28760.0)
         Icon = map_icon_guntrick
         head = map_head_3
-        tooltip = "CONDUCTOR"
+        tooltip = "THE FORT"
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
     }
 }
 
+// Who is on the map: from after until done. Colton knows Denton, so that needs no
+// meeting first.
+afterword_on_map = [
+    { mission=afterword_hunter after=AFTERWORD_HUNTER_MET done=AFTERWORD_HUNTER_DONE }
+    { mission=m_night_train done=AFTERWORD_TRAIN_DONE }
+    { mission=afterword_news after=AFTERWORD_TRAIN_DONE done=AFTERWORD_FORT_MET }
+    { mission=m_holloway after=AFTERWORD_FORT_MET done=AFTERWORD_FORT_DONE }
+]
+
 // stage is where the mission starts, button its line under AFTERWORD.
 afterword_strangers = [
-    { mission=afterword_hunter met=AFTERWORD_HUNTER_MET done=AFTERWORD_HUNTER_DONE stage=Side_HB_Start_Mission button=afterword_again_hunter }
-    { mission=m_night_train met=AFTERWORD_TRAIN_MET done=AFTERWORD_TRAIN_DONE stage=ride button=afterword_again_train }
+    { mission=afterword_hunter done=AFTERWORD_HUNTER_DONE stage=Side_HB_Start_Mission button=afterword_again_hunter }
+    { mission=m_night_train done=AFTERWORD_TRAIN_DONE stage=ride button=afterword_again_train }
+    { mission=m_holloway done=AFTERWORD_FORT_DONE stage=orders button=afterword_again_fort }
 ]
 
 // The game's own script, plus the last line.
@@ -108,15 +140,21 @@ script afterword_map_icons
     <scalez>=(256.0 / (<map_params>.size.(0.0, 1.0)))
     <scale>=((<scalex> * (1.0, 0.0)) + (<scalez> * (0.0, 1.0)))
     SetScreenElementLock id=mission_map_elements_anchor off
-    GetArraySize afterword_strangers
+    GetArraySize afterword_on_map
     <count>=<array_size>
     <index>=0
     begin
-        <who>=(afterword_strangers [ <index> ])
-        <met>=(<who>.met)
+        <who>=(afterword_on_map [ <index> ])
         <done>=(<who>.done)
         <stranger>=(<who>.mission)
-        if getGlobalFlag flag=<met>
+        <there>=1
+        if StructureContains structure=<who> after
+            <after>=(<who>.after)
+            if not getGlobalFlag flag=<after>
+                <there>=0
+            endif
+        endif
+        if (<there>=1)
             if afterword_open done=<done>
                 <info>=(afterword_map_information.<stranger>)
                 create_mission_map_element {

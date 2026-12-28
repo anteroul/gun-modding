@@ -330,6 +330,7 @@ script night_train_end
     night_train_say who=m_night_train_last_man text=str_m_night_train_say_2 frames=200
     night_train_say who=m_night_train_last_man text=str_m_night_train_say_3
     night_train_say who=m_night_train_last_man text=str_m_night_train_say_4 frames=200
+    night_train_say who=m_night_train_last_man text=str_m_night_train_say_5 frames=240
     // The other end of the train.
     night_train_say end who=m_night_train_seth text="" frames=180
 endscript

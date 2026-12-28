@@ -336,8 +336,11 @@ fn assets_are_copied() {
         ("m_stock m_donor", "expected `assets:"),
         ("m_stock m_donor cc", "expected `assets:"),
         ("m_stock m_donor 0xcc:head", "expected `assets:"),
+        ("m_stock m_donor 0xcc+up", "expected `assets:"),
+        ("m_stock m_donor 0xcc+inf", "expected `assets:"),
         // The bone is for real models only.
         ("m_stock m_donor 0xcc:96", "not a .skin file"),
+        ("m_stock m_donor 0xcc+5.33", "not a .skin file"),
         ("m_stock m_donor 0xdd", "has no file 0x000000dd"),
         (
             "m_stock m_nope 0xcc",
@@ -444,6 +447,125 @@ fn assets_are_copied() {
     let got = game::read_pak(&p).unwrap();
     for id in [0x1234, new(0xbb), new(0xcc)] {
         assert!(got.entries.iter().any(|e| e.name_a == id), "{id:#x}");
+    }
+    Backup::open(&d.0).unwrap().restore().unwrap();
+    assert!(before == snapshot(&d.0.join("data")));
+}
+
+/// A cutscene gets a second name. The game must find everything under it, and
+/// know the size of the archives.
+#[test]
+fn cutscenes_are_copied() {
+    let d = setup("cutscenes");
+    let script = |path: &str, src: &str| {
+        let q = text::compile(src).unwrap();
+        Entry {
+            kind: qbkey(".qb"),
+            name_a: qbkey(path.strip_suffix(".xbx").unwrap()),
+            pak_a: 0,
+            name_b: qbkey(&format!("c:\\gun\\data\\{path}")),
+            pak_b: 0,
+            flags: 0x20,
+            name: Some(path.to_string()),
+            data: q.write(),
+        }
+    };
+    let pak = |entries| Pak {
+        entries,
+        last: Entry {
+            kind: last_key(),
+            name_a: 0,
+            pak_a: 0,
+            name_b: 0,
+            pak_b: 0,
+            flags: 0,
+            name: None,
+            data: Pak::standard_trailer(),
+        },
+        split: false,
+        table_pad: Vec::new(),
+    };
+    let sizes = "pak_sizes_xbx = { bt_9_main = { size=1 } }\npak_sizes_xbx_largest = 2\n";
+    for (detail, scripts) in [("Hi", "pakhi"), ("Lo", "paklo")] {
+        let main = pak(vec![script(
+            "cutscenes\\bt_9\\bt_9_main_scripts.qb.xbx",
+            "bt_9_cifstruct = { cam=\"cutscenes\\bt_9\\cam_0\" other=\"x\\cobt_9\" }\n\
+             script bt_9_main_startup\n    printf \"hi\"\nendscript\n",
+        )]);
+        d.put(
+            &format!("data/cutscenes{detail}/BT_9/xbx/bt_9_main/bt_9_main.pak.xbx"),
+            main.write().unwrap().0,
+        );
+        d.put(
+            &format!("data/{scripts}/qb.pak.xbx"),
+            pak(vec![script("scripts\\pak_sizes_xbx.qb.xbx", sizes)])
+                .write()
+                .unwrap()
+                .0,
+        );
+    }
+    let before = snapshot(&d.0.join("data"));
+    d.put("mods/pal/scripts/game/mission.q", "pal = 1");
+    for (line, want) in [
+        ("scene", "expected `cutscene:"),
+        ("Scene bt_9", "expected `cutscene:"),
+        ("scene ../bt_9", "expected `cutscene:"),
+        ("scene bt_8", "no bt_8 to copy"),
+    ] {
+        d.put("mods/pal/mod.txt", format!("A pal\ncutscene: {line}\n"));
+        let e = modding::load_all(&d.mods(&["pal"]))
+            .and_then(|m| modding::apply(&d.0, &m, false).map(|_| ()))
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains(want), "{line}: {e}");
+    }
+
+    d.put("mods/pal/mod.txt", "A pal\ncutscene: scene bt_9\n");
+    let mods = modding::load_all(&d.mods(&["pal"])).unwrap();
+    for _ in 0..2 {
+        modding::apply(&d.0, &mods, false).unwrap();
+        for (detail, scripts) in [("Hi", "pakhi"), ("Lo", "paklo")] {
+            let p = d.0.join(format!(
+                "data/cutscenes{detail}/scene/xbx/scene_main/scene_main.pak.xbx"
+            ));
+            let got = game::read_pak(&p).unwrap();
+            let e = &got.entries[0];
+            assert_eq!(
+                e.name.as_deref(),
+                Some("cutscenes\\scene\\scene_main_scripts.qb.xbx")
+            );
+            assert_eq!(e.name_a, qbkey("cutscenes\\scene\\scene_main_scripts.qb"));
+            let q = QbFile::parse(&e.data).unwrap();
+            let names: Vec<u32> = q.items.iter().map(|i| i.name).collect();
+            assert_eq!(names, ["scene_cifstruct", "scene_main_startup"].map(qbkey));
+            let Value::Struct(cif) = &q.items[0].value else {
+                panic!()
+            };
+            let texts: Vec<&[u8]> = cif
+                .items
+                .iter()
+                .filter_map(|(_, v)| match v {
+                    Value::String(s) => Some(&s[..]),
+                    _ => None,
+                })
+                .collect();
+            // Only whole names change.
+            assert_eq!(texts, [&b"cutscenes\\scene\\cam_0"[..], b"x\\cobt_9"]);
+
+            let table = game::read_pak(&d.0.join(format!("data/{scripts}/qb.pak.xbx"))).unwrap();
+            let q = QbFile::parse(&table.entries[0].data).unwrap();
+            let size = fs::metadata(&p).unwrap().len() as i32;
+            let Value::Struct(t) = &q.items[0].value else {
+                panic!()
+            };
+            assert_eq!(t.items.len(), 2);
+            let (name, Value::Struct(s)) = &t.items[1] else {
+                panic!()
+            };
+            assert_eq!(*name, qbkey("scene_main"));
+            assert!(s.items == [(qbkey("size"), Value::Int(size))]);
+            assert!(q.items[1].value == Value::Int(size));
+        }
     }
     Backup::open(&d.0).unwrap().restore().unwrap();
     assert!(before == snapshot(&d.0.join("data")));

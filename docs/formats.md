@@ -250,6 +250,42 @@ crashes at `0x41e593`; without a `triggerscript` nothing happens. A custom
 mission that borrows its geometry with `assets_from` therefore gets a bare node
 for each of the donor's volumes.
 
+### Cutscenes
+
+`missionlinks` entries of type `cut` play `cutscenes\<name>.cut`, whose archives
+are in `cutsceneshi/<name>/xbx/` (or `cutsceneslo`). From the name the game makes
+those of `<name>_cifstruct`, `<name>_cam_paks`, `<name>_subtitles` and
+`<archive>_startup`. Each archive has to be in `pak_sizes_xbx`, by the checksum of
+its name: for one that isn't, the game crashes at `0x41d910`.
+
+`play_mission_cutscene` is for the story. `ChangeMission` makes the cutscene the
+save's main mission, and drops the `stage` when it goes back to a side mission,
+which then starts over.
+
+### Navigation mesh
+
+People and horses find their way on `Z_NavMesh.nav`, in
+`zoneshi/global/global.pak.xbx`. The first four numbers (u32) are among others
+the offsets of its parts:
+
+| Offset | Count | Contents |
+|---|---|---|
+| 32 | 8709 | vertices, 16 bytes: 3 f32 and 4 more bytes |
+| 139376 | 11101 | centers of the triangles, 16 bytes |
+| 316992 | 11101 | 8 u16; the last three are the neighbours, 60666 for none |
+| 494608 | 11101 | triangles, 3 u16 |
+
+The `cell_id` of a node is the number of the triangle it stands on. A waypoint on
+land without the right one crashes the game at `0x5c120a` when someone looks for
+the way there.
+
+### Fixed weapons
+
+A cannon is two nodes: the `gameobject`, and an `areanode` of type `fixed_weapon`
+in the same place whose `links` has the first one's number. Without the link
+the game crashes at `0x413b6d` when someone takes it. Colton can use it from 80
+units away, unless someone else has. Allies do take one that is near.
+
 ### Trains and mission sounds
 
 The train cars (`class = train`, `profile = TrainCar_*`) and other vehicles have
@@ -381,6 +417,9 @@ of meshes at `0x128` and the meshes at `0x160`, `0xb0` bytes each:
 | `0x5c` | u32 | offset of the indices, counted from scene + `0x10` |
 | `0x7c` | u32 | offset of the vertices, counted from scene + `0x1c` |
 | `0x88` | u32 | size of the vertices |
+
+In the lower level of detail a mesh is only `0xac` bytes, and the offset of its
+vertices is at `0x78`.
 
 Indices are u16 and form one triangle strip. Vertices are in the bind pose, Y
 up:

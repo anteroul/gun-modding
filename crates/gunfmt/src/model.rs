@@ -10,6 +10,9 @@ const SCENE_MAGIC: u32 = 0xbabe_face;
 const TEX_MAGIC: u32 = 0xface_caa2;
 const MATERIAL_SIZE: usize = 0x120;
 const MESH_SIZE: usize = 0xb0;
+/// The models of the lower level of detail lack a field of each mesh, somewhere
+/// before the offsets.
+const MESH_SIZE_LO: usize = 0xac;
 
 fn bytes<const N: usize>(d: &[u8], at: usize) -> Result<[u8; N]> {
     at.checked_add(N)
@@ -160,27 +163,57 @@ impl Skin {
 pub fn tie_to_bone(d: &mut [u8], bone: u16) -> Result<()> {
     const WEIGHTS: usize = 12;
     const BONES: usize = 16;
+    for v in vertices(d)?.1 {
+        let weights: [u8; 4] = bytes(d, v + WEIGHTS)?;
+        bytes::<8>(d, v + BONES)?;
+        for k in (0..4).filter(|&k| weights[k] != 0) {
+            let at = v + BONES + k * 2;
+            d[at..at + 2].copy_from_slice(&bone.to_le_bytes());
+        }
+    }
+    Ok(())
+}
+
+/// Move a `.skin` up by `by` units. Every character has bones of their own size, so
+/// a head can sit too low, or its mouth above the bones of the jaw, on another's.
+pub fn raise(d: &mut [u8], by: f32) -> Result<()> {
+    let (meshes, vertices) = vertices(d)?;
+    // The middle of a mesh is in its header, after a flag.
+    let heights = meshes.into_iter().map(|m| m + 8);
+    for at in heights.chain(vertices.into_iter().map(|v| v + 4)) {
+        let y = f32_at(d, at)? + by;
+        d[at..at + 4].copy_from_slice(&y.to_le_bytes());
+    }
+    Ok(())
+}
+
+/// Where each mesh with vertices, and each vertex, of a `.skin` starts.
+fn vertices(d: &[u8]) -> Result<(Vec<usize>, Vec<usize>)> {
     if u32_at(d, 4)? != SKIN_FILL {
         return Err(Error::Format("not a .skin file".into()));
     }
     let scene = 0x20 + size_at(d, 0x24)?;
-    for i in 0..size_at(d, scene + 0x128)? {
-        let m = scene + 0x160 + i * MESH_SIZE;
-        if u32_at(d, m + 0x7c)? == u32::MAX {
+    let count = size_at(d, scene + 0x128)?;
+    let first = scene + 0x160;
+    // The field is unused in the higher level.
+    let lo = count > 0 && u32_at(d, first + 0x78)? != u32::MAX;
+    let (mesh_size, offset) = if lo {
+        (MESH_SIZE_LO, 0x78)
+    } else {
+        (MESH_SIZE, 0x7c)
+    };
+    let (mut meshes, mut out) = (Vec::new(), Vec::new());
+    for m in (0..count).map(|i| first + i * mesh_size) {
+        if u32_at(d, m + offset)? == u32::MAX {
             continue; // no vertices
         }
         let (stride, count) = (u16_at(d, m + 0x18)? as usize, u16_at(d, m + 0x26)? as usize);
-        let vertex_at = scene + 0x1c + size_at(d, m + 0x7c)?;
-        for v in (0..count).map(|v| vertex_at + v * stride) {
-            let weights: [u8; 4] = bytes(d, v + WEIGHTS)?;
-            bytes::<8>(d, v + BONES)?;
-            for k in (0..4).filter(|&k| weights[k] != 0) {
-                let at = v + BONES + k * 2;
-                d[at..at + 2].copy_from_slice(&bone.to_le_bytes());
-            }
-        }
+        let at = scene + 0x1c + size_at(d, m + offset)?;
+        bytes::<4>(d, (at + stride * count).saturating_sub(4))?;
+        meshes.push(m);
+        out.extend((0..count).map(|v| at + v * stride));
     }
-    Ok(())
+    Ok((meshes, out))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -354,6 +387,7 @@ mod tests {
         let m = scene + 0x160;
         put(m + 0x18, &24u16.to_le_bytes());
         put(m + 0x26, &2u16.to_le_bytes());
+        put(m + 0x78, &u32::MAX.to_le_bytes());
         put(m + 0x7c, &((vertex_at - scene - 0x1c) as u32).to_le_bytes());
         put(m + MESH_SIZE + 0x7c, &u32::MAX.to_le_bytes());
         put(vertex_at + 12, &[200, 55, 0, 0, 1, 0, 2, 0, 3, 0, 4, 0]);
@@ -364,6 +398,41 @@ mod tests {
         assert_eq!(bones(0), [0x60, 1, 0x60, 1, 3, 0, 4, 0]);
         assert_eq!(bones(1), [0x60, 1, 6, 0, 7, 0, 8, 0]);
         assert!(tie_to_bone(&mut [0; 64], 1).is_err());
+    }
+
+    #[test]
+    fn raised() {
+        // The low level has smaller mesh records, with the vertices elsewhere.
+        for (size, offset) in [(MESH_SIZE, 0x7c), (MESH_SIZE_LO, 0x78)] {
+            let scene = 0x20;
+            let first = scene + 0x160;
+            let vertex_at = first + 2 * size;
+            let mut d = vec![0; vertex_at + 2 * 2 * 24];
+            let mut put = |at: usize, b: &[u8]| d[at..at + b.len()].copy_from_slice(b);
+            put(4, &SKIN_FILL.to_le_bytes());
+            put(scene + 0x128, &2u32.to_le_bytes());
+            for i in 0..2 {
+                let (m, v) = (first + i * size, vertex_at + i * 48);
+                put(m + 0x18, &24u16.to_le_bytes());
+                put(m + 0x26, &2u16.to_le_bytes());
+                put(m + 0x78, &u32::MAX.to_le_bytes());
+                put(m + offset, &((v - scene - 0x1c) as u32).to_le_bytes());
+                put(m + 8, &50f32.to_le_bytes());
+                for at in [v, v + 24] {
+                    put(at, &7f32.to_le_bytes());
+                    put(at + 4, &60f32.to_le_bytes());
+                }
+            }
+            raise(&mut d, 5.5).unwrap();
+            for i in 0..2 {
+                assert_eq!(f32_at(&d, first + i * size + 8).unwrap(), 55.5);
+            }
+            for v in 0..4 {
+                assert_eq!(f32_at(&d, vertex_at + v * 24).unwrap(), 7.0);
+                assert_eq!(f32_at(&d, vertex_at + v * 24 + 4).unwrap(), 65.5);
+            }
+        }
+        assert!(raise(&mut [0; 64], 1.0).is_err());
     }
 
     #[test]

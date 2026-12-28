@@ -136,7 +136,14 @@ mission or a custom one from the same mod. A mission crashes if it creates a
 character whose model it doesn't have. The number is the model's id in the
 donor's archive, as `gun pak list` shows it. Heads from cutscenes move with a
 face skeleton that people in the game don't have: write `0xdcb6e5e3:96` to tie
-such a model to one bone, 96 being the head.
+such a model to one bone, 96 being the head. `+5.33` after that moves it up by
+that much, for a neck that is longer than the head's own.
+
+`cutscene: my_scene bt_03` copies one of the game's cutscenes to a new name.
+Patch files under `cutscenes/my_scene/` and `assets:` lines then change the
+copy, and the original stays as it is. Give it a `missionlinks` entry of type
+`cut` with the name `cutscenes\my_scene.cut`. The copy has no voices, only the
+subtitles you write.
 
 `stretch: ss_outro 5 CAM_0` makes a camera track of a cutscene last five times
 as long. Set the `duration` in the cutscene's `_cifstruct` to match.
@@ -286,11 +293,19 @@ aren't on the map until you've met them:
 - **The hunter** from `mods/buffalo-hunt` is out in the Badlands shooting at a
   buffalo, so listen for the shots. Help him and you go hunting as your own
   Colton, for $5.
-- **The conductor** stands by the tracks in Dodge. His Night Train carries the
-  last of Magruder's gold to Empire. Start on the roof of the last car and
+- **Pat Denton** is back in front of the marshal's office in Dodge, and on the
+  map from the start. He tells you about the Night Train, which carries the last
+  of Magruder's gold to Empire. Start on the roof of the last car and
   fight your way to the strongbox before the train gets there. It is always
   played on Insane, with no checkpoints, and pays $25. There is whiskey on the
   second and the fourth flatcar.
+- **Fights at Dawn** needs help once the train has been robbed. The gold was
+  Captain Silas Holloway's, who now leads what is left of Magruder's men and
+  blames Colton White for it. Pat Denton tells you, and the fort shows up on
+  the map. Talk to Fights at Dawn in its yard to start Holloway's
+  Crusade: cannon from the towers against three waves of riders, then canoes and
+  keelboats on the river, and in the end the captain himself. Don't let the gate
+  fall. Each part has a checkpoint. It is played on Insane and pays $25.
 - **The gunsmith** stands outside his shop in Dodge, the one with the GUNSMITH
   sign. He sells two rifles and a third level of some upgrades:
 

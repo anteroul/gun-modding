@@ -10,7 +10,8 @@
 //!                                 `image:` loads a picture at startup, see
 //!                                 [`add_image`],
 //!                                 `weapon:` copies a first-person weapon, see
-//!                                 [`Weapon`]
+//!                                 [`Weapon`],
+//!                                 `cutscene:` copies a cutscene, see [`Cutscene`]
 //!   scripts/gun_params.q          patches scripts\gun_params.qb.xbx
 //!   scripts/game/weapons.q        patches scripts\game\weapons.qb.xbx
 //!   custom/m_example/             a custom mission, see [`crate::mission`]
@@ -34,7 +35,7 @@ use std::path::{Path, PathBuf};
 use crate::game::{self, file_id_name, is_archive};
 use crate::mission::{self, Mission};
 use crate::pak::{Entry, Pak};
-use crate::qb::{QbFile, Value};
+use crate::qb::{QbFile, Struct, Value};
 use crate::{qbkey, text, Error, Result};
 
 pub const BACKUP_DIR: &str = ".gun-modding-backup";
@@ -108,33 +109,50 @@ impl Folder {
 }
 
 /// `assets: <mission> <donor> <id>...` in `mod.txt`: copy models into the
-/// archive of a stock mission, or of one of the mod's custom missions, from that
-/// of another mission, a zone, one of the player's outfits or a cutscene. An id
-/// is the checksum that names the model in the donor. Its textures come along.
+/// archive of a stock mission, or of one of the mod's custom missions or
+/// [`Cutscene`]s, from that of another mission, a zone, one of the player's
+/// outfits or a cutscene. An id is the checksum that names the model in the
+/// donor. Its textures come along.
 ///
 /// `<id>:<bone>` ties the whole model to one bone. The heads in cutscenes need
 /// it: they have a face skeleton of their own, which the game's people lack.
+/// `+<raise>` after that moves it up, or down if negative, see [`crate::model::raise`].
 pub struct Asset {
     pub mission: String,
     pub donor: String,
-    /// Each with the bone to tie it to, if any.
-    pub ids: Vec<(u32, Option<u16>)>,
+    pub ids: Vec<Model>,
+}
+
+/// A model to copy: `<id>[:<bone>][+<raise>]`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Model {
+    pub id: u32,
+    /// The bone to tie it to.
+    pub bone: Option<u16>,
+    /// How far to move it up.
+    pub raise: Option<f32>,
+}
+
+impl Model {
+    fn parse(s: &str) -> Option<Model> {
+        let (s, raise) = match s.split_once('+') {
+            Some((s, by)) => (s, Some(by.parse().ok().filter(|v: &f32| v.is_finite())?)),
+            None => (s, None),
+        };
+        let (id, bone) = match s.split_once(':') {
+            Some((id, bone)) => (id, Some(bone.parse().ok()?)),
+            None => (s, None),
+        };
+        let id = u32::from_str_radix(id.strip_prefix("0x")?, 16).ok()?;
+        Some(Model { id, bone, raise })
+    }
 }
 
 impl Asset {
     fn parse(line: &str) -> Option<Asset> {
         let mut words = line.split_whitespace();
         let (mission, donor) = (words.next()?.to_string(), words.next()?.to_string());
-        let ids = words
-            .map(|w| {
-                let (id, bone) = match w.split_once(':') {
-                    Some((id, bone)) => (id, Some(bone.parse().ok()?)),
-                    None => (w, None),
-                };
-                let id = u32::from_str_radix(id.strip_prefix("0x")?, 16).ok()?;
-                Some((id, bone))
-            })
-            .collect::<Option<Vec<_>>>()?;
+        let ids = words.map(Model::parse).collect::<Option<Vec<_>>>()?;
         (!ids.is_empty()).then_some(Asset {
             mission,
             donor,
@@ -143,7 +161,8 @@ impl Asset {
     }
 
     /// Returns the number of files copied. What `to` already has is kept.
-    fn copy(&self, from: &Pak, to: &mut Pak) -> Result<usize> {
+    /// `default_group` is for an archive with no group of its own.
+    fn copy(&self, from: &Pak, to: &mut Pak, default_group: u32) -> Result<usize> {
         // An id is the checksum of a path plus that of the kind of archive,
         // so a model from a zone gets a new one. It's the same for all
         // missions but m_s_master, which is loaded next to another one.
@@ -152,10 +171,10 @@ impl Asset {
             .entries
             .iter()
             .find(skin)
-            .map_or_else(|| qbkey("mission"), |e| e.pak_a);
+            .map_or(default_group, |e| e.pak_a);
         let new_id = |id: u32, e: &Entry| id.wrapping_sub(e.pak_a).wrapping_add(group);
         let mut copied = 0;
-        for &(id, bone) in &self.ids {
+        for &Model { id, bone, raise } in &self.ids {
             let find = |id| from.entries.iter().find(|e| e.name_a == id);
             let model = find(id).ok_or_else(|| {
                 Error::Format(format!("assets: {} has no file {id:#010x}", self.donor))
@@ -174,8 +193,13 @@ impl Asset {
                 if to.entries.iter().any(|x| x.name_a == e.name_a) {
                     continue;
                 }
-                if let Some(bone) = bone.filter(|_| e.kind == model.kind) {
-                    crate::model::tie_to_bone(&mut e.data, bone)?;
+                if e.kind == model.kind {
+                    if let Some(bone) = bone {
+                        crate::model::tie_to_bone(&mut e.data, bone)?;
+                    }
+                    if let Some(by) = raise {
+                        crate::model::raise(&mut e.data, by)?;
+                    }
                 }
                 let last = |kind| to.entries.iter().rposition(|x| x.kind == kind);
                 let mut at = last(model.kind)
@@ -291,6 +315,125 @@ impl Stretch {
     }
 }
 
+/// `cutscene: <name> <donor>` in `mod.txt`: copy one of the game's cutscenes to
+/// another name. Patch files and `assets:` lines can then change the copy, by the
+/// new name, and the donor stays as it is. It plays as `cutscenes\\<name>.cut`,
+/// and without a sound: the game has none by that name.
+pub struct Cutscene {
+    pub name: String,
+    pub donor: String,
+}
+
+impl Cutscene {
+    fn parse(line: &str) -> Option<Cutscene> {
+        let words: Vec<&str> = line.split_whitespace().collect();
+        let [name, donor] = words[..] else {
+            return None;
+        };
+        // They become part of paths, which the game makes lowercase.
+        let ok = |w: &str| {
+            w.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+        };
+        (ok(name) && ok(&donor.to_ascii_lowercase())).then(|| Cutscene {
+            name: name.to_string(),
+            donor: donor.to_ascii_lowercase(),
+        })
+    }
+
+    /// The donor's name in `s` changed to the new one, where it starts a part of
+    /// a path or name.
+    fn rename(&self, s: &str) -> String {
+        let (low, mut out, mut at) = (s.to_ascii_lowercase(), String::new(), 0);
+        while let Some(i) = low[at..].find(&self.donor).map(|i| i + at) {
+            let end = i + self.donor.len();
+            let starts = i == 0 || matches!(low.as_bytes()[i - 1], b'\\' | b'/');
+            let ends = low[end..]
+                .chars()
+                .next()
+                .is_none_or(|c| !c.is_ascii_alphanumeric());
+            out.push_str(&s[at..i]);
+            out.push_str(if starts && ends {
+                &self.name
+            } else {
+                &s[i..end]
+            });
+            at = end;
+        }
+        out + &s[at..]
+    }
+
+    fn rename_value(&self, v: &mut Value) {
+        match v {
+            Value::String(s) | Value::LocalString(s) => {
+                // Latin-1, but the paths in question are ASCII.
+                if let Ok(t) = std::str::from_utf8(s) {
+                    *s = self.rename(t).into_bytes();
+                }
+            }
+            Value::Struct(s) => s.items.iter_mut().for_each(|(_, v)| self.rename_value(v)),
+            Value::Array(a) => a.items.iter_mut().for_each(|v| self.rename_value(v)),
+            _ => {}
+        }
+    }
+
+    /// Copies of the donor's archives under the new name, by path under `data/`.
+    fn copy(&self, ix: &Index, backup: &Backup) -> Result<Vec<(PathBuf, Pak)>> {
+        let mut out = Vec::new();
+        for detail in ["hi", "lo"] {
+            let folder = norm(&format!("cutscenes{detail}\\{}\\", self.donor));
+            let from: Vec<&PathBuf> = ix
+                .archives
+                .iter()
+                .filter(|p| norm(&p.to_string_lossy()).starts_with(&folder))
+                .collect();
+            if from.is_empty() {
+                return Err(Error::Format(format!(
+                    "cutscene: the game has no {} to copy",
+                    self.donor
+                )));
+            }
+            // What the game looks up by a name made from the cutscene's: these,
+            // and a startup script for each archive.
+            let mut globals: Vec<String> = ["_cifstruct", "_cam_paks", "_subtitles"]
+                .map(str::to_string)
+                .to_vec();
+            for p in &from {
+                let file = norm(&p.file_name().unwrap_or_default().to_string_lossy());
+                let stem = file.split('.').next().unwrap_or_default();
+                if let Some(part) = stem.strip_prefix(&self.donor) {
+                    globals.push(format!("{part}_startup"));
+                }
+            }
+            for p in from {
+                let to = PathBuf::from(self.rename(&p.to_string_lossy()));
+                let mut pak = pristine_pak(backup, p)?;
+                for e in &mut pak.entries {
+                    let Some(old) = &e.name else { continue };
+                    let path = self.rename(old);
+                    let id_name = file_id_name(&path);
+                    let mut q = QbFile::parse(&e.data)?;
+                    for i in &mut q.items {
+                        i.file_id = qbkey(&id_name);
+                        for g in &globals {
+                            if i.name == qbkey(&format!("{}{g}", self.donor)) {
+                                i.name = qbkey(&format!("{}{g}", self.name));
+                            }
+                        }
+                        self.rename_value(&mut i.value);
+                    }
+                    e.data = q.write();
+                    e.name_a = qbkey(path.strip_suffix(".xbx").unwrap_or(&path));
+                    e.name_b = qbkey(&format!("{id_name}.xbx"));
+                    e.name = Some(path);
+                }
+                out.push((to, pak));
+            }
+        }
+        Ok(out)
+    }
+}
+
 /// Multiply every time in a camera's `.ska` by `factor`. After a 44-byte header
 /// come rotation keys, position keys and events (field of view, scripts to
 /// run), 16 bytes each and starting with their frame, at 60 a second.
@@ -323,6 +466,7 @@ pub struct Mod {
     /// Paths under `data/images`, without `.img.xbx`.
     pub images: Vec<String>,
     pub weapons: Vec<Weapon>,
+    pub cutscenes: Vec<Cutscene>,
     pub patches: Vec<Patch>,
     pub missions: Vec<Mission>,
 }
@@ -350,7 +494,7 @@ impl Mod {
             .map(|l| {
                 Asset::parse(l).ok_or_else(|| {
                     Error::Format(format!(
-                        "{}: expected `assets: <mission> <donor> 0x<id>[:<bone>]...`",
+                        "{}: expected `assets: <mission> <donor> 0x<id>[:<bone>][+<raise>]...`",
                         dir.join("mod.txt").display()
                     ))
                 })
@@ -395,6 +539,19 @@ impl Mod {
                 })
             })
             .collect::<Result<Vec<Weapon>>>()?;
+        let cutscenes = info
+            .lines()
+            .skip(1)
+            .filter_map(|l| l.trim().strip_prefix("cutscene:"))
+            .map(|l| {
+                Cutscene::parse(l).ok_or_else(|| {
+                    Error::Format(format!(
+                        "{}: expected `cutscene: <name> <donor>`, the name in lowercase",
+                        dir.join("mod.txt").display()
+                    ))
+                })
+            })
+            .collect::<Result<Vec<Cutscene>>>()?;
         let images = info
             .lines()
             .skip(1)
@@ -460,6 +617,7 @@ impl Mod {
             folders,
             images,
             weapons,
+            cutscenes,
             patches,
             missions,
         })
@@ -733,8 +891,12 @@ impl Backup {
             match fs::read(&live) {
                 Ok(d) if fnv(&d) == h => {
                     fs::remove_file(&live).map_err(io(&live))?;
-                    // Only goes if it's empty.
-                    let _ = fs::remove_dir(live.parent().unwrap());
+                    // Only those that are empty now go.
+                    for dir in live.ancestors().skip(1) {
+                        if dir == self.data_dir || fs::remove_dir(dir).is_err() {
+                            break;
+                        }
+                    }
                     restored += 1;
                 }
                 Ok(_) => skipped += 1,
@@ -783,6 +945,97 @@ fn find_pak<'a>(ix: &'a Index, dir: &str, id: &str) -> Option<&'a PathBuf> {
         .find(|p| norm(&p.to_string_lossy()) == want)
 }
 
+/// Add the archives of copied cutscenes to `pak_sizes_xbx`. The game makes room for
+/// an archive by the size given there, and crashes without one. There is a table for
+/// each level of detail, as only the big textures differ.
+fn register_sizes(
+    data_dir: &Path,
+    ix: &Index,
+    mods: &[Mod],
+    loose: &mut BTreeMap<PathBuf, QbFile>,
+    paks: &mut BTreeMap<PathBuf, Pak>,
+    notes: &mut BTreeMap<PathBuf, Vec<String>>,
+) -> Result<()> {
+    let mut sizes: BTreeMap<&str, Vec<(u32, i32)>> = BTreeMap::new();
+    for c in mods.iter().flat_map(|m| &m.cutscenes) {
+        for detail in ["hi", "lo"] {
+            let folder = norm(&format!("cutscenes{detail}\\{}\\", c.name));
+            for (rel, pak) in paks.iter() {
+                let path = norm(&rel.to_string_lossy());
+                if !path.starts_with(&folder) {
+                    continue;
+                }
+                let file = path.rsplit(['\\', '/']).next().unwrap_or_default();
+                let stem = file.split('.').next().unwrap_or_default();
+                let size = pak.write()?.0.len() as i32;
+                sizes.entry(detail).or_default().push((qbkey(stem), size));
+            }
+        }
+    }
+    if sizes.is_empty() {
+        return Ok(());
+    }
+    let add = |q: &mut QbFile, detail: &str| {
+        for i in &mut q.items {
+            if i.name == qbkey("pak_sizes_xbx") {
+                let Value::Struct(table) = &mut i.value else {
+                    continue;
+                };
+                for &(name, size) in &sizes[detail] {
+                    let size = Value::Struct(Struct {
+                        items: vec![(qbkey("size"), Value::Int(size))],
+                    });
+                    table.items.retain(|(n, _)| *n != name);
+                    table.items.push((name, size));
+                }
+            } else if i.name == qbkey("pak_sizes_xbx_largest") {
+                if let Value::Int(largest) = &mut i.value {
+                    let most = sizes[detail].iter().map(|s| s.1).max();
+                    *largest = most.unwrap_or(0).max(*largest);
+                }
+            }
+        }
+    };
+    let key = norm("scripts\\pak_sizes_xbx.qb.xbx");
+    let note = || "sizes of the copied cutscenes".to_string();
+    // The loose one is that of the small textures.
+    for rel in ix.loose.get(&key).into_iter().flatten() {
+        if !loose.contains_key(rel) {
+            let path = data_dir.join(rel);
+            let q = QbFile::parse(&fs::read(&path).map_err(io(&path))?)?;
+            loose.insert(rel.clone(), q);
+        }
+        add(loose.get_mut(rel).unwrap(), "lo");
+        notes.entry(rel.clone()).or_default().push(note());
+    }
+    for rel in ix.archived.get(&key).into_iter().flatten() {
+        if !paks.contains_key(rel) {
+            paks.insert(rel.clone(), game::read_pak(&data_dir.join(rel))?);
+        }
+        let hi = norm(&rel.to_string_lossy()).starts_with(&norm("pakhi\\"));
+        for e in &mut paks.get_mut(rel).unwrap().entries {
+            if e.name.as_deref().is_some_and(|n| norm(n) == key) {
+                let mut q = QbFile::parse(&e.data)?;
+                add(&mut q, if hi { "hi" } else { "lo" });
+                e.data = q.write();
+            }
+        }
+        notes.entry(rel.clone()).or_default().push(note());
+    }
+    Ok(())
+}
+
+/// The archive with the models of a cutscene, for `missionshi` or `missionslo`.
+fn find_cutscene<'a>(ix: &'a Index, detail: &str, id: &str) -> Option<&'a PathBuf> {
+    let want = norm(&format!(
+        "{}\\{id}\\xbx\\{id}_main\\{id}_main.pak.xbx",
+        detail.replace("missions", "cutscenes")
+    ));
+    ix.archives
+        .iter()
+        .find(|p| norm(&p.to_string_lossy()) == want)
+}
+
 /// `image: <path>` in `mod.txt`: add a picture from `data/images` to the global
 /// archive. Most are there twice, but some that the game doesn't use are only
 /// loose files, and `LoadTexture` finds nothing but the archive at startup.
@@ -823,19 +1076,10 @@ fn donor_pak(ix: &Index, backup: &Backup, id: &str, detail: &str) -> Result<Pak>
 
 /// The pristine archive that an `assets:` line copies from.
 fn asset_donor(ix: &Index, backup: &Backup, a: &Asset, detail: &str) -> Result<Pak> {
-    let cutscene = norm(&format!(
-        "{}\\{1}\\xbx\\{1}_main\\{1}_main.pak.xbx",
-        detail.replace("missions", "cutscenes"),
-        a.donor
-    ));
     let rel = ["missions", "zones", "player"]
         .iter()
         .find_map(|d| find_pak(ix, &detail.replace("missions", d), &a.donor))
-        .or_else(|| {
-            ix.archives
-                .iter()
-                .find(|p| norm(&p.to_string_lossy()) == cutscene)
-        })
+        .or_else(|| find_cutscene(ix, detail, &a.donor))
         .ok_or_else(|| {
             Error::Format(format!(
                 "assets: the game has no mission, zone, player outfit or cutscene {}",
@@ -929,7 +1173,7 @@ fn build_missions(
                     let to = donor.as_mut().ok_or_else(|| {
                         Error::Format(format!("assets: {} needs an assets_from", ms.id))
                     })?;
-                    a.copy(&asset_donor(ix, backup, a, detail)?, to)?;
+                    a.copy(&asset_donor(ix, backup, a, detail)?, to, qbkey("mission"))?;
                 }
                 let sounds = match &ms.sounds {
                     Some(d) => Some(mission_sounds(ix, backup, ms, d, detail)?),
@@ -961,7 +1205,7 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
     if !dry_run {
         backup.restore()?;
     }
-    let ix = Index::build(&data_dir)?;
+    let mut ix = Index::build(&data_dir)?;
     let missions = build_missions(&ix, &backup, mods)?;
 
     // Working set: loose files and archives, edited in memory.
@@ -969,13 +1213,47 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
     let mut paks: BTreeMap<PathBuf, Pak> = BTreeMap::new();
     let mut notes: BTreeMap<PathBuf, Vec<String>> = BTreeMap::new();
 
+    // First, so that everything below can change them.
+    for m in mods {
+        for c in &m.cutscenes {
+            for (to, pak) in c.copy(&ix, &backup)? {
+                let taken = paks.contains_key(&to)
+                    || (ix.archives.contains(&to)
+                        && !backup.created.contains_key(&*to.to_string_lossy()));
+                if taken {
+                    return Err(Error::Format(format!(
+                        "cutscene: there already is a {}",
+                        to.display()
+                    )));
+                }
+                // On a dry run the copy of an earlier apply is still there.
+                if !ix.archives.contains(&to) {
+                    for n in pak.entries.iter().filter_map(|e| e.name.as_deref()) {
+                        ix.archived.entry(norm(n)).or_default().push(to.clone());
+                    }
+                    ix.archives.push(to.clone());
+                }
+                notes.insert(to.clone(), vec![format!("{}: copy of {}", m.name, c.donor)]);
+                paks.insert(to, pak);
+            }
+        }
+    }
+
     for m in mods {
         // Those for the mod's own missions are already in.
         let own = |a: &&Asset| m.missions.iter().any(|ms| ms.id == a.mission);
         for a in m.assets.iter().filter(|a| !own(a)) {
             for detail in mission::DETAIL_DIRS {
                 let donor = asset_donor(&ix, &backup, a, detail)?;
-                let rel = mission_pak(&ix, &a.mission, detail)?;
+                let scene = m.cutscenes.iter().any(|c| c.name == a.mission);
+                let (rel, group) = if scene {
+                    let main = find_cutscene(&ix, detail, &a.mission).ok_or_else(|| {
+                        Error::Format(format!("assets: {} has no main archive", a.mission))
+                    })?;
+                    (main, 0)
+                } else {
+                    (mission_pak(&ix, &a.mission, detail)?, qbkey("mission"))
+                };
                 let pak = match paks.get_mut(rel) {
                     Some(x) => x,
                     None => {
@@ -983,7 +1261,7 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
                         paks.entry(rel.clone()).or_insert(pk)
                     }
                 };
-                let n = a.copy(&donor, pak)?;
+                let n = a.copy(&donor, pak, group)?;
                 notes
                     .entry(rel.clone())
                     .or_default()
@@ -1104,6 +1382,8 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
             }
         }
     }
+
+    register_sizes(&data_dir, &ix, mods, &mut loose, &mut paks, &mut notes)?;
 
     let mut copies = Vec::new();
     for m in mods {

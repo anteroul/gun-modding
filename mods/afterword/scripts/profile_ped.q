@@ -4,5 +4,30 @@ Ped_Conductor = {
     sex = male
     inventory = inventory_pistol
     faction = faction_generic_friend
-    Appearance_SteamBoatCaptain
+    // One of the steamboat's crew, always with a cap on.
+    ped_body = { desc_id=Ped_SteamBoatCrew }
+    ped_SteamBoatCrew_Hair = { desc_id=Ped_SteamBoatCrew_Hair01 }
+    ped_SteamBoatCrew_Hat = { desc_id=Ped_SteamBoatCrew_Hat01 }
+    ped_SteamBoatCrew_Tie = { desc_id=Ped_SteamBoatCrew_Tie01 }
+}
+// Captain Silas Holloway: a cavalryman who is otherwise only in two cutscenes.
+Ped_Holloway = {
+    human_creation_params
+    sex = male
+    inventory = inventory_MagruderMalitia_Reed
+    stats = stats_magruder_malitia
+    faction = faction_generic_enemy
+    item_speed = item_speed_fast
+    Appearance_CalverySoldier02
+    voice_profile = MagMilitia
+}
+// Mans the gun on a keelboat.
+Ped_Holloway_Gunner = {
+    human_creation_params
+    sex = male
+    inventory = inventory_pistol
+    stats = stats_cheatvision_cannon
+    faction = faction_generic_enemy
+    Appearance_Enforcer
+    voice_profile = MagMilitia
 }

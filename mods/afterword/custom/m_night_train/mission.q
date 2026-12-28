@@ -4,6 +4,8 @@ mission = {
     sounds_from = "m_st"
     open_ends = [ #0xff3f7bbe #0xdae99f45 ]
     start_zone = "z_dodgeskirts"
+    // Go to Dodge, wherever the mission is started from.
+    force_restart
     time = night
     type = side
     next = m_s_master

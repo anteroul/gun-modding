@@ -9,6 +9,8 @@ AFTERWORD_HUNTER_DONE = 200
 AFTERWORD_HUNTER_MET = 201
 AFTERWORD_TRAIN_DONE = 202
 AFTERWORD_TRAIN_MET = 203
+AFTERWORD_FORT_DONE = 204
+AFTERWORD_FORT_MET = 205
 GUN_STORE_HENRY = 210
 GUN_STORE_COLT = 211
 GUN_STORE_PISTOL_LOADER = 212
@@ -16,6 +18,19 @@ GUN_STORE_RIFLE_LOADER = 213
 GUN_STORE_FLASK = 214
 GUN_STORE_DYNAMITE = 215
 GUN_STORE_HORSE = 216
+
+// Pat Denton on the Night Train, and on whose gold it was once it has been robbed.
+str_afterword_train_1 = "Magruder's last gold leaves here tonight, by train."
+str_afterword_train_2 = "It's blood money, and the law can't touch it."
+str_afterword_train_3 = "Good thing I ain't the law."
+str_afterword_train_4 = "Then I'll be looking the other way."
+str_afterword_news_1 = "Kid! An army captain was here, asking for you."
+str_afterword_news_2 = "Silas Holloway. That was his gold on the train."
+str_afterword_news_3 = "I never saw his gold."
+str_afterword_news_4 = "He won't hear it. He wants you dead."
+str_afterword_news_5 = "He has Magruder's men, and boats on the river."
+str_afterword_news_6 = "He means to burn the Indians out of the fort."
+str_afterword_news_7 = "Then I have to warn Fights at Dawn."
 
 // Missions that strangers send you on. They are side missions: Colton keeps his
 // own things, and gets back to where he was. on_complete is for cm_complete.
@@ -60,15 +75,22 @@ script mastersidemissioninit
     FormatText checksumname=monitor_checksum textname=mytext "%s_Zone_Monitor" s=(missionlinks.<mastersidemission>.name)
     spawnscriptlater <monitor_checksum>
     spawnscriptlater afterword_hunter_watch
-    spawnscriptlater afterword_train_watch
+    spawnscriptlater afterword_denton_watch
+    spawnscriptlater afterword_conductor_watch
+    spawnscriptlater afterword_fort_watch
     spawnscriptlater gun_store_watch
     gun_store_give_rifles
     gun_store_apply_upgrades
 endscript
 
 
-// Is there still a stranger to meet?
+// Is there still a stranger to meet? after is what has to be done first.
 script afterword_open
+    if GotParam after
+        if not getGlobalFlag flag=<after>
+            return false
+        endif
+    endif
     if GotParam done
         if getGlobalFlag flag=<done>
             return false

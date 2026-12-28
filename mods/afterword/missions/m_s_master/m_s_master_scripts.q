@@ -48,36 +48,145 @@ script afterword_hunter_watch
 endscript
 
 
-script afterword_train_watch
+// The conductor is only there for the look of it.
+script afterword_conductor_watch
     afterword_watch {
-    done=AFTERWORD_TRAIN_DONE
     spot=(49977.0, -1201.0, -9500.0)
     near=2500
     far=3500
-    peds=[ afterword_train_ped ]
-    act=afterword_train_act
+    peds=[ afterword_conductor ]
+    act=afterword_conductor_act
     }
 endscript
 
 
-// Stands by the tracks in Dodge.
+// Fights at Dawn, in the yard of the fort.
+script afterword_fort_watch
+    afterword_watch {
+    done=AFTERWORD_FORT_DONE
+    after=AFTERWORD_TRAIN_DONE
+    spot=(46230.0, -447.0, -28760.0)
+    near=2500
+    far=3500
+    peds=[ afterword_fort_ped ]
+    act=afterword_fort_act
+    }
+endscript
+
+
+script afterword_conductor_act
+    afterword_conductor:StandIdle
+endscript
+
+
+// Pat Denton is back in front of his office in Dodge. The game takes him away once
+// Colton has done all his work as a deputy, so before that there would be two of him:
+// that takes afterword_needs_100=0.
+script afterword_denton_watch
+    afterword_watch {
+    spot=(52050.0, -1202.0, -8868.0)
+    near=3000
+    far=4000
+    peds=[ afterword_denton ]
+    act=afterword_denton_act
+    }
+endscript
+
+
+script afterword_denton_act
+    afterword_denton:StandIdle
+    if afterword_open done=AFTERWORD_TRAIN_DONE
+        afterword_train_act
+        return
+    endif
+    if afterword_open done=AFTERWORD_FORT_MET after=AFTERWORD_TRAIN_DONE
+        afterword_news_act
+    endif
+endscript
+
+
 script afterword_train_act
-    afterword_train_ped:StandIdle
     begin
-        if not IsAlive name=afterword_train_ped
-            break
+        BlockUntilGoalPed name="PAT DENTON" node=afterword_denton side_mission=true
+        // Only the first time.
+        if not getGlobalFlag flag=AFTERWORD_TRAIN_MET
+            afterword_say start who=afterword_denton text=str_afterword_train_1 words=8
+            afterword_say who=afterword_denton text=str_afterword_train_2 words=9
+            afterword_say who=hero text=str_afterword_train_3 words=6
+            afterword_say end who=afterword_denton text=str_afterword_train_4 words=7
+            SetGlobalFlag flag=AFTERWORD_TRAIN_MET
         endif
-        afterword_talk ped=afterword_train_ped name="THE CONDUCTOR" met=AFTERWORD_TRAIN_MET
         M_S_yes_no_dialog_box {
-        title="THE CONDUCTOR"
+        title="PAT DENTON"
         brief="BOARD THE NIGHT TRAIN?"
-        descrip="The railroad is finished, and tonight Magruder's last gold leaves on it for Empire. So do two dozen of his men."
+        descrip="The railroad is finished, and tonight Magruder's last gold leaves on it for Empire. So do the last of his men."
         }
         if (<M_S_yes_no_dialog_box_result>=yes)
             spawnscriptlater noqbid afterword_enter params={ mission=m_night_train stage=ride }
             break
         endif
     repeat
+endscript
+
+
+// No mission this time, only a warning. It puts the fort on the map.
+script afterword_news_act
+    BlockUntilGoalPed name="PAT DENTON" node=afterword_denton side_mission=true
+    afterword_say start who=afterword_denton text=str_afterword_news_1 words=9
+    afterword_say who=afterword_denton text=str_afterword_news_2 words=9
+    afterword_say who=hero text=str_afterword_news_3 words=5
+    afterword_say who=afterword_denton text=str_afterword_news_4 words=8
+    afterword_say who=afterword_denton text=str_afterword_news_5 words=9
+    afterword_say who=afterword_denton text=str_afterword_news_6 words=10
+    afterword_say end who=hero text=str_afterword_news_7 words=8
+    SetGlobalFlag flag=AFTERWORD_FORT_MET
+endscript
+
+
+script afterword_fort_act
+    // His own idle is a crouch, ready to fight.
+    afterword_fort_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_Idle weight=1 } ] }
+    begin
+        if not IsAlive name=afterword_fort_ped
+            break
+        endif
+        afterword_talk ped=afterword_fort_ped name="FIGHTS AT DAWN" met=AFTERWORD_FORT_MET
+        M_S_yes_no_dialog_box {
+        title="FIGHTS AT DAWN"
+        brief="DEFEND THE FORT?"
+        descrip="Soldiers are gathering across the river, with horses and many boats. Their captain has sworn to kill Colton White, and to leave no one in this fort alive."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_holloway stage=orders }
+            break
+        endif
+    repeat
+endscript
+
+
+// One line of Colton's talk with Denton, with the camera on who, for long enough to
+// read its words. The other one would stand in front of the camera.
+script afterword_say
+    if (<who>=hero)
+        afterword_denton:hide
+        hero:unhide
+    else
+        hero:hide
+        afterword_denton:unhide
+    endif
+    BlockWithSimpleCutscene {
+        <...>
+        frames=(60 + 24 * <words>)
+        targetid=<who>
+        StreamAndText=<text>
+        always_show_text
+        dont_wait_for_stream
+        donthideplayer
+    }
+    if GotParam end
+        afterword_denton:unhide
+        hero:unhide
+    endif
 endscript
 
 

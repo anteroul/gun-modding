@@ -15,10 +15,24 @@ m_s_master_NodeArray = #append [
         lod_dist2 = 350
     }
     {
+        cell_id = 6148
+        pos = (52050.0, -1201.9349, -8868.0)
+        angles = (0.0, 3.135351, 0.0)
+        name = afterword_denton
+        class = pedestrian
+        type = Ped_Bat_Masterson
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_Denton
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
         cell_id = 6559
         pos = (49977.0, -1201.0, -9500.0)
         angles = (0.0, 1.54, 0.0)
-        name = afterword_train_ped
+        name = afterword_conductor
         class = pedestrian
         type = Ped_Conductor
         AbsentInNetGames
@@ -27,6 +41,20 @@ m_s_master_NodeArray = #append [
         suspenddistance = 10000
         lod_dist1 = 250
         lod_dist2 = 350
+    }
+    {
+        cell_id = 1847
+        pos = (46230.0, -447.07, -28760.0)
+        angles = (0.0, 1.5708, 0.0)
+        name = afterword_fort_ped
+        class = pedestrian
+        type = Ped_Blackfoot_FightsAtDawn
+        AbsentInNetGames
+        profile = Ped_FightsAtDawn
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+        Extra_Anims = animload_M_AF_Indian
     }
     {
         cell_id = 3018
