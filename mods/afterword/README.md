@@ -19,6 +19,12 @@ you've met them:
   Crusade: cannon from the towers against three waves of riders, then canoes and
   keelboats on the river, and in the end the captain himself. Don't let the gate
   fall. Each part has a checkpoint. It is played on Insane and pays $25.
+- **The bottle shooter** is at the water trough by the windmill at Hecht Ranch,
+  drunk, and missing ten bottles. Listen for the shots here too. He bets $5 that
+  he can still beat you: most bottles wins, and a tie means another round. Then
+  he offers a second round for $10 more, or you can take the $5 and leave. Only
+  plain bullets count, from about where he stands: explosive rounds would break
+  all ten at once.
 - **The gunsmith** stands outside his shop in Dodge, the one with the GUNSMITH
   sign. He sells two rifles and a third level of some upgrades:
 

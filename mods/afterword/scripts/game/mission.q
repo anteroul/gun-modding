@@ -11,6 +11,8 @@ AFTERWORD_TRAIN_DONE = 202
 AFTERWORD_TRAIN_MET = 203
 AFTERWORD_FORT_DONE = 204
 AFTERWORD_FORT_MET = 205
+AFTERWORD_BOTTLES_DONE = 206
+AFTERWORD_BOTTLES_MET = 207
 GUN_STORE_HENRY = 210
 GUN_STORE_COLT = 211
 GUN_STORE_PISTOL_LOADER = 212
@@ -78,6 +80,7 @@ script mastersidemissioninit
     spawnscriptlater afterword_denton_watch
     spawnscriptlater afterword_conductor_watch
     spawnscriptlater afterword_fort_watch
+    spawnscriptlater afterword_bottles_watch
     spawnscriptlater gun_store_watch
     gun_store_give_rifles
     gun_store_apply_upgrades
@@ -141,7 +144,9 @@ script afterword_complete
     if (<paid>=1)
         HUD_mission_success brief="YOU COMPLETED THE MISSION"
     else
-        <award>=(<link>.award)
+        if not GotParam award
+            <award>=(<link>.award)
+        endif
         AwardStats stats=<award>
         HUD_mission_success stats=<award> brief=(<link>.award_text)
     endif
@@ -154,6 +159,76 @@ script afterword_complete
     repeat
     restore_start_key_binding
     ExitSideMission
+endscript
+
+
+// How many bottles are broken, and by whom: here, as the bottles call it both in free
+// roam and in the mission.
+afterword_bottles_hero = 0
+afterword_bottles_man = 0
+afterword_bottles_nobody = 0
+// 1 when Colton is too close for his shots to count.
+afterword_bottles_too_close = 0
+// The old man lost the second round too.
+afterword_bottles_won_twice = 0
+afterword_bottles_award_twice = [ { stat=Cash increment=15 } ]
+
+script animload_afterword_drunk LoadFunction=LoadAnim
+    SetReferenceChecksum gun
+    <LoadFunction> <...> name="anims\Ped_Male\Drunk\Ped_Male_Drunk_Idle.ska" descchecksum=Ped_Male_Drunk_Idle
+endscript
+
+
+script afterword_bottle_hit
+    switch <hit_type>
+        case gunshot_hit
+        case explosion_hit
+        case dynamite_hit
+        case cannon_hit
+        case explosion_splash_hit
+        case blunt_hit
+            obj_getid
+            // Explosive rounds would break them all at once, so only bullets count.
+            <who>=nobody
+            if (<hit_type>=gunshot_hit)
+                if not ObjectIsHero <attacker>
+                    return
+                endif
+                if (afterword_bottles_too_close=0)
+                    <who>=hero
+                endif
+            endif
+            afterword_bottle_break objid=<objid> who=<who>
+    endswitch
+endscript
+
+
+// Once for each bottle: a shotgun hits it with many pellets at the same time.
+script afterword_bottle_break
+    <objid>:getsingletag broken
+    if GotParam broken
+        return
+    endif
+    <objid>:settags broken=1
+    switch <who>
+        case hero
+            change afterword_bottles_hero=(afterword_bottles_hero + 1)
+        case man
+            change afterword_bottles_man=(afterword_bottles_man + 1)
+        default
+            change afterword_bottles_nobody=(afterword_bottles_nobody + 1)
+    endswitch
+    <objid>:obj_getposition
+    Bottle_Shatter objid=<objid> pos=(<pos> + (0.0, 9.0, 0.0)) dir=(0.0, 1.0, 0.0)
+endscript
+
+
+script afterword_bottles_complete
+    if (afterword_bottles_won_twice=1)
+        afterword_complete award=(afterword_bottles_award_twice)
+    else
+        afterword_complete
+    endif
 endscript
 
 

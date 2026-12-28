@@ -113,12 +113,10 @@ Seth has moved into the Resistance's old hideout in River Canyon, empty since Ma
    - To do first: walk through the bank in the game, and get the PSP mission's steps from you or a video. I found no written walkthrough.
 7. **The Wrong Man** (Dodge): a man is about to hang for a robbery "Colton White" did. Shoot the rope from the water tower, then get him out of town alive. The robber was Seth, so it is also a clue for the main story. Idea. The hanging in the unused Greenlight Intro may be useful for it.
 8. **The Preacher's Bell** (a burned settlement): an old man rings a bell every evening, and it draws raiders. He won't stop, because his son is still out there. Hold out until dark; the last rider to come in is the son. Idea.
-9. **Bottle Shooter:** a bored drunk by the road is shooting at bottles on a fence, and missing. He bets you $5 he can still beat you.
+9. **Bottle Shooter:** a bored drunk at Hecht Ranch is shooting at bottles on a water trough, and missing. He bets you $5 he can still beat you. **Built:** `mods/afterword`.
    - Ten bottles, you against him; each counts for whoever breaks it. A tie means another round.
-   - **The twist:** when you win, he wants a second round for $10, and suddenly he can shoot. You can also take the $5 and leave.
-   - Losing costs nothing. Shooting him ends it.
-   - Reuses the bottles, the counting and the way Tom shoots from the Honest Tom mission, but on foot.
-   - To check first: that the bottles work outside that mission, and how to make him miss.
+   - He hits with 15% of his shots. When you win he offers a second round for $10 more. There was only water in the bottles, he is sober, and hits with 65%: about one bottle every 2.5 seconds. You can also take the $5 and leave.
+   - Losing costs nothing. Shooting him fails the mission. Bottles broken from too close or with explosive rounds count for nobody.
 10. **Horse Thief:** a man on foot waves you down on the open plains: "That's my horse!" The thief is already riding away.
    - Chase him, get him off the horse, and ride it back to its owner for $10. You can't keep it; there is already Reed's horse for that.
    - It fails if the horse or the owner dies, or the thief gets too far away.
@@ -144,9 +142,9 @@ Maybe later:
 - **Money:** each story mission pays about $25. The rifles stay expensive and optional; poker is the quick way to afford them, or to lose it all.
 
 ## 8. Order, with something to play after each step
-**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade.
+**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade, Bottle Shooter.
 
-1. Bottle Shooter, then Horse Thief.
+1. Horse Thief.
 2. Kragen's Stronghold as a stranger.
 3. One Eye Bill.
 4. A test of the Gatling gun on a moving wagon, since the finale depends on it.

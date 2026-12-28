@@ -13,6 +13,17 @@ afterword_map_information = {
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
     }
+    m_bottles = {
+        id = missionmenu_afterword_bottles
+        title = "Stranger: THE BOTTLE SHOOTER"
+        text = "HE BETS $5 THAT YOU CAN'T BEAT HIM."
+        pos = (28000.0, -355.0, -860.0)
+        Icon = map_icon_hunt
+        head = map_head_3
+        tooltip = "BOTTLE SHOOTER"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
     m_night_train = {
         id = missionmenu_afterword_train
         title = "PAT DENTON"
@@ -52,6 +63,7 @@ afterword_map_information = {
 // meeting first.
 afterword_on_map = [
     { mission=afterword_hunter after=AFTERWORD_HUNTER_MET done=AFTERWORD_HUNTER_DONE }
+    { mission=m_bottles after=AFTERWORD_BOTTLES_MET done=AFTERWORD_BOTTLES_DONE }
     { mission=m_night_train done=AFTERWORD_TRAIN_DONE }
     { mission=afterword_news after=AFTERWORD_TRAIN_DONE done=AFTERWORD_FORT_MET }
     { mission=m_holloway after=AFTERWORD_FORT_MET done=AFTERWORD_FORT_DONE }
@@ -62,6 +74,7 @@ afterword_strangers = [
     { mission=afterword_hunter done=AFTERWORD_HUNTER_DONE stage=Side_HB_Start_Mission button=afterword_again_hunter }
     { mission=m_night_train done=AFTERWORD_TRAIN_DONE stage=ride button=afterword_again_train }
     { mission=m_holloway done=AFTERWORD_FORT_DONE stage=orders button=afterword_again_fort }
+    { mission=m_bottles done=AFTERWORD_BOTTLES_DONE stage=first button=afterword_again_bottles }
 ]
 
 // The game's own script, plus the last line.

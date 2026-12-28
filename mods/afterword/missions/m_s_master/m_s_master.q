@@ -85,4 +85,159 @@ m_s_master_NodeArray = #append [
         lod_dist1 = 250
         lod_dist2 = 350
     }
+    // The bottle shooter at Hecht Ranch. Those of the mission are in m_bottles.
+    {
+        cell_id = 3133
+        pos = (28000.0, -355.5, -860.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = afterword_bottles_ped
+        class = pedestrian
+        type = Ped_Prospector01
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_BottleMan
+        Extra_Anims = animload_afterword_drunk
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        pos = (27633.4, -297.6, -786)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_bottles_bottle_01
+        class = gameobject
+        bouncy
+        type = Bottle01
+        AbsentInNetGames
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+        profile = Object_Afterword_Bottle
+    }
+    {
+        pos = (27633.4, -297.6, -762)
+        angles = (0.0, 1.3, 0.0)
+        name = afterword_bottles_bottle_02
+        class = gameobject
+        bouncy
+        type = Bottle01
+        AbsentInNetGames
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+        profile = Object_Afterword_Bottle
+    }
+    {
+        pos = (27633.4, -297.6, -738)
+        angles = (0.0, 2.6, 0.0)
+        name = afterword_bottles_bottle_03
+        class = gameobject
+        bouncy
+        type = Bottle01
+        AbsentInNetGames
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+        profile = Object_Afterword_Bottle
+    }
+    {
+        pos = (27633.4, -297.6, -714)
+        angles = (0.0, 3.9, 0.0)
+        name = afterword_bottles_bottle_04
+        class = gameobject
+        bouncy
+        type = Bottle01
+        AbsentInNetGames
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+        profile = Object_Afterword_Bottle
+    }
+    {
+        pos = (27633.4, -297.6, -690)
+        angles = (0.0, 5.2, 0.0)
+        name = afterword_bottles_bottle_05
+        class = gameobject
+        bouncy
+        type = Bottle01
+        AbsentInNetGames
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+        profile = Object_Afterword_Bottle
+    }
+    {
+        pos = (27543, -297.6, -774)
+        angles = (0.0, 0.3, 0.0)
+        name = afterword_bottles_bottle_06
+        class = gameobject
+        bouncy
+        type = Bottle01
+        AbsentInNetGames
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+        profile = Object_Afterword_Bottle
+    }
+    {
+        pos = (27543, -297.6, -750)
+        angles = (0.0, 1.6, 0.0)
+        name = afterword_bottles_bottle_07
+        class = gameobject
+        bouncy
+        type = Bottle01
+        AbsentInNetGames
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+        profile = Object_Afterword_Bottle
+    }
+    {
+        pos = (27543, -297.6, -726)
+        angles = (0.0, 2.9, 0.0)
+        name = afterword_bottles_bottle_08
+        class = gameobject
+        bouncy
+        type = Bottle01
+        AbsentInNetGames
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+        profile = Object_Afterword_Bottle
+    }
+    {
+        pos = (27543, -297.6, -702)
+        angles = (0.0, 4.2, 0.0)
+        name = afterword_bottles_bottle_09
+        class = gameobject
+        bouncy
+        type = Bottle01
+        AbsentInNetGames
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+        profile = Object_Afterword_Bottle
+    }
+    {
+        pos = (27543, -297.6, -678)
+        angles = (0.0, 5.5, 0.0)
+        name = afterword_bottles_bottle_10
+        class = gameobject
+        bouncy
+        type = Bottle01
+        AbsentInNetGames
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+        profile = Object_Afterword_Bottle
+    }
+    {
+        cell_id = 7608
+        pos = (27641.0, -310.0, -753.7)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_bottles_aim_03
+        class = waypoint
+        type = #"Default"
+        createdatstart
+    }
 ]

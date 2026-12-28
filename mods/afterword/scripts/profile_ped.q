@@ -31,3 +31,13 @@ Ped_Holloway_Gunner = {
     Appearance_Enforcer
     voice_profile = MagMilitia
 }
+// The bottle shooter, one of the game's prospectors.
+Ped_BottleMan = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_pistol
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_Prospector01
+    voice_profile_options = GenericMaleVoices
+}

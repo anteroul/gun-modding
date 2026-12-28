@@ -48,6 +48,25 @@ script afterword_hunter_watch
 endscript
 
 
+// The old man at the water trough of Hecht Ranch.
+script afterword_bottles_watch
+    afterword_watch {
+    done=AFTERWORD_BOTTLES_DONE
+    spot=(28000.0, -355.0, -860.0)
+    near=3000
+    far=4000
+    peds=[
+        afterword_bottles_ped
+        afterword_bottles_bottle_01 afterword_bottles_bottle_02 afterword_bottles_bottle_03
+        afterword_bottles_bottle_04 afterword_bottles_bottle_05 afterword_bottles_bottle_06
+        afterword_bottles_bottle_07 afterword_bottles_bottle_08 afterword_bottles_bottle_09
+        afterword_bottles_bottle_10
+    ]
+    act=afterword_bottles_act
+    }
+endscript
+
+
 // The conductor is only there for the look of it.
 script afterword_conductor_watch
     afterword_watch {
@@ -222,6 +241,52 @@ script afterword_hunter_act
             break
         endif
     repeat
+endscript
+
+
+// He shoots into the water now and then. The bottles are quite safe.
+script afterword_bottles_act
+    begin
+        if not IsAlive name=afterword_bottles_ped
+            break
+        endif
+        killspawnedscript name=afterword_bottles_shoot
+        spawnscriptlater afterword_bottles_shoot
+        afterword_talk ped=afterword_bottles_ped name="THE BOTTLE SHOOTER" met=AFTERWORD_BOTTLES_MET
+        killspawnedscript name=afterword_bottles_shoot
+        afterword_bottles_idle
+        M_S_yes_no_dialog_box {
+        title="THE BOTTLE SHOOTER"
+        brief="SHOOT BOTTLES FOR $5?"
+        descrip="He smells of whiskey and can hardly stand. He bets $5 that he can still shoot more bottles off that trough than you."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_bottles stage=first }
+            break
+        endif
+    repeat
+endscript
+
+
+script afterword_bottles_shoot
+    begin
+        if not IsAlive name=afterword_bottles_ped
+            break
+        endif
+        afterword_bottles_ped:AI_GiveOrder name=behavior_stand
+        afterword_bottles_ped:shoot enemy_node=afterword_bottles_aim_03
+        wait 2 seconds
+        if not IsAlive name=afterword_bottles_ped
+            break
+        endif
+        afterword_bottles_idle
+        wait 5 seconds
+    repeat
+endscript
+
+
+script afterword_bottles_idle
+    afterword_bottles_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_Drunk_Idle weight=1 } ] }
 endscript
 
 
