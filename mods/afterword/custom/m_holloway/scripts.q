@@ -335,9 +335,12 @@ script holloway_calm
 endscript
 
 
-// Hand gestures for the captain while he talks.
+// How the captain stands while he talks. The game's usual gestures for that put his
+// left hand through his sabre.
+holloway_captain_anims = [ { anim=Ped_Enemy_StandIdle01 weight=1 } { anim=Ped_Male_TalkIdle3 weight=1 } ]
+
 script holloway_speak
-    m_holloway_captain:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_TallkIdle weight=1 } { anim=Ped_Male_TalkIdle2 weight=1 } ] }
+    m_holloway_captain:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=holloway_captain_anims }
 endscript
 
 
@@ -854,13 +857,13 @@ script holloway_last
     wait 0.5 seconds
     fadetoblack off time=1
     StartMusicTrack track="music\vag\songs\LastBattle" loop
-    holloway_talk start donthideplayer who=m_holloway_captain text=str_m_holloway_say_1 words=6
-    holloway_talk who=m_holloway_captain text=str_m_holloway_say_2 words=7
-    holloway_shot who=m_holloway_captain frames=24
+    holloway_talk start donthideplayer who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_1 words=6
+    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_2 words=7
+    holloway_shot who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims frames=24
     holloway_talk who=hero text=str_m_holloway_say_3 words=6
     holloway_shot who=hero frames=24
-    holloway_talk who=m_holloway_captain text=str_m_holloway_say_4 words=8
-    holloway_talk end who=m_holloway_captain text=str_m_holloway_say_5 words=5
+    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_4 words=8
+    holloway_talk end who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_5 words=5
     holloway_saddle ped=m_holloway_captain horse=m_holloway_captain_horse
     CreateExplosion pos=(46880.0, -480.0, -28900.0)
     Open_z_fort_Main_front_gates
