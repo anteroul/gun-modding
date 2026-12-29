@@ -13,5 +13,5 @@ mission = {
     done = AFTERWORD_FORT_DONE
     award_text = "THE BLACKFEET SHARE WHAT THE SOLDIERS LEFT"
     award = [ { stat=Cash increment=25 } ]
-    load_text = "Magruder is dead, but not every man who followed him is. They answer to Captain Silas Holloway now, who holds that God gave this land to his kind alone. Someone called Colton White took his gold. He means to take it out on Colton, and on every Indian in the fort."
+    load_text = "Magruder is dead, but not every man who followed him is. They answer to Captain Silas Holloway now, who holds that God gave this land to his kind alone. Someone called Colton White took Magruder's gold. He means to take it out on Colton, and on every Indian in the fort."
 }

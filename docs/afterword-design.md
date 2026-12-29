@@ -35,57 +35,82 @@ its files. "Idea" means nobody has tried it yet.
 
 ## 3. Story: "The Other Colton White"
 
-### Who Seth is (proposal)
-- **Twins.** In the game's flashback, Magruder kills the Campbells, and the mother's last words are "Hide yourselves." Two boys hid. Many Wounds found one and gave him to Ned: "Repay your debt with him." That boy became Colton White.
-- **The other boy** crawled out after everyone had left. Holloway, then a young officer of Magruder's, picked him up and kept him as a stable boy. So Seth grew up among the men who killed his parents, and only learned that much later.
-- **Why he uses the name:** when Magruder put a price on Colton's head, the posters had Seth's face too. He was shot at and hunted for things he never did. In the end he took the name along with the blame.
+### Who Seth is
+- **The first Colton.** Before he married, Dr. Campbell had a son with a saloon girl in Dodge and named him Colton. She gave the baby to an orphanage and wrote to Campbell that he had died.
+- **The second Colton.** Campbell mourned him. When his wife had a boy two or three years later, he gave him the same name, as people often did then. That boy is our Colton.
+- **Growing up:** the first Colton had nothing but a paper with his name on it. He ran away at about ten, became Captain Holloway's stable boy, and later joined a gang. There he called himself **Seth**.
+- **How he found out:** Holloway's men told of the raid on Dr. Campbell, who had a little boy called Colton. So his father had a new son, and had given him his name.
+- **What he wants:** the name, and everything that came with it: a father, a rescue, a legend. Then Colton White became a hero, and he set out to take it back.
+- **What he gets wrong:** he thinks he was thrown away and replaced. His father believed he was dead, and never forgot him.
 - **How he knew about the gold:** he had worked for Holloway for years, and knew the train.
-- **What he wants:** everything Colton got instead of him: a father, a name, a story people tell.
-- **Who knew:** Many Wounds saw two boys that day and only spoke of one. He has carried that since, and it is why he comes along at the end.
+- **Who knew:** Many Wounds knew the healer, and knew that a first son had died. He never knew that the boy was alive.
+
+### Why Colton goes after him
+- The name alone isn't enough, so it's what Seth does with it. He can't get his life back, so he ruins the one Colton got: every crime is signed "Colton White".
+- It gets worse each time: a robbery, then the attack on the fort that follows from it, then a settlement full of innocent people.
+- Colton sets out to stop him, not to kill him. Because of the grave he gives him one chance to walk away. Seth draws first.
 
 ### The hint about the real game
 - **Checked:** the hero's name was Seth early in development. The files still have his old look, and the hero as a child is called `BabySeth`. That child's model itself isn't in the game's archives.
-- So Seth really was the first Colton. He should be able to say so without breaking the story:
-  - "All this was meant for me. Then somebody changed their mind."
-  - "I was here before you, brother. They just gave you my part."
-  - Colton: "What's your name?" Seth: "Same as yours. You only got it later."
+- So Seth really was the first Colton, and was dropped. His lines are true in both senses:
+  - "It was my name first."
+  - "They buried me before I ever got started."
 - One or two of these at most. Someone who doesn't know the history should only hear a jealous brother.
 
 ### Missions
 1. **Night Train.** The railroad is finished, and Magruder's last gold leaves on it at night. Colton finds the safe empty, and the crew swears Colton White already robbed it. **Built:** Pat Denton sends you, it pays $25 and closes on a shot of Seth.
-2. **Holloway's Crusade.** The gold was Captain Holloway's, and he blames Colton. Defend the fort with Fights at Dawn. **Built.**
-3. **One Eye Bill.** An outlaw who used to drink with Ned at the Alhambra, and knew Jenny and Sadie there. He saw the robber, and for a moment took him for Colton. Reach his camp in the hills and hold it with him against Seth's gang.
-4. **A Gun for the Wagon** (preparation, idea). Fights at Dawn has the fort's Gatling gun to spare. Bolt it to a wagon and bring it to Bill's camp, with the last of Holloway's men after it. You learn the wagon here, before it matters.
-5. **Gulley Pass** (preparation, idea). A short, quiet one at night with Many Wounds: get past the lookouts, see how strong the hideout is, and get out unseen. On the way back he tells you there were two boys.
-6. **Two of a Kind** (the finale, below).
+2. **Holloway's Crusade.** Captain Holloway guarded that gold. He is loyal to Magruder, even now that he is dead, and Hollister was his friend. He blames Colton for all of it. Defend the fort with Fights-at-Dawn. **Built.**
+   - **To change:** today Holloway dies at the end. He should get away wounded instead, for The Healer's Debt. The goal, the end of the fight and Colton's last lines change with it. Best done together with that mission, so there is no loose end before it exists.
+3. **In Your Name** (below).
+4. **The Healer's Debt** (below).
+5. **Two of a Kind** (the finale, below).
 
-"A Seat in Empire" is dropped. The clues below do its job.
+Dropped: "A Seat in Empire", "Gulley Pass" and the story mission with One Eye Bill, who is now in Ned's Bottle.
 
-### Finding the hideout
-Seth has moved into the Resistance's old hideout in River Canyon, empty since Magruder fell. The player pieces that together over time:
-- **Night Train:** he has Colton's face, and uses his name.
-- **Holloway's Crusade:** the captain once had a stable boy who looked just like Colton. (A line to add to the built mission.)
-- **One Eye Bill:** the gang always rides off the same way, up through Gulley Pass.
-- **Strangers,** as extras: the man in The Wrong Man heard the robber brag about "a place the law never found". The thief in Horse Thief was taking the horse to someone who is buying many of them.
-- **The last piece:** Pat Denton hears there is smoke over River Canyon again. Colton knows the place, since he once defended it himself.
-- The story missions alone give enough to go on. The strangers' clues only add to them, so nobody can get stuck.
+### In Your Name
+- **Start:** a new poster on the board where the bounties hang. "Wanted: Colton White, for robbery, arson and murder. Last seen riding for the settlement. Dead: $500. Alive: not interested."
+- It starts like a bounty, but it is a story mission: it doesn't count as one, and the poster only hangs there after Holloway's Crusade.
+- **Play:** ride there, fight off the gang between burning houses, and get the people out. Some of them shoot at Colton too, and he can't shoot back.
+- **Finding Seth:** the last rider flees. Stop him alive, and he talks: the Resistance's old hideout in River Canyon.
+- **End:** a survivor looks at Colton: "You came back?" He has no answer.
+- **Fail:** too many people die, you shoot one of them, or the rider dies or gets away.
+
+### The Healer's Debt
+- **The name:** Many Wounds owes his life to Dr. Campbell, and this is how he pays it back. It only makes full sense at the grave.
+- **Start:** Colton rides to the Apache village and asks Many Wounds for help. He agrees, but rifles alone won't open the pass to the hideout.
+- **The raid:** Holloway's last men are camped in the Badlands with a Gatling gun. Attack the camp with Many Wounds and his Apaches, and take the gun.
+- **Hold out:** while it is bolted to a wagon, Holloway comes back with every rider he has left.
+- **The showdown:** Holloway makes his last stand, on foot, against Colton. He dies loyal to Magruder.
+- **His last words** are a clue. He sees Colton up close: "I had a stable boy with your face. He kept a paper with your name on it."
+- **A first ride:** a short way home with Colton on the gun, so you know it before the finale.
+- **End:** a quiet scene that night. Many Wounds shows Colton the ruins of the Campbell house, and a small old grave beside it: **COLTON CAMPBELL**. "The healer's first son. He gave you his name."
 
 ### Two of a Kind
-1. **The ride in.** Bill drives, Colton is on the Gatling gun, and Many Wounds rides alongside with his Apaches. Seth's riders attack all the way up Gulley Pass.
-2. **The cannon.** At the mouth of the canyon stands the cannon the Resistance used in Take Down Hoodoo; Seth's men have it now. Bill sees it first, pushes Colton off the wagon, and is still on it when it is hit. One short scene for both the wagon and Bill, so his death has a reason.
-3. **On foot.** Colton fights his way up through the hideout, and first has to take the cannon. Many Wounds covers him from the cliffs. It is Defend the Hideout the other way round: every place you once held is now held against you.
-4. **Seth.** A scene with the two of them alone. Everything above comes out here, in few and short lines.
+1. **The ride in.** It starts at the Apache village. Many Wounds drives, Colton is on the Gatling gun, and the Apaches ride alongside. Seth's riders attack all the way across the Badlands. (Not from Empire: that lies straight south of the hideout, so the way wouldn't cross the Badlands.)
+2. **The cannon.** At the canyon stands the cannon the Resistance used in Take Down Hoodoo; Seth's men have it now. It hits the wagon. Many Wounds is thrown clear but wounded, and Colton goes on alone.
+3. **On foot.** Colton fights his way up through the hideout, and first has to take the cannon. It is Defend the Hideout the other way round: every place you once held is now held against you.
+4. **Seth.** A scene with the two of them alone. Colton tells him about the grave. He doesn't believe it, or it comes too late.
 5. **The duel.** He fights the way Colton does, with the same weapons and slow motion of his own if that can be done.
-6. **After.** Colton buries him at the ruins of their parents' house, under his own name.
+6. **After.** Colton buries him in the grave that was already waiting for him. The marker doesn't need changing. The first Colton gets his name back, and ours stays a White, Ned's son.
+
+### Clues along the way
+- **Night Train:** he has Colton's face, and uses his name.
+- **In Your Name:** the rider gives away the hideout.
+- **The Healer's Debt:** Holloway's stable boy, then the grave.
+- **Strangers,** as extras: the man in The Wrong Man heard the robber brag about "a place the law never found". The thief in Horse Thief was taking the horse to someone who is buying many of them.
+- The story missions alone give enough to go on, so nobody can get stuck.
 
 ### To check, before building any of it
-- **The Gatling gun on a moving wagon.** The biggest risk. The gun is made to stand still, and I found no mission that uses one on something that moves. If it doesn't work: the wagon stops at a few places along the pass, and you shoot from there.
+- **The Gatling gun on a moving wagon.** The biggest risk. The gun is made to stand still, and I found no mission that uses one on something that moves. If it doesn't work: the wagon stops at a few places, and you shoot from there.
+- **In Your Name:** an extra poster on the bounty board after 100%, a settlement that can burn, people who can be led out, and stopping a rider alive.
+- **The Healer's Debt:** a place in the Badlands for the camp, and one for the ruins and the grave.
 - **The hideout after the story:** whether the area can be used like the fort was. **Checked:** it is an area of its own, and three missions start there.
 - **The cannon hitting the wagon** in a scene. **Checked:** the cannon, the wagon and a script that blows up a wagon are all in the game.
 - **Many Wounds:** his model and voice are in two missions, so he can be copied like the others. (His name in the game's files is Loco.)
 - **Checkpoints:** the finale is long. The rule so far is one, before the duel. I'd add one after the wagon is hit.
 
 - Told with text, short camera scenes and existing recorded lines.
+- **Spelling:** Fights-at-Dawn in subtitles, as in the game. Its objectives and map labels have no hyphens.
 
 ## 4. The characters
 - **Seth: works.** He walks, aims, shoots and can kill Colton. His head is fixed to the head bone, so his face doesn't move: no lip movement in close-ups. **Built:** the mod tool can copy models out of cutscenes.
@@ -104,7 +129,8 @@ Seth has moved into the Resistance's old hideout in River Canyon, empty since Ma
    - If he dies, the mission fails. If he lives, you get a share of what the loan shark leaves behind, about $20.
    - Only starts after you really win a table, so it needs poker installed. If you walk away, he asks again after your next win.
 4. **Fastest Gun:** a stranger outside a saloon wants a duel. Every win brings a better one, ending with a named gunslinger.
-5. **Ned's Bottle:** a bottle Bill had been saving to drink with Ned. No fighting until someone else turns up. Since Bill now dies in the finale, it opens after that: Colton finds the bottle at Bill's camp and takes it to the place where Ned died, for both of them.
+5. **Ned's Bottle:** One Eye Bill, an outlaw who used to drink with Ned at the Alhambra, has kept a bottle to share with him, and a letter. He and Colton take the bottle to the place where Ned died. No fighting until someone else turns up. It opens after the finale, since the letter tells how Ned knew the name:
+   - "The Apache told me his name, and that there was one before him. I never told the boy. One lie was enough to carry."
 6. **The Empire Bank:** not started.
    - Based on Rob Empire Bank from Gun Showdown on the PSP, with room for changes. **Chavez** gives the job and rides along. Clay isn't in it: he got what he wanted when Magruder died.
    - **Soapy** is in on it too, with two fingers missing, as Magruder left him. **Checked:** the body with two missing fingers is in the files, but only in cutscenes. It would be copied the way Seth was, so his face may not move.
@@ -146,16 +172,14 @@ Maybe later:
 
 1. Horse Thief.
 2. Kragen's Stronghold as a stranger.
-3. One Eye Bill.
-4. A test of the Gatling gun on a moving wagon, since the finale depends on it.
-5. A Gun for the Wagon, then Gulley Pass.
+3. A test of the Gatling gun on a moving wagon, since the finale depends on it.
+4. In Your Name.
+5. The Healer's Debt, with the new ending of Holloway's Crusade.
 6. Two of a Kind.
 7. The Empire Bank.
 8. The Wrong Man, The Preacher's Bell, Bad Debt, Fastest Gun and Ned's Bottle, one at a time.
 9. Challenges and rewards, then the new weapon models.
 
 ## Open questions
-- Are Seth and Colton twins, or is it better never explained?
-- Two preparation missions, or only the one with the wagon?
 - Is $100 enough for the high-stakes table?
 - What do you remember best from the PSP mission that has to be in it?

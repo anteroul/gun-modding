@@ -79,7 +79,7 @@ script afterword_conductor_watch
 endscript
 
 
-// Fights at Dawn, in the yard of the fort.
+// Fights-at-Dawn, in the yard of the fort.
 script afterword_fort_watch
     afterword_watch {
     done=AFTERWORD_FORT_DONE
@@ -152,7 +152,7 @@ endscript
 script afterword_news_act
     BlockUntilGoalPed name="PAT DENTON" node=afterword_denton side_mission=true
     afterword_say start who=afterword_denton text=str_afterword_news_1 words=9
-    afterword_say who=afterword_denton text=str_afterword_news_2 words=9
+    afterword_say who=afterword_denton text=str_afterword_news_2 words=7
     afterword_say who=hero text=str_afterword_news_3 words=5
     afterword_say who=afterword_denton text=str_afterword_news_4 words=8
     afterword_say who=afterword_denton text=str_afterword_news_5 words=9

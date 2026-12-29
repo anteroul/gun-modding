@@ -12,10 +12,10 @@ you've met them:
   fight your way to the strongbox before the train gets there. It is always
   played on Insane, with no checkpoints, and pays $25. There is whiskey on the
   second and the fourth flatcar.
-- **Fights at Dawn** needs help once the train has been robbed. The gold was
-  Captain Silas Holloway's, who now leads what is left of Magruder's men and
-  blames Colton White for it. Pat Denton tells you, and the fort shows up on
-  the map. Talk to Fights at Dawn in its yard to start Holloway's
+- **Fights-at-Dawn** needs help once the train has been robbed. The gold was
+  guarded by Captain Silas Holloway, who now leads what is left of Magruder's
+  men and blames Colton White for its loss. Pat Denton tells you, and the fort
+  shows up on the map. Talk to Fights-at-Dawn in its yard to start Holloway's
   Crusade: cannon from the towers against three waves of riders, then canoes and
   keelboats on the river, and in the end the captain himself. Don't let the gate
   fall. Each part has a checkpoint. It is played on Insane and pays $25.

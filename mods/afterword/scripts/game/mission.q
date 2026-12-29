@@ -27,12 +27,12 @@ str_afterword_train_2 = "It's blood money, and the law can't touch it."
 str_afterword_train_3 = "Good thing I ain't the law."
 str_afterword_train_4 = "Then I'll be looking the other way."
 str_afterword_news_1 = "Kid! An army captain was here, asking for you."
-str_afterword_news_2 = "Silas Holloway. That was his gold on the train."
-str_afterword_news_3 = "I never saw his gold."
+str_afterword_news_2 = "Silas Holloway. He was guarding Magruder's gold."
+str_afterword_news_3 = "I never saw that gold."
 str_afterword_news_4 = "He won't hear it. He wants you dead."
 str_afterword_news_5 = "He has Magruder's men, and boats on the river."
 str_afterword_news_6 = "He means to burn the Indians out of the fort."
-str_afterword_news_7 = "Then I have to warn Fights at Dawn."
+str_afterword_news_7 = "Then I have to warn Fights-at-Dawn."
 
 // Missions that strangers send you on. They are side missions: Colton keeps his
 // own things, and gets back to where he was. on_complete is for cm_complete.

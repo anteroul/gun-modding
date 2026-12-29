@@ -1,4 +1,4 @@
-Things to do after 100%: strangers with trouble of their own, out in the open. A hunter in the Badlands, Pat Denton in Dodge with word of a night train to rob, Fights at Dawn with an army at the gates of his fort, a drunk at Hecht Ranch who bets he can outshoot you, and a gunsmith with new rifles.
+Things to do after 100%: strangers with trouble of their own, out in the open. A hunter in the Badlands, Pat Denton in Dodge with word of a night train to rob, Fights-at-Dawn with an army at the gates of his fort, a drunk at Hecht Ranch who bets he can outshoot you, and a gunsmith with new rifles.
 requires: custom-missions, buffalo-hunt
 assets: m_s_master debug 0xf434b04f
 assets: m_s_master m_s_hb 0xa6f06fc0 0x22fe05a9
