@@ -125,7 +125,7 @@ it: the tool then sorts the lists that go with it again.
 
 A mod that needs another one says so on a line in its `mod.txt`:
 `requires: other-mod, third-mod`. Those are looked up in the same folder and
-applied first. If two mods replace the same script or global, `gun mod apply`
+applied first; a mod can be nothing but such a list. If two mods replace the same script or global, `gun mod apply`
 warns and uses the later mod's.
 
 Another optional line, `assets: m_s_hb debug 0xf434b04f`, copies a character
@@ -170,12 +170,11 @@ New missions go in a mod too: who stands where, what happens, new scenery. See
 
 | Mod | What it does |
 |---|---|
+| [complete](mods/complete/README.md) | Afterword, minigames, poker and the buffalo hunt in one go |
 | [afterword](mods/afterword/README.md) | New missions, strangers and a gunsmith after 100% |
 | [poker](mods/poker/README.md) | Poker for money, whenever you like |
 | [buffalo-hunt](mods/buffalo-hunt/README.md) | A side mission Neversoft cut, restored |
-| [kragen](mods/kragen/README.md) | Kragen's Stronghold, a new mission after a cut one |
-| [hollister](mods/hollister/README.md) | Hollister's Dynamite Run: five minutes, as many kills as you can |
-| [dodge-showdown](mods/dodge-showdown/README.md) | Three waves of the Red Hand gang in Dodge City |
+| [minigames](mods/minigames/README.md) | Hollister's Dynamite Run, Showdown in Dodge and Kragen's Stronghold |
 | [cut-weapons](mods/cut-weapons/README.md) | Three weapons the game never hands out |
 | [cutscene-menu](mods/cutscene-menu/README.md) | Five cutscenes the game never plays |
 | [greenlight-intro](mods/greenlight-intro/README.md) | An early opening scene, restored |

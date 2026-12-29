@@ -1,2 +1,0 @@
-Custom mission: Showdown in Dodge. Three waves of the Red Hand gang.
-requires: custom-missions

@@ -13,6 +13,8 @@ AFTERWORD_FORT_DONE = 204
 AFTERWORD_FORT_MET = 205
 AFTERWORD_BOTTLES_DONE = 206
 AFTERWORD_BOTTLES_MET = 207
+AFTERWORD_KRAGEN_DONE = 208
+AFTERWORD_KRAGEN_MET = 209
 GUN_STORE_HENRY = 210
 GUN_STORE_COLT = 211
 GUN_STORE_PISTOL_LOADER = 212
@@ -34,6 +36,15 @@ str_afterword_news_5 = "He has Magruder's men, and boats on the river."
 str_afterword_news_6 = "He means to burn the Indians out of the fort."
 str_afterword_news_7 = "Then I have to warn Fights-at-Dawn."
 
+// The mail rider below Kragen's mountain.
+str_afterword_kragen_1 = "Hold up, mister. Don't go up that mountain."
+str_afterword_kragen_2 = "The Kragen boys shot me, and took the mail."
+str_afterword_kragen_3 = "How many are up there?"
+str_afterword_kragen_4 = "A whole camp of them, at the old mill."
+str_afterword_kragen_5 = "And Joe Kragen. He's fond of dynamite."
+str_afterword_kragen_6 = "Then I'll go up there quietly."
+str_afterword_kragen_7 = "Kill him, and there's twenty dollars in it."
+
 // Missions that strangers send you on. They are side missions: Colton keeps his
 // own things, and gets back to where he was. on_complete is for cm_complete.
 missionlinks = #merge {
@@ -51,6 +62,25 @@ missionlinks = #merge {
         done = AFTERWORD_HUNTER_DONE
         award_text = "THE STRANGER PAYS UP"
         award = [ { stat=Cash increment=5 } ]
+    }
+    // Kragen's Stronghold from the minigames mod, but for someone else: Hoodoo
+    // Brown is dead by now.
+    afterword_kragen = {
+        text = "KRAGEN'S STRONGHOLD"
+        name = "m_kragen"
+        level = Level_WWW
+        ped = 20
+        next = m_s_master
+        start_zone = "z_foothilln"
+        // Go to the foot of the climb, wherever the mission is started from.
+        force_restart
+        type = side
+        stranger
+        on_complete = afterword_complete
+        done = AFTERWORD_KRAGEN_DONE
+        award_text = "THE MAIL RIDER PAYS UP"
+        award = [ { stat=Cash increment=20 } ]
+        load_text = "The Kragen boys have dug in on the mountain above Piper Lake. They robbed the mail and left the rider for dead. No horse can make the climb, so it's on foot from here, all the way up to Joe Kragen."
     }
 }
 
@@ -81,6 +111,7 @@ script mastersidemissioninit
     spawnscriptlater afterword_conductor_watch
     spawnscriptlater afterword_fort_watch
     spawnscriptlater afterword_bottles_watch
+    spawnscriptlater afterword_kragen_watch
     spawnscriptlater gun_store_watch
     gun_store_give_rifles
     gun_store_apply_upgrades

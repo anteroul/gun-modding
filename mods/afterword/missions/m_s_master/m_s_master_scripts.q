@@ -67,6 +67,19 @@ script afterword_bottles_watch
 endscript
 
 
+// The mail rider, on the ground below the mountain the Kragen boys hold.
+script afterword_kragen_watch
+    afterword_watch {
+    done=AFTERWORD_KRAGEN_DONE
+    spot=(14480.0, -133.0, -16180.0)
+    near=3000
+    far=4000
+    peds=[ afterword_kragen_ped ]
+    act=afterword_kragen_act
+    }
+endscript
+
+
 // The conductor is only there for the look of it.
 script afterword_conductor_watch
     afterword_watch {
@@ -183,15 +196,15 @@ script afterword_fort_act
 endscript
 
 
-// One line of Colton's talk with Denton, with the camera on who, for long enough to
+// One line of Colton's talk with someone, with the camera on who, for long enough to
 // read its words. The other one would stand in front of the camera.
-script afterword_say
+script afterword_say with=afterword_denton
     if (<who>=hero)
-        afterword_denton:hide
+        <with>:hide
         hero:unhide
     else
         hero:hide
-        afterword_denton:unhide
+        <with>:unhide
     endif
     BlockWithSimpleCutscene {
         <...>
@@ -203,7 +216,7 @@ script afterword_say
         donthideplayer
     }
     if GotParam end
-        afterword_denton:unhide
+        <with>:unhide
         hero:unhide
     endif
 endscript
@@ -265,6 +278,54 @@ script afterword_bottles_act
             break
         endif
     repeat
+endscript
+
+
+// The game's own camera would look over someone who lies down.
+afterword_kragen_shot = {
+    lockto = world
+    pos = (14420.0, -70.0, -16120.0)
+    quat = (-0.103879, -0.889190, 0.250786)
+    fov = 50
+}
+
+// Shot in the belly, and lying there until someone comes by.
+script afterword_kragen_act
+    begin
+        if not IsAlive name=afterword_kragen_ped
+            break
+        endif
+        afterword_kragen_lie
+        <first>=1
+        if getGlobalFlag flag=AFTERWORD_KRAGEN_MET
+            <first>=0
+        endif
+        afterword_talk ped=afterword_kragen_ped name="THE MAIL RIDER" met=AFTERWORD_KRAGEN_MET
+        afterword_kragen_lie
+        if (<first>=1)
+            afterword_say start with=afterword_kragen_ped who=afterword_kragen_ped afterword_kragen_shot text=str_afterword_kragen_1 words=8
+            afterword_say with=afterword_kragen_ped who=afterword_kragen_ped afterword_kragen_shot text=str_afterword_kragen_2 words=9
+            afterword_say with=afterword_kragen_ped who=hero text=str_afterword_kragen_3 words=5
+            afterword_say with=afterword_kragen_ped who=afterword_kragen_ped afterword_kragen_shot text=str_afterword_kragen_4 words=9
+            afterword_say with=afterword_kragen_ped who=afterword_kragen_ped afterword_kragen_shot text=str_afterword_kragen_5 words=7
+            afterword_say with=afterword_kragen_ped who=hero text=str_afterword_kragen_6 words=6
+            afterword_say end with=afterword_kragen_ped who=afterword_kragen_ped afterword_kragen_shot text=str_afterword_kragen_7 words=9
+        endif
+        M_S_yes_no_dialog_box {
+        title="THE MAIL RIDER"
+        brief="GO AFTER JOE KRAGEN?"
+        descrip="The Kragen boys robbed the mail and left him for dead. There's $20 in it for the man who climbs up there and kills Joe Kragen. No horse can make it."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=afterword_kragen stage=trail }
+            break
+        endif
+    repeat
+endscript
+
+
+script afterword_kragen_lie
+    afterword_kragen_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Incap_D_Idle weight=1 } ] }
 endscript
 
 

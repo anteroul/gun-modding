@@ -25,6 +25,10 @@ you've met them:
   he offers a second round for $10 more, or you can take the $5 and leave. Only
   plain bullets count, from about where he stands: explosive rounds would break
   all ten at once.
+- **The mail rider** lies shot in the Northern Rockies, where a path up the
+  mountain leaves the road above Piper Lake. The Kragen boys robbed him. Climb up
+  to their camp and kill Joe Kragen for $20: it is Kragen's Stronghold from
+  `mods/minigames`, with your own weapons. Each part has a checkpoint.
 - **The gunsmith** stands outside his shop in Dodge, the one with the GUNSMITH
   sign. He sells two rifles and a third level of some upgrades:
 

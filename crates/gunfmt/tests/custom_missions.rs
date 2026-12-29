@@ -198,6 +198,14 @@ fn mistakes_are_reported() {
     d.put("mods/b/scripts/game/mission.q", "x = 2");
     assert!(err(&["a"]).contains("require each other"));
 
+    // Nothing in it at all, but nothing but a list of others is fine
+    d.put("mods/a/mod.txt", "A");
+    fs::remove_file(d.0.join("mods/a/scripts/game/mission.q")).unwrap();
+    assert!(err(&["a"]).contains("no .q patch files"));
+    d.put("mods/a/mod.txt", "A\nrequires: custom-missions\n");
+    let mods = modding::load_all(&d.mods(&["a"])).unwrap();
+    assert_eq!(mods.len(), 2);
+
     // No loader
     d.put("mods/one/mod.txt", "One");
     assert!(err(&["one"]).contains("requires: custom-missions"));

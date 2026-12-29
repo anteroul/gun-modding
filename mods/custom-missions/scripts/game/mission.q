@@ -98,6 +98,10 @@ endscript
 // The mission is won. Doesn't return. on_complete in the mission's link is a
 // script to run instead of going back to the main menu.
 script cm_complete
+    // He took the last one with him: that's a lost mission, not a won one.
+    if getGlobalFlag flag=STATE_HERO_DYING
+        block
+    endif
     GetMissionName
     if StructureContains structure=(missionlinks.<mission>) on_complete
         <on_complete>=(missionlinks.<mission>.on_complete)

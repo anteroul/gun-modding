@@ -24,6 +24,17 @@ afterword_map_information = {
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
     }
+    afterword_kragen = {
+        id = missionmenu_afterword_kragen
+        title = "Stranger: THE MAIL RIDER"
+        text = "HE PAYS $20 FOR JOE KRAGEN, DEAD."
+        pos = (14480.0, -133.0, -16180.0)
+        Icon = map_icon_hunt
+        head = map_head_3
+        tooltip = "MAIL RIDER"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
     m_night_train = {
         id = missionmenu_afterword_train
         title = "PAT DENTON"
@@ -64,6 +75,7 @@ afterword_map_information = {
 afterword_on_map = [
     { mission=afterword_hunter after=AFTERWORD_HUNTER_MET done=AFTERWORD_HUNTER_DONE }
     { mission=m_bottles after=AFTERWORD_BOTTLES_MET done=AFTERWORD_BOTTLES_DONE }
+    { mission=afterword_kragen after=AFTERWORD_KRAGEN_MET done=AFTERWORD_KRAGEN_DONE }
     { mission=m_night_train done=AFTERWORD_TRAIN_DONE }
     { mission=afterword_news after=AFTERWORD_TRAIN_DONE done=AFTERWORD_FORT_MET }
     { mission=m_holloway after=AFTERWORD_FORT_MET done=AFTERWORD_FORT_DONE }
@@ -75,6 +87,7 @@ afterword_strangers = [
     { mission=m_night_train done=AFTERWORD_TRAIN_DONE stage=ride button=afterword_again_train }
     { mission=m_holloway done=AFTERWORD_FORT_DONE stage=orders button=afterword_again_fort }
     { mission=m_bottles done=AFTERWORD_BOTTLES_DONE stage=first button=afterword_again_bottles }
+    { mission=afterword_kragen done=AFTERWORD_KRAGEN_DONE stage=trail button=afterword_again_kragen }
 ]
 
 // The game's own script, plus the last line.

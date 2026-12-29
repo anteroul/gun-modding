@@ -122,8 +122,7 @@ Dropped: "A Seat in Empire", "Gulley Pass" and the story mission with One Eye Bi
 - Each is short, played with your own Colton, and pays once per save. They open with the rest of the bonus game.
 - Hard but not brutal, so there is something lighter between the story missions.
 1. **The Hunter** (buffalo hunt, already made): you come across him shooting at a buffalo in the Badlands. The game's free roam still has a leftover script for talking to him. Pays $5. **Built:** `mods/afterword`. He gets a map icon once you have met him. The replay list came with Night Train.
-2. **Kragen's Stronghold** (already made): Hoodoo Brown can't send Colton any more, since he dies in the story. Instead a wounded man on the road below the mountain warns you off the Kragen boys. Pays $20.
-
+2. **Kragen's Stronghold:** Hoodoo Brown can't send Colton any more, since he dies in the story. Instead a mail rider lies shot where the path leaves the road below the mountain, and warns you off the Kragen boys. Pays $20. **Built:** `mods/afterword`; the mission itself is in `mods/minigames`, where Hoodoo Brown still sends you.
 3. **Bad Debt:** set in Empire, since so much already happens in Dodge. Clean out a poker table there, and one of the players is waiting for you outside. He isn't after a fight: the money you won was what he owed a loan shark, due today. He asks Colton to stand beside him while he begs for more time. You notice him because he is on his knees outside, crying into his hands. **Checked, works:** a begging animation from the marshal missions looks right for it. The game has no crying sound; Soapy's begging lines are the nearest, still to be listened to.
    - Walk with him to the loan shark. The talk goes wrong, and you have to keep him alive against the shark's men.
    - If he dies, the mission fails. If he lives, you get a share of what the loan shark leaves behind, about $20.
@@ -168,17 +167,16 @@ Maybe later:
 - **Money:** each story mission pays about $25. The rifles stay expensive and optional; poker is the quick way to afford them, or to lose it all.
 
 ## 8. Order, with something to play after each step
-**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade, Bottle Shooter.
+**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade, Bottle Shooter, Kragen's Stronghold as a stranger.
 
 1. Horse Thief.
-2. Kragen's Stronghold as a stranger.
-3. A test of the Gatling gun on a moving wagon, since the finale depends on it.
-4. In Your Name.
-5. The Healer's Debt, with the new ending of Holloway's Crusade.
-6. Two of a Kind.
-7. The Empire Bank.
-8. The Wrong Man, The Preacher's Bell, Bad Debt, Fastest Gun and Ned's Bottle, one at a time.
-9. Challenges and rewards, then the new weapon models.
+2. A test of the Gatling gun on a moving wagon, since the finale depends on it.
+3. In Your Name.
+4. The Healer's Debt, with the new ending of Holloway's Crusade.
+5. Two of a Kind.
+6. The Empire Bank.
+7. The Wrong Man, The Preacher's Bell, Bad Debt, Fastest Gun and Ned's Bottle, one at a time.
+8. Challenges and rewards, then the new weapon models.
 
 ## Open questions
 - Is $100 enough for the high-stakes table?

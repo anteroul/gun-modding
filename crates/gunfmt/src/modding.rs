@@ -479,7 +479,7 @@ impl Mod {
             .unwrap_or_else(|| dir.display().to_string());
         let info = fs::read_to_string(dir.join("mod.txt")).unwrap_or_default();
         let description = info.lines().next().unwrap_or_default().to_string();
-        let requires = info
+        let requires: Vec<String> = info
             .lines()
             .skip(1)
             .filter_map(|l| l.trim().strip_prefix("requires:"))
@@ -602,7 +602,8 @@ impl Mod {
                 merges,
             });
         }
-        if patches.is_empty() {
+        // A mod can be nothing but a list of others.
+        if patches.is_empty() && requires.is_empty() {
             return Err(Error::Format(format!(
                 "{}: no .q patch files found",
                 dir.display()

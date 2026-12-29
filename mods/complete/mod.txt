@@ -1,0 +1,2 @@
+Everything that belongs together: afterword, the minigames, poker and the buffalo hunt.
+requires: custom-missions, buffalo-hunt, minigames, poker, afterword

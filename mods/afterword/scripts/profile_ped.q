@@ -41,3 +41,13 @@ Ped_BottleMan = {
     Appearance_Prospector01
     voice_profile_options = GenericMaleVoices
 }
+// The mail rider the Kragen boys shot. The game's own have a gun and an old man's voice.
+Ped_MailRider = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_PonyQuest
+    voice_profile_options = GenericMaleVoices
+}

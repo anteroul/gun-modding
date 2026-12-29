@@ -85,6 +85,21 @@ m_s_master_NodeArray = #append [
         lod_dist1 = 250
         lod_dist2 = 350
     }
+    // The mail rider the Kragen boys shot, where the climb to their camp begins.
+    {
+        cell_id = 10917
+        pos = (14480.0, -133.0, -16180.0)
+        angles = (0.0, 0.6, 0.0)
+        name = afterword_kragen_ped
+        class = pedestrian
+        type = Ped_PonyExpress
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_MailRider
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
     // The bottle shooter at Hecht Ranch. Those of the mission are in m_bottles.
     {
         cell_id = 3133

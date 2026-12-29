@@ -61,7 +61,7 @@ help in run scripts:
 | `cm_objective text=...` | shows a new objective |
 | `cm_ally name=...` | creates someone who fights alongside you and can't die |
 | `cm_wave peds=...` | creates a group that attacks, and waits until they're dead; `leader=` one of them gets `leader_health` (800) |
-| `cm_complete` | wins the mission; an `on_complete` script in its `missionlinks` entry runs instead of the main menu |
+| `cm_complete` | wins the mission; an `on_complete` script in its `missionlinks` entry runs instead of the main menu. Does nothing if the hero is dying |
 
 Custom missions use a throwaway hero and can't be saved. Starting one from the
 pause menu leaves the current game, so it asks first.
