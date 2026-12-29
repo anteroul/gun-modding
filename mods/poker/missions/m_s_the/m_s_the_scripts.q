@@ -35,6 +35,10 @@ script poker_finish
         poker_get_winnings
         FormatText textname=text "You cleaned out the table and leave with $%w." w=<winnings>
         <title>="YOU WIN!"
+        // For the afterword mod: one of the players is waiting outside.
+        if (poker_location=1)
+            SetGlobalFlag flag=POKER_EMPIRE_WON
+        endif
     endif
     killspawnedscript name=TexasHoldEm_Thread_Check_For_Quit
     killspawnedscript name=TexasHoldEm_Thread_CheckForCheatSheet

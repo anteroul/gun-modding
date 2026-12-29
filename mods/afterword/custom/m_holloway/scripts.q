@@ -262,21 +262,21 @@ script holloway_orders
     DestroyScreenElement id=holloway_cover_black
     fadetoblack off time=1 no_wait
     holloway_shot start frames=300 Controlscript=holloway_dolly params={ from={ lockto=world pos=(-6950.0, 60.0, 1550.0) quat=(-0.023289, -0.969951, 0.103076) fov=55.0 } to={ lockto=world pos=(-6720.0, -60.0, 1250.0) quat=(-0.016255, -0.977281, 0.081471) fov=55.0 } time=5.5 }
-    holloway_talk text=str_m_holloway_order_1 words=9 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
-    holloway_talk text=str_m_holloway_order_2 words=9 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
-    holloway_talk text=str_m_holloway_order_3 words=10 lockto=world pos=(-6285.0, -140.0, 775.0) quat=(-0.017912, 0.972712, -0.080314) fov=50.0
+    holloway_talk text=str_m_holloway_order_1 words=10 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
+    holloway_talk text=str_m_holloway_order_2 words=12 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
+    holloway_talk text=str_m_holloway_order_3 words=11 lockto=world pos=(-6285.0, -140.0, 775.0) quat=(-0.017912, 0.972712, -0.080314) fov=50.0
     holloway_shot frames=24 lockto=world pos=(-6285.0, -140.0, 775.0) quat=(-0.017912, 0.972712, -0.080314) fov=50.0
     holloway_talk text=str_m_holloway_order_4 words=5 lockto=world pos=(-6400.0, -150.0, 665.0) quat=(0.003446, 0.965882, 0.012869) fov=45.0
     holloway_shot frames=24 lockto=world pos=(-6400.0, -150.0, 665.0) quat=(0.003446, 0.965882, 0.012869) fov=45.0
-    holloway_talk text=str_m_holloway_order_5 words=10 lockto=world pos=(-6372.0, -172.0, 616.0) quat=(-0.016956, -0.184357, 0.003181) fov=50.0
-    holloway_talk text=str_m_holloway_order_6 words=9 lockto=world pos=(-6425.0, -205.0, 770.0) quat=(0.012724, -0.986519, -0.094252) fov=55.0
+    holloway_talk text=str_m_holloway_order_5 words=11 lockto=world pos=(-6372.0, -172.0, 616.0) quat=(-0.016956, -0.184357, 0.003181) fov=50.0
+    holloway_talk text=str_m_holloway_order_6 words=10 lockto=world pos=(-6425.0, -205.0, 770.0) quat=(0.012724, -0.986519, -0.094252) fov=55.0
     m_holloway_captain:Teleport node=m_holloway_cut_spot_2 orient
     holloway_shot frames=24 lockto=world pos=(-6375.0, -160.0, 690.0) quat=(-0.088654, 0.693811, -0.086706) fov=68.0
-    holloway_talk text=str_m_holloway_order_7 words=9 lockto=world pos=(-6375.0, -160.0, 690.0) quat=(-0.088654, 0.693811, -0.086706) fov=68.0
-    holloway_talk text=str_m_holloway_order_8 words=12 lockto=world pos=(-6805.0, -165.0, 657.0) quat=(-0.025257, -0.724061, 0.026551) fov=50.0
+    holloway_talk text=str_m_holloway_order_7 words=11 lockto=world pos=(-6375.0, -160.0, 690.0) quat=(-0.088654, 0.693811, -0.086706) fov=68.0
+    holloway_talk text=str_m_holloway_order_8 words=10 lockto=world pos=(-6805.0, -165.0, 657.0) quat=(-0.025257, -0.724061, 0.026551) fov=50.0
     holloway_talk text=str_m_holloway_order_9 words=10 lockto=world pos=(-6535.0, -175.0, 648.0) quat=(0.004595, -0.798325, -0.006092) fov=50.0
     m_holloway_captain:Teleport node=m_holloway_cut_spot_1 orient
-    holloway_talk text=str_m_holloway_order_10 words=3 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
+    holloway_talk text=str_m_holloway_order_10 words=7 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
     holloway_ride_out ped=m_holloway_cut_rider_1 horse=m_holloway_cut_horse_1 seat=(35.0, 200.0, 170.0)
     holloway_ride_out ped=m_holloway_cut_rider_2 horse=m_holloway_cut_horse_2 seat=(-40.0, 200.0, 55.0)
     holloway_ride_out ped=m_holloway_cut_rider_3 horse=m_holloway_cut_horse_3 seat=(40.0, 200.0, -65.0)
@@ -857,13 +857,13 @@ script holloway_last
     wait 0.5 seconds
     fadetoblack off time=1
     StartMusicTrack track="music\vag\songs\LastBattle" loop
-    holloway_talk start donthideplayer who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_1 words=6
-    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_2 words=9
+    holloway_talk start donthideplayer who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_1 words=8
+    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_2 words=11
     holloway_shot who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims frames=24
     holloway_talk who=hero text=str_m_holloway_say_3 words=6
     holloway_shot who=hero frames=24
-    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_4 words=8
-    holloway_talk end who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_5 words=5
+    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_4 words=10
+    holloway_talk end who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_5 words=7
     holloway_saddle ped=m_holloway_captain horse=m_holloway_captain_horse
     CreateExplosion pos=(46880.0, -480.0, -28900.0)
     Open_z_fort_Main_front_gates

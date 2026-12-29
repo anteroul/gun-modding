@@ -80,14 +80,82 @@ script afterword_kragen_watch
 endscript
 
 
-// The conductor is only there for the look of it.
-script afterword_conductor_watch
+// The gambler, after Colton has won everything at the table in Empire.
+script afterword_debt_watch
     afterword_watch {
-    spot=(49977.0, -1201.0, -9500.0)
+    after=POKER_EMPIRE_WON
+    done=AFTERWORD_DEBT_DONE
+    spot=(2960.0, -66.0, -2250.0)
     near=2500
     far=3500
-    peds=[ afterword_conductor ]
-    act=afterword_conductor_act
+    peds=[ afterword_debt_ped ]
+    act=afterword_debt_act
+    }
+endscript
+
+
+// The barber's brother, by the water tower in Dodge.
+script afterword_rope_watch
+    afterword_watch {
+    done=AFTERWORD_ROPE_DONE
+    spot=(51139.0, -1207.0, -10403.0)
+    near=2500
+    far=3500
+    peds=[ afterword_rope_ped ]
+    act=afterword_rope_act
+    }
+endscript
+
+
+// The preacher, on the road below Empire.
+script afterword_bell_watch
+    afterword_watch {
+    done=AFTERWORD_BELL_DONE
+    spot=(9350.0, -290.0, -11850.0)
+    near=2500
+    far=3500
+    peds=[ afterword_bell_ped ]
+    act=afterword_bell_act
+    }
+endscript
+
+
+// One Eye Bill, after the end of the story.
+script afterword_ned_watch
+    afterword_watch {
+    after=AFTERWORD_FINALE_DONE
+    done=AFTERWORD_NED_DONE
+    spot=(53900.0, -1195.0, -10430.0)
+    near=2500
+    far=3500
+    peds=[ afterword_ned_ped ]
+    act=afterword_ned_act
+    }
+endscript
+
+
+// The young gun, in front of the Alhambra.
+script afterword_duel_watch
+    afterword_watch {
+    done=AFTERWORD_DUEL_DONE
+    spot=(53250.0, -1196.0, -10420.0)
+    near=2500
+    far=3500
+    peds=[ afterword_duel_ped ]
+    act=afterword_duel_act
+    }
+endscript
+
+
+// The rancher without a horse, on the plains west of Dodge.
+script afterword_horse_watch
+    afterword_watch {
+    done=AFTERWORD_HORSE_DONE
+    spot=(36800.0, -1236.0, -9000.0)
+    near=3000
+    far=4000
+    peds=[ afterword_horse_ped ]
+    act=afterword_horse_act
     }
 endscript
 
@@ -103,11 +171,6 @@ script afterword_fort_watch
     peds=[ afterword_fort_ped ]
     act=afterword_fort_act
     }
-endscript
-
-
-script afterword_conductor_act
-    afterword_conductor:StandIdle
 endscript
 
 
@@ -196,32 +259,6 @@ script afterword_fort_act
 endscript
 
 
-// One line of Colton's talk with someone, with the camera on who, for long enough to
-// read its words. The other one would stand in front of the camera.
-script afterword_say with=afterword_denton
-    if (<who>=hero)
-        <with>:hide
-        hero:unhide
-    else
-        hero:hide
-        <with>:unhide
-    endif
-    BlockWithSimpleCutscene {
-        <...>
-        frames=(60 + 24 * <words>)
-        targetid=<who>
-        StreamAndText=<text>
-        always_show_text
-        dont_wait_for_stream
-        donthideplayer
-    }
-    if GotParam end
-        <with>:unhide
-        hero:unhide
-    endif
-endscript
-
-
 // He shoots at a buffalo until someone talks to him. It can't die: he does hit
 // it now and then, and then there would be no shots to hear.
 script afterword_hunter_act
@@ -288,6 +325,323 @@ afterword_kragen_shot = {
     quat = (-0.103879, -0.889190, 0.250786)
     fov = 50
 }
+
+// The gambler on his knees, from nearly as low.
+afterword_debt_shot = { lockto=world pos=(3085.0, 2.0, -2300.0) quat=(-0.072947, 0.558449, -0.049387) fov=50.0 }
+
+// On his knees outside Hoodoo's. When he is turned down he is gone until Colton wins there
+// again.
+script afterword_debt_act
+    begin
+        if not IsAlive name=afterword_debt_ped
+            break
+        endif
+        afterword_debt_kneel
+        <first>=1
+        if getGlobalFlag flag=AFTERWORD_DEBT_MET
+            <first>=0
+        endif
+        afterword_talk ped=afterword_debt_ped name="THE GAMBLER" met=AFTERWORD_DEBT_MET
+        afterword_debt_kneel
+        if (<first>=1)
+            afterword_say start with=afterword_debt_ped who=afterword_debt_ped afterword_debt_shot text=str_afterword_debt_1 words=8
+            afterword_say with=afterword_debt_ped who=hero text=str_afterword_debt_2 words=6
+            afterword_say with=afterword_debt_ped who=afterword_debt_ped afterword_debt_shot text=str_afterword_debt_3 words=9
+            afterword_say end with=afterword_debt_ped who=afterword_debt_ped afterword_debt_shot text=str_afterword_debt_4 words=10
+        endif
+        M_S_yes_no_dialog_box {
+        title="THE GAMBLER"
+        brief="GO WITH HIM TO THE LOAN SHARK?"
+        descrip="The money you won from him was owed to a loan shark, and it's due today. He wants somebody beside him when he asks for more time."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_bad_debt stage=walk }
+        else
+            UnSetGlobalFlag flag=POKER_EMPIRE_WON
+            spawnscriptlater afterword_debt_leave
+        endif
+        break
+    repeat
+endscript
+
+
+// Once nobody is looking.
+script afterword_debt_leave
+    begin
+        wait 1 second
+        if not IsAlive name=afterword_debt_ped
+            break
+        endif
+        afterword_debt_ped:obj_getposition
+        GetDistance objecta=hero posb=<pos>
+        if (<dist_atob> > 2000)
+            kill name=afterword_debt_ped
+            break
+        endif
+    repeat
+endscript
+
+
+script afterword_debt_kneel
+    afterword_debt_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=M_S_RE2_Ped_Male_Beg weight=1 } ] }
+endscript
+
+
+// Below the water tower, and in a hurry.
+script afterword_rope_act
+    begin
+        if not IsAlive name=afterword_rope_ped
+            break
+        endif
+        afterword_rope_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_TallkIdle weight=1 } ] }
+        <first>=1
+        if getGlobalFlag flag=AFTERWORD_ROPE_MET
+            <first>=0
+        endif
+        afterword_talk ped=afterword_rope_ped name="THE BARBER'S BROTHER" met=AFTERWORD_ROPE_MET
+        if (<first>=1)
+            afterword_say start with=afterword_rope_ped who=afterword_rope_ped text=str_afterword_rope_1 words=7
+            afterword_say with=afterword_rope_ped who=hero text=str_afterword_rope_2 words=2
+            afterword_say with=afterword_rope_ped who=afterword_rope_ped text=str_afterword_rope_3 words=8
+            afterword_say with=afterword_rope_ped who=afterword_rope_ped text=str_afterword_rope_4 words=9
+            afterword_say with=afterword_rope_ped who=hero text=str_afterword_rope_5 words=6
+            afterword_say end with=afterword_rope_ped who=afterword_rope_ped text=str_afterword_rope_6 words=10
+        endif
+        M_S_yes_no_dialog_box {
+        title="THE BARBER'S BROTHER"
+        brief="SAVE THE BARBER FROM THE ROPE?"
+        descrip="What's left of the Red Hand think he is Colton White. You can shoot the rope from the water tower, if you're quick."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_wrong_man stage=rope }
+            break
+        endif
+    repeat
+endscript
+
+
+// In front of the jail.
+script afterword_shine_act
+    begin
+        if not IsAlive name=afterword_shine_ped
+            break
+        endif
+        afterword_shine_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_TallkIdle weight=1 } ] }
+        <first>=1
+        if getGlobalFlag flag=AFTERWORD_SHINE_MET
+            <first>=0
+        endif
+        afterword_talk ped=afterword_shine_ped name="FEDERAL MARSHAL" met=AFTERWORD_SHINE_MET
+        if (<first>=1)
+            afterword_say start with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_1 words=7
+            afterword_say with=afterword_shine_ped who=hero text=str_afterword_shine_2 words=5
+            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_3 words=11
+            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_4 words=9
+            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_5 words=9
+            afterword_say with=afterword_shine_ped who=hero text=str_afterword_shine_6 words=6
+            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_7 words=14
+            afterword_say end with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_8 words=10
+        endif
+        M_S_yes_no_dialog_box {
+        title="FEDERAL MARSHAL"
+        brief="CRUSH THE MOONSHINERS?"
+        descrip="Drag the seller to the jail, make him talk, and burn all five stills. It's a long ride."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_moonshine stage=arrest }
+            break
+        endif
+    repeat
+endscript
+
+
+// The marshal, at the jail in Empire.
+script afterword_shine_watch
+    afterword_watch {
+    done=AFTERWORD_SHINE_DONE
+    spot=(6560.0, -156.0, -2230.0)
+    near=2500
+    far=3500
+    peds=[ afterword_shine_ped ]
+    act=afterword_shine_act
+    }
+endscript
+
+
+// Behind the bank, out of sight.
+script afterword_bank_act
+    begin
+        if not IsAlive name=afterword_bank_ped
+            break
+        endif
+        afterword_bank_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_TallkIdle weight=1 } ] }
+        <first>=1
+        if getGlobalFlag flag=AFTERWORD_BANK_MET
+            <first>=0
+        endif
+        afterword_talk ped=afterword_bank_ped name="CHAVEZ" met=AFTERWORD_BANK_MET
+        if (<first>=1)
+            afterword_say start with=afterword_bank_ped who=afterword_bank_ped text=str_afterword_bank_1 words=8
+            afterword_say with=afterword_bank_ped who=hero text=str_afterword_bank_2 words=3
+            afterword_say with=afterword_bank_ped who=afterword_bank_ped text=str_afterword_bank_3 words=8
+            afterword_say with=afterword_bank_ped who=hero text=str_afterword_bank_4 words=7
+            afterword_say with=afterword_bank_ped who=afterword_bank_ped text=str_afterword_bank_5 words=9
+            afterword_say with=afterword_bank_ped who=hero text=str_afterword_bank_6 words=5
+            afterword_say end with=afterword_bank_ped who=afterword_bank_ped text=str_afterword_bank_7 words=8
+        endif
+        M_S_yes_no_dialog_box {
+        title="CHAVEZ"
+        brief="ROB THE EMPIRE BANK?"
+        descrip="Magruder's money is still in the safe. Soapy keeps the teller busy, you open it, and Chavez has the horses behind the bank."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_empire_bank stage=inside }
+            break
+        endif
+    repeat
+endscript
+
+
+// Chavez, on the road behind the bank.
+script afterword_bank_watch
+    afterword_watch {
+    done=AFTERWORD_BANK_DONE
+    spot=(4900.0, -117.0, -2250.0)
+    near=2500
+    far=3500
+    peds=[ afterword_bank_ped ]
+    act=afterword_bank_act
+    }
+endscript
+
+
+// Next to the only house that is left.
+script afterword_bell_act
+    begin
+        if not IsAlive name=afterword_bell_ped
+            break
+        endif
+        afterword_bell_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_TallkIdle weight=1 } ] }
+        <first>=1
+        if getGlobalFlag flag=AFTERWORD_BELL_MET
+            <first>=0
+        endif
+        afterword_talk ped=afterword_bell_ped name="THE PREACHER" met=AFTERWORD_BELL_MET
+        if (<first>=1)
+            afterword_say start with=afterword_bell_ped who=afterword_bell_ped text=str_afterword_bell_1 words=9
+            afterword_say with=afterword_bell_ped who=hero text=str_afterword_bell_2 words=8
+            afterword_say with=afterword_bell_ped who=afterword_bell_ped text=str_afterword_bell_3 words=11
+            afterword_say with=afterword_bell_ped who=hero text=str_afterword_bell_4 words=7
+            afterword_say end with=afterword_bell_ped who=afterword_bell_ped text=str_afterword_bell_5 words=9
+        endif
+        M_S_yes_no_dialog_box {
+        title="THE PREACHER"
+        brief="STAY WITH HIM UNTIL DARK?"
+        descrip="His bell brings raiders every evening, but he won't stop ringing it. He thinks his son can hear it."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_preachers_bell stage=first }
+            break
+        endif
+    repeat
+endscript
+
+
+// He drank here with Ned.
+script afterword_ned_act
+    begin
+        if not IsAlive name=afterword_ned_ped
+            break
+        endif
+        afterword_ned_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_TallkIdle weight=1 } ] }
+        <first>=1
+        if getGlobalFlag flag=AFTERWORD_NED_MET
+            <first>=0
+        endif
+        afterword_talk ped=afterword_ned_ped name="ONE EYE BILL" met=AFTERWORD_NED_MET
+        if (<first>=1)
+            afterword_say start with=afterword_ned_ped who=afterword_ned_ped text=str_afterword_ned_1 words=8
+            afterword_say with=afterword_ned_ped who=hero text=str_afterword_ned_2 words=9
+            afterword_say with=afterword_ned_ped who=afterword_ned_ped text=str_afterword_ned_3 words=10
+            afterword_say with=afterword_ned_ped who=afterword_ned_ped text=str_afterword_ned_4 words=12
+            afterword_say with=afterword_ned_ped who=hero text=str_afterword_ned_5 words=3
+            afterword_say end with=afterword_ned_ped who=afterword_ned_ped text=str_afterword_ned_6 words=8
+        endif
+        M_S_yes_no_dialog_box {
+        title="ONE EYE BILL"
+        brief="TAKE HIM TO THE MORNING STAR?"
+        descrip="He wants to pay a debt where Ned died: a bottle he owed him."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_neds_bottle stage=visit }
+            break
+        endif
+    repeat
+endscript
+
+
+// In front of the Alhambra, waiting for somebody famous.
+script afterword_duel_act
+    begin
+        if not IsAlive name=afterword_duel_ped
+            break
+        endif
+        afterword_duel_ped:StandIdle
+        <first>=1
+        if getGlobalFlag flag=AFTERWORD_DUEL_MET
+            <first>=0
+        endif
+        afterword_talk ped=afterword_duel_ped name="THE YOUNG GUN" met=AFTERWORD_DUEL_MET
+        afterword_duel_ped:StandIdle
+        if (<first>=1)
+            afterword_say start with=afterword_duel_ped who=afterword_duel_ped text=str_afterword_duel_1 words=7
+            afterword_say with=afterword_duel_ped who=hero text=str_afterword_duel_2 words=2
+            afterword_say end with=afterword_duel_ped who=afterword_duel_ped text=str_afterword_duel_3 words=8
+        endif
+        M_S_yes_no_dialog_box {
+        title="THE YOUNG GUN"
+        brief="FIGHT A DUEL WITH HIM?"
+        descrip="He came to Dodge to find out who is faster, and he didn't come alone. Wait for the bell, then draw. There's $30 for whoever is left standing."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_fastest_gun stage=first }
+            break
+        endif
+    repeat
+endscript
+
+
+// On foot by the road, where he last saw his horse.
+script afterword_horse_act
+    begin
+        if not IsAlive name=afterword_horse_ped
+            break
+        endif
+        afterword_horse_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_Cheer02 weight=1 } ] }
+        <first>=1
+        if getGlobalFlag flag=AFTERWORD_HORSE_MET
+            <first>=0
+        endif
+        afterword_talk ped=afterword_horse_ped name="THE RANCHER" met=AFTERWORD_HORSE_MET
+        afterword_horse_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_TallkIdle weight=1 } ] }
+        if (<first>=1)
+            afterword_say start with=afterword_horse_ped who=afterword_horse_ped text=str_afterword_horse_1 words=6
+            afterword_say with=afterword_horse_ped who=afterword_horse_ped text=str_afterword_horse_2 words=10
+            afterword_say with=afterword_horse_ped who=hero text=str_afterword_horse_3 words=4
+            afterword_say end with=afterword_horse_ped who=afterword_horse_ped text=str_afterword_horse_4 words=8
+        endif
+        M_S_yes_no_dialog_box {
+        title="THE RANCHER"
+        brief="GO AFTER THE HORSE THIEF?"
+        descrip="A stranger rode off on his mare while he was getting water. There's $10 in it for whoever brings her back, alive."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_horse_thief stage=chase }
+            break
+        endif
+    repeat
+endscript
+
 
 // Shot in the belly, and lying there until someone comes by.
 script afterword_kragen_act
@@ -388,52 +742,4 @@ script gun_store_act
     BlockWithSimpleCutscene start targetid=gun_store_ped StreamAndText=M_S_Master_TownShop_alt2 end
     change WhichStore=3
     spawnscriptlater noqbid afterword_enter params={ mission=m_s_store1 stage=Side_STORE1_Start_Mission }
-endscript
-
-
-// In front of the jail.
-script afterword_shine_act
-    begin
-        if not IsAlive name=afterword_shine_ped
-            break
-        endif
-        afterword_shine_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_TallkIdle weight=1 } ] }
-        <first>=1
-        if getGlobalFlag flag=AFTERWORD_SHINE_MET
-            <first>=0
-        endif
-        afterword_talk ped=afterword_shine_ped name="FEDERAL MARSHAL" met=AFTERWORD_SHINE_MET
-        if (<first>=1)
-            afterword_say start with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_1 words=7
-            afterword_say with=afterword_shine_ped who=hero text=str_afterword_shine_2 words=5
-            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_3 words=11
-            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_4 words=9
-            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_5 words=9
-            afterword_say with=afterword_shine_ped who=hero text=str_afterword_shine_6 words=6
-            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_7 words=14
-            afterword_say end with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_8 words=10
-        endif
-        M_S_yes_no_dialog_box {
-        title="FEDERAL MARSHAL"
-        brief="CRUSH THE MOONSHINERS?"
-        descrip="Drag the seller to the jail, make him talk, and burn all five stills. It's a long ride."
-        }
-        if (<M_S_yes_no_dialog_box_result>=yes)
-            spawnscriptlater noqbid afterword_enter params={ mission=m_moonshine stage=arrest }
-            break
-        endif
-    repeat
-endscript
-
-
-// The marshal, at the jail in Empire.
-script afterword_shine_watch
-    afterword_watch {
-    done=AFTERWORD_SHINE_DONE
-    spot=(6560.0, -156.0, -2230.0)
-    near=2500
-    far=3500
-    peds=[ afterword_shine_ped ]
-    act=afterword_shine_act
-    }
 endscript

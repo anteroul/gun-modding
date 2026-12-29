@@ -29,20 +29,6 @@ m_s_master_NodeArray = #append [
         lod_dist2 = 350
     }
     {
-        cell_id = 6559
-        pos = (49977.0, -1201.0, -9500.0)
-        angles = (0.0, 1.54, 0.0)
-        name = afterword_conductor
-        class = pedestrian
-        type = Ped_Conductor
-        AbsentInNetGames
-        skeletonname = gun
-        profile = Ped_Conductor
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
         cell_id = 1847
         pos = (46230.0, -447.07, -28760.0)
         angles = (0.0, 1.5708, 0.0)
@@ -85,6 +71,37 @@ m_s_master_NodeArray = #append [
         lod_dist1 = 250
         lod_dist2 = 350
     }
+    // The gambler who lost another man's money.
+    {
+        cell_id = 4169
+        pos = (2960.0, -66.0, -2250.0)
+        angles = (0.0, 1.5708, 0.0)
+        name = afterword_debt_ped
+        class = pedestrian
+        type = Ped_GenericMale
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_DebtGambler
+        Extra_Anims = animload_afterword_beg
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    // The brother of the man on the gallows.
+    {
+        cell_id = 6284
+        pos = (51139.0, -1207.0, -10403.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_rope_ped
+        class = pedestrian
+        type = Ped_GenericMale
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_WrongMansBrother
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
     // The marshal in front of the jail.
     {
         cell_id = 3896
@@ -96,6 +113,81 @@ m_s_master_NodeArray = #append [
         AbsentInNetGames
         skeletonname = gun
         profile = Ped_AfterwordMarshal
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    // Chavez behind the bank.
+    {
+        cell_id = 4049
+        pos = (4900.0, -113.8, -2250.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_bank_ped
+        class = pedestrian
+        type = Ped_Chavez
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_Chavez
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    // The preacher in front of the meeting house.
+    {
+        cell_id = 8661
+        pos = (9350.0, -271.0, -11850.0)
+        angles = (0.0, 1.5708, 0.0)
+        name = afterword_bell_ped
+        class = pedestrian
+        type = Ped_Stockman
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_Preacher
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    // Ned's old friend, at the other end of the Alhambra.
+    {
+        cell_id = 6227
+        pos = (53900.0, -1195.5, -10430.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_ned_ped
+        class = pedestrian
+        type = Ped_OneEyeBill
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_OneEyeBill
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    // The one who wants a duel.
+    {
+        cell_id = 6386
+        pos = (53250.0, -1196.0, -10420.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_duel_ped
+        class = pedestrian
+        type = Ped_Outlaw_1
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_DuelYoung
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    // The rancher whose horse was stolen.
+    {
+        cell_id = 5522
+        pos = (36800.0, -1236.0, -9000.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_horse_ped
+        class = pedestrian
+        type = Ped_Rancher
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_HorseOwner
         suspenddistance = 10000
         lod_dist1 = 250
         lod_dist2 = 350

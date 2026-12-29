@@ -123,30 +123,26 @@ Dropped: "A Seat in Empire", "Gulley Pass" and the story mission with One Eye Bi
 - Hard but not brutal, so there is something lighter between the story missions.
 1. **The Hunter** (buffalo hunt, already made): you come across him shooting at a buffalo in the Badlands. The game's free roam still has a leftover script for talking to him. Pays $5. **Built:** `mods/afterword`. He gets a map icon once you have met him. The replay list came with Night Train.
 2. **Kragen's Stronghold:** Hoodoo Brown can't send Colton any more, since he dies in the story. Instead a mail rider lies shot where the path leaves the road below the mountain, and warns you off the Kragen boys. Pays $20. **Built:** `mods/afterword`; the mission itself is in `mods/minigames`, where Hoodoo Brown still sends you.
-3. **Bad Debt:** set in Empire, since so much already happens in Dodge. Clean out a poker table there, and one of the players is waiting for you outside. He isn't after a fight: the money you won was what he owed a loan shark, due today. He asks Colton to stand beside him while he begs for more time. You notice him because he is on his knees outside, crying into his hands. **Checked, works:** a begging animation from the marshal missions looks right for it. The game has no crying sound; Soapy's begging lines are the nearest, still to be listened to.
-   - Walk with him to the loan shark. The talk goes wrong, and you have to keep him alive against the shark's men.
-   - If he dies, the mission fails. If he lives, you get a share of what the loan shark leaves behind, about $20.
-   - Only starts after you really win a table, so it needs poker installed. If you walk away, he asks again after your next win.
-4. **Fastest Gun:** a stranger outside a saloon wants a duel. Every win brings a better one, ending with a named gunslinger.
-5. **Ned's Bottle:** One Eye Bill, an outlaw who used to drink with Ned at the Alhambra, has kept a bottle to share with him, and a letter. He and Colton take the bottle to the place where Ned died. No fighting until someone else turns up. It opens after the finale, since the letter tells how Ned knew the name:
+3. **Bad Debt:** set in Empire, since so much already happens in Dodge. Clean out a poker table there, and one of the players waits outside on his knees. The money you won was what he owed a loan shark, due today. **Built:** `mods/afterword`.
+   - Walk with him to the loan shark behind the hotel. The talk goes wrong, and you have to keep him alive against the shark's men. Leaving him behind or letting him die fails the mission. Pays $20.
+   - Only starts after you really win a table, so the mod needs poker. If you turn him down, he asks again after your next win.
+4. **Fastest Gun:** a young gun in front of the Alhambra wants a duel. Every win brings a better one, ending with Caleb Rudd. **Built:** `mods/afterword`.
+   - Three duels. Draw when the church bell rings: earlier, too late or walking closer loses. They shoot after 3.0, 2.3 and 1.7 seconds. Pays $30.
+5. **Ned's Bottle:** One Eye Bill, an outlaw who used to drink with Ned at the Alhambra, has kept a bottle to share with him, and a letter. He and Colton take the bottle to the place where Ned died. No fighting until someone else turns up. It opens after the finale, since the letter tells how Ned knew the name. **Built:** `mods/afterword`, at the wreck of the Morning Star, with bounty hunters who are after Bill. Pays $10. Until the finale exists nothing sets `AFTERWORD_FINALE_DONE`; set `afterword_ned_early` to 1 to play it now.
    - "The Apache told me his name, and that there was one before him. I never told the boy. One lie was enough to carry."
-6. **The Empire Bank:** not started.
-   - Based on Rob Empire Bank from Gun Showdown on the PSP, with room for changes. **Chavez** gives the job and rides along. Clay isn't in it: he got what he wanted when Magruder died.
-   - **Soapy** is in on it too, with two fingers missing, as Magruder left him. **Checked:** the body with two missing fingers is in the files, but only in cutscenes. It would be copied the way Seth was, so his face may not move.
-   - **Checked:** the game has the bank in Empire as an area of its own, with counters, desks and teller cages. I haven't seen a vault in it yet. Chavez has a full model in several missions.
-   - My suggestion: Soapy talks to the teller while Colton gets into position, then the vault, a shootout with the bank's guards, and a ride out of Empire with Chavez.
-   - To do first: walk through the bank in the game, and get the PSP mission's steps from you or a video. I found no written walkthrough.
-7. **The Wrong Man** (Dodge): a man is about to hang for a robbery "Colton White" did. Shoot the rope from the water tower, then get him out of town alive. The robber was Seth, so it is also a clue for the main story. Idea. The hanging in the unused Greenlight Intro may be useful for it.
-8. **The Preacher's Bell** (a burned settlement): an old man rings a bell every evening, and it draws raiders. He won't stop, because his son is still out there. Hold out until dark; the last rider to come in is the son. Idea.
+6. **The Empire Bank:** based on Rob Empire Bank from Gun Showdown on the PSP. **Chavez** gives the job and rides along. Clay isn't in it: he got what he wanted when Magruder died. **Built:** `mods/afterword`, without the PSP mission's exact steps.
+   - Soapy, two fingers short, keeps the teller busy. Colton goes behind the counter under the stairs and blows open the safe. Then a shootout with the guards, and a ride out over the bridge with Chavez. Three stages, pays $75.
+   - The bank had no vault, so the safe is new, with the textures of the one on the Morning Star. Soapy's body and head come from the cutscenes: his face doesn't move.
+7. **The Wrong Man** (Dodge): a man is about to hang for a robbery "Colton White" did. Shoot the rope from the water tower, then get him out of town alive. The robber was Seth, so it is also a clue for the main story. **Built:** `mods/afterword`, with the gallows from Soapy's hanging. Pays $15.
+8. **The Preacher's Bell** (all that is left of a settlement): an old man rings a bell every evening, and it draws raiders. He won't stop, because his son is still out there. Hold out until dark; the last rider to come in is the son. **Built:** `mods/afterword`, at the house by the river below Empire. Shooting the son fails the mission. Pays $15.
 9. **Bottle Shooter:** a bored drunk at Hecht Ranch is shooting at bottles on a water trough, and missing. He bets you $5 he can still beat you. **Built:** `mods/afterword`.
    - Ten bottles, you against him; each counts for whoever breaks it. A tie means another round.
    - He hits with 15% of his shots. When you win he offers a second round for $10 more. There was only water in the bottles, he is sober, and hits with 65%: about one bottle every 2.5 seconds. You can also take the $5 and leave.
    - Losing costs nothing. Shooting him fails the mission. Bottles broken from too close or with explosive rounds count for nobody.
-10. **Horse Thief:** a man on foot waves you down on the open plains: "That's my horse!" The thief is already riding away.
+10. **Horse Thief:** a man on foot waves you down on the open plains: "That's my horse!" The thief is already riding away. **Built:** `mods/afterword`.
    - Chase him, get him off the horse, and ride it back to its owner for $10. You can't keep it; there is already Reed's horse for that.
    - It fails if the horse or the owner dies, or the thief gets too far away.
    - Reuses the checks for the horse from the Shifty Scholz bounty. That one is a fight with a gang, this is one rider and a chase.
-   - To check first: that he can follow a route at full gallop without getting stuck.
 11. **Moonshine:** after the mission of the same name in Gun Showdown on the PSP, rebuilt from a player's description of it. The **federal marshal** at Empire's jail gives the job instead of Pancho, since Hoodoo is dead. **Built:** `mods/afterword`. Pays $75, with a checkpoint at every step.
    - Grab the seller in the alley, drag him to the cell, and hit him three times until he talks. If he dies, the mission fails.
    - Five stills: the ledge above Piper Lake, the east rock in the canyons, the mine in the Badlands, below the ledge where the coach lost its wheel, and by the hut near the Apache camp. Only whiskey bombs hurt them, three for each. There is a crate of them at every still but the third.
@@ -172,17 +168,14 @@ Maybe later:
 - **Money:** each story mission pays about $25. The rifles stay expensive and optional; poker is the quick way to afford them, or to lose it all.
 
 ## 8. Order, with something to play after each step
-**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade, Bottle Shooter, Kragen's Stronghold as a stranger, Moonshine.
+**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade, Bottle Shooter, Kragen's Stronghold as a stranger, and all the other strangers of section 5.
 
-1. Horse Thief.
-2. A test of the Gatling gun on a moving wagon, since the finale depends on it.
-3. In Your Name.
-4. The Healer's Debt, with the new ending of Holloway's Crusade.
-5. Two of a Kind.
-6. The Empire Bank.
-7. The Wrong Man, The Preacher's Bell, Bad Debt, Fastest Gun and Ned's Bottle, one at a time.
-8. Challenges and rewards, then the new weapon models.
+1. A test of the Gatling gun on a moving wagon, since the finale depends on it.
+2. In Your Name.
+3. The Healer's Debt, with the new ending of Holloway's Crusade.
+4. Two of a Kind. It has to set `AFTERWORD_FINALE_DONE`, for Ned's Bottle.
+5. Challenges and rewards, then the new weapon models.
 
 ## Open questions
 - Is $100 enough for the high-stakes table?
-- What do you remember best from the PSP mission that has to be in it?
+- What do you remember best from the PSP bank robbery that has to be in the Empire Bank?

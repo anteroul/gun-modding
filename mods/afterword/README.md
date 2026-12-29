@@ -29,10 +29,32 @@ you've met them:
   mountain leaves the road above Piper Lake. The Kragen boys robbed him. Climb up
   to their camp and kill Joe Kragen for $20: it is Kragen's Stronghold from
   `mods/minigames`, with your own weapons. Each part has a checkpoint.
+- **The rancher** waves you down by the railroad, east of the Badlands. A thief is
+  riding off on his horse. Shoot the man and not the horse, then ride her back,
+  for $10.
+- **The gambler** is on his knees outside Hoodoo's in Empire, after you have
+  cleaned out the poker table there. The money was a loan shark's. Go with him to
+  ask for more time, and keep him alive when the answer is no, for $20.
+- **The young gun** stands in front of the Alhambra in Dodge and wants a duel.
+  Three men, each faster than the one before. Stand still and draw when the bell
+  rings, not before. $30.
+- **The barber's brother** waits below the water tower in Dodge. The Red Hand is
+  about to hang the barber for something Colton White did. Shoot the rope, then
+  get him to safety, for $15.
+- **The preacher** at the old house by the river below Empire rings his bell
+  every evening, and raiders hear it. Protect him until dark, for $15. Look
+  before you shoot at the last one.
+- **Chavez** hides behind the bank in Empire. Magruder's money is still in it.
+  Soapy keeps the teller busy, you blow open the safe, and the three of you
+  share. Three parts with a checkpoint each, $75.
 - **The federal marshal** at Empire's jail wants the moonshiners gone. Grab the one
   who sells it, drag him to the cell and make him talk. Then burn five stills with
   whiskey bombs, get out of a mine before it blows, and stop Irish. After the
   mission Moonshine in GUN Showdown. A checkpoint at every step, $75.
+- **One Eye Bill** will sit at the Alhambra in Dodge after the last story mission,
+  with a bottle for Ned and a letter. That mission isn't made yet, so for now he
+  only comes when `afterword_ned_early` in `scripts/game/mission.q` is 1. The
+  letter gives away the story. $10.
 - **The gunsmith** stands outside his shop in Dodge, the one with the GUNSMITH
   sign. He sells two rifles and a third level of some upgrades:
 

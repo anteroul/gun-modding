@@ -1,3 +1,7 @@
+// Saved: Colton cleaned out the table in Empire. The afterword mod clears it. It keeps a
+// list of the numbers it uses, from 200 up.
+POKER_EMPIRE_WON = 219
+
 // The tables. Everyone starts with 100 chips, which is fixed in the exe, so it's
 // the price of a chip that differs. The buy-in is 100 chips. round picks the
 // game's own opponents and rules: with 1 to 3 Colton can cheat, but only on Easy

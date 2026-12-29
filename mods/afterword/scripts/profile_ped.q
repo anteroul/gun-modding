@@ -1,15 +1,3 @@
-// The man by the tracks in Dodge, who looks like the captain of the steamboat.
-Ped_Conductor = {
-    human_friend_creation_params
-    sex = male
-    inventory = inventory_pistol
-    faction = faction_generic_friend
-    // One of the steamboat's crew, always with a cap on.
-    ped_body = { desc_id=Ped_SteamBoatCrew }
-    ped_SteamBoatCrew_Hair = { desc_id=Ped_SteamBoatCrew_Hair01 }
-    ped_SteamBoatCrew_Hat = { desc_id=Ped_SteamBoatCrew_Hat01 }
-    ped_SteamBoatCrew_Tie = { desc_id=Ped_SteamBoatCrew_Tie01 }
-}
 // Captain Silas Holloway: a cavalryman who is otherwise only in two cutscenes.
 Ped_Holloway = {
     human_creation_params
@@ -18,7 +6,7 @@ Ped_Holloway = {
     stats = stats_magruder_malitia
     faction = faction_generic_enemy
     item_speed = item_speed_fast
-    Appearance_CalverySoldier02
+    Appearance_CalverySoldier01
     voice_profile = MagMilitia
 }
 // Mans the gun on a keelboat.
@@ -49,6 +37,148 @@ Ped_MailRider = {
     stats = stats_cheapvision
     faction = faction_generic_friend
     Appearance_PonyQuest
+    voice_profile_options = GenericMaleVoices
+}
+// Has nothing left, not even a gun.
+Ped_HorseOwner = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_Rancher
+    voice_profile = rancher
+}
+// Owes more than he has.
+Ped_DebtGambler = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_GenericMale_3
+    voice_profile_options = GenericMaleVoices
+}
+Ped_LoanShark = {
+    human_creation_params
+    sex = male
+    inventory = inventory_pistol
+    stats = stats_debt
+    faction = faction_generic_enemy
+    Appearance_Stockman
+    voice_profile_options = HoodooMenVoices
+}
+// The men in Fastest Gun.
+Ped_DuelYoung = {
+    human_creation_params
+    sex = male
+    inventory = inventory_pistol
+    faction = faction_generic_enemy
+    Appearance_Outlaw_1
+    voice_profile_options = GenericMaleVoices
+}
+Ped_DuelSecond = {
+    human_creation_params
+    sex = male
+    inventory = inventory_pistol
+    faction = faction_generic_enemy
+    Appearance_Empire_Pistol
+    voice_profile_options = HoodooMenVoices
+}
+Ped_DuelRudd = {
+    human_creation_params
+    sex = male
+    inventory = inventory_pistol
+    faction = faction_generic_enemy
+    Appearance_Blade
+    voice_profile_options = HoodooMenVoices
+}
+// Pruitt's men open fire from close by, on two who stand in the open.
+stats_debt = { stats_standard health=health_semitough accuracy=accuracy_bad }
+Ped_DebtMan = {
+    human_creation_params
+    sex = male
+    inventory = inventory_pistol
+    stats = stats_debt
+    faction = faction_generic_enemy
+    Appearance_Empire_Pistol
+    voice_profile_options = HoodooMenVoices
+}
+// A barber, whatever the Red Hand say.
+Ped_WrongMan = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_GenericMale_3
+    voice_profile_options = GenericMaleVoices
+}
+// His brother.
+Ped_WrongMansBrother = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_GenericMale_2
+    voice_profile_options = GenericMaleVoices
+}
+// Rings the bell every evening.
+Ped_Preacher = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_Stockman
+    voice_profile_options = GenericMaleVoices
+}
+Ped_PreachersSon = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_GenericMale_2
+    voice_profile_options = GenericMaleVoices
+}
+// The bounty hunters in Ned's Bottle.
+Ped_HunterPistol = {
+    human_creation_params
+    sex = male
+    inventory = inventory_pistol
+    faction = faction_generic_enemy
+    Appearance_Empire_Pistol
+    voice_profile_options = HoodooMenVoices
+}
+Ped_HunterRifle = {
+    human_creation_params
+    sex = male
+    inventory = inventory_rifle
+    faction = faction_generic_enemy
+    Appearance_Empire_Rifle
+    voice_profile_options = HoodooMenVoices
+}
+// Two fingers short.
+Ped_Soapy_Fingers = {
+    human_friend_creation_params
+    sex = male
+    ped_body = { desc_id=Ped_Soapy_Fingers_Body }
+    ped_m_head = { desc_id=Ped_Soapy_Fingers_Head }
+    scale = (0.93, 0.93, 0.93)
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    voice_profile = Soapy
+}
+Ped_Teller = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_GenericMale_3
     voice_profile_options = GenericMaleVoices
 }
 // The federal marshal of the rescue missions.

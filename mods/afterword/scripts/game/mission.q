@@ -1,6 +1,9 @@
 // 1: only once the game is 100% complete. 0: from the start of free roam.
 afterword_needs_100 = 1
 
+// 1: One Eye Bill is there before the end of the story. His letter gives it away.
+afterword_ned_early = 0
+
 // What's done is kept in the game's own saved flags. It uses numbers up to 123
 // and there are 256, so 200 and up are for this mod. Don't renumber them: saves
 // have them. A new heroinfo tag won't do instead: reading one that a save
@@ -15,8 +18,25 @@ AFTERWORD_BOTTLES_DONE = 206
 AFTERWORD_BOTTLES_MET = 207
 AFTERWORD_KRAGEN_DONE = 208
 AFTERWORD_KRAGEN_MET = 209
+AFTERWORD_HORSE_DONE = 217
+AFTERWORD_HORSE_MET = 218
+// 219 is POKER_EMPIRE_WON, in the poker mod.
+AFTERWORD_DEBT_DONE = 220
+AFTERWORD_DEBT_MET = 221
+AFTERWORD_DUEL_DONE = 222
+AFTERWORD_DUEL_MET = 223
+AFTERWORD_ROPE_DONE = 224
+AFTERWORD_ROPE_MET = 225
+AFTERWORD_BELL_DONE = 226
+AFTERWORD_BELL_MET = 227
+AFTERWORD_NED_DONE = 228
+AFTERWORD_NED_MET = 229
+AFTERWORD_BANK_DONE = 231
+AFTERWORD_BANK_MET = 232
 AFTERWORD_SHINE_DONE = 233
 AFTERWORD_SHINE_MET = 234
+// Nothing sets this yet: the last story mission will.
+AFTERWORD_FINALE_DONE = 230
 GUN_STORE_HENRY = 210
 GUN_STORE_COLT = 211
 GUN_STORE_PISTOL_LOADER = 212
@@ -47,6 +67,46 @@ str_afterword_kragen_5 = "And Joe Kragen. He's fond of dynamite."
 str_afterword_kragen_6 = "Then I'll go up there quietly."
 str_afterword_kragen_7 = "Kill him, and there's twenty dollars in it."
 
+// The rancher whose horse was stolen.
+str_afterword_horse_1 = "Hey! That man's on my horse!"
+str_afterword_horse_2 = "I got down for water, and he just rode off."
+str_afterword_horse_3 = "Which way did he go?"
+str_afterword_horse_4 = "West. Bring her back, and don't shoot her!"
+
+// The gambler outside Hoodoo's in Empire.
+str_afterword_debt_1 = "You cleaned me out. That money wasn't mine."
+str_afterword_debt_2 = "You put it on the table."
+str_afterword_debt_3 = "I owe it to a man called Pruitt. Today."
+str_afterword_debt_4 = "Just stand beside me while I ask for more time."
+
+// The young gun outside the Alhambra.
+str_afterword_duel_1 = "You're Colton White. They say you're fast."
+str_afterword_duel_2 = "Who says?"
+str_afterword_duel_3 = "Nobody who's still alive. That's why I'm asking."
+
+// The barber's brother, by the water tower.
+str_afterword_rope_1 = "They're hanging my brother! He did nothing!"
+str_afterword_rope_2 = "Who is?"
+str_afterword_rope_3 = "The Red Hand. They think he's Colton White."
+str_afterword_rope_4 = "Some man robbed the mail, and gave that name."
+str_afterword_rope_5 = "I'm Colton White. That wasn't me."
+str_afterword_rope_6 = "Then you know it wasn't him. Please, get up there!"
+
+// The preacher at the meeting house.
+str_afterword_bell_1 = "The bell stays, mister. I ring it every evening."
+str_afterword_bell_2 = "Every raider in these hills can hear it."
+str_afterword_bell_3 = "So can my son. He rode out, and never came back."
+str_afterword_bell_4 = "And if they come before he does?"
+str_afterword_bell_5 = "Then I'd be glad of the company. Until dark?"
+
+// One Eye Bill at the Alhambra.
+str_afterword_ned_1 = "You're Ned White's boy. They call me Bill."
+str_afterword_ned_2 = "One Eye Bill. There was a price on you."
+str_afterword_ned_3 = "There still is. Ned and I used to drink here."
+str_afterword_ned_4 = "I owe him a bottle. And I have a letter of his."
+str_afterword_ned_5 = "Ned is dead."
+str_afterword_ned_6 = "I know. Take me to where it happened."
+
 // The federal marshal at the jail in Empire.
 str_afterword_shine_1 = "You got that son of a bitch Hoodoo, hey?"
 str_afterword_shine_2 = "Is that a problem, marshal?"
@@ -56,6 +116,15 @@ str_afterword_shine_5 = "Hoodoo controlled the firewater here. Now anybody brews
 str_afterword_shine_6 = "And you want it to stop."
 str_afterword_shine_7 = "One of them sells it in the alley up the street. Bring him in."
 str_afterword_shine_8 = "Then find their stills, and blow them to kingdom come!"
+
+// Chavez behind the Empire bank.
+str_afterword_bank_1 = "Colton! Magruder is dead, but his money isn't."
+str_afterword_bank_2 = "Where is it?"
+str_afterword_bank_3 = "Right here in the Empire bank, in the safe."
+str_afterword_bank_4 = "And you want to take it out."
+str_afterword_bank_5 = "Soapy talks to the teller. I bring the horses."
+str_afterword_bank_6 = "Soapy? How are his hands?"
+str_afterword_bank_7 = "Two fingers short. He wants them paid for."
 
 // Missions that strangers send you on. They are side missions: Colton keeps his
 // own things, and gets back to where he was. on_complete is for cm_complete.
@@ -120,11 +189,20 @@ script mastersidemissioninit
     spawnscriptlater <monitor_checksum>
     spawnscriptlater afterword_hunter_watch
     spawnscriptlater afterword_denton_watch
-    spawnscriptlater afterword_conductor_watch
     spawnscriptlater afterword_fort_watch
     spawnscriptlater afterword_bottles_watch
     spawnscriptlater afterword_kragen_watch
+    spawnscriptlater afterword_horse_watch
+    spawnscriptlater afterword_debt_watch
+    spawnscriptlater afterword_duel_watch
+    spawnscriptlater afterword_rope_watch
+    spawnscriptlater afterword_bell_watch
+    spawnscriptlater afterword_bank_watch
     spawnscriptlater afterword_shine_watch
+    if (afterword_ned_early=1)
+        SetGlobalFlag flag=AFTERWORD_FINALE_DONE
+    endif
+    spawnscriptlater afterword_ned_watch
     spawnscriptlater gun_store_watch
     gun_store_give_rifles
     gun_store_apply_upgrades
@@ -294,6 +372,12 @@ script animload_afterword_shine LoadFunction=LoadAnim
     <LoadFunction> <...> name="anims\Missions\M_BF\RedHandGang\RedHandGang_Kneel.ska" descchecksum=RedHandGang_Kneel
     <LoadFunction> <...> name="anims\Missions\M_EF\Ped_Calsoldier\M_EF_Ped_CalSoldier_Party_Laugh.ska" descchecksum=M_EF_Ped_CalSoldier_Party_Laugh
     <LoadFunction> <...> name="anims\Missions/M_SS/Ped_Denton\M_SS_Ped_Denton_Dive.ska" descchecksum=M_SS_Ped_Denton_Dive
+endscript
+
+
+script animload_afterword_beg LoadFunction=LoadAnim
+    SetReferenceChecksum gun
+    <LoadFunction> <...> name="anims\Missions\M_S_RE2\Ped_Male\M_S_RE2_Ped_Male_Beg.ska" descchecksum=M_S_RE2_Ped_Male_Beg
 endscript
 
 

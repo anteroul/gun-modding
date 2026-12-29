@@ -35,6 +35,72 @@ afterword_map_information = {
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
     }
+    m_horse_thief = {
+        id = missionmenu_afterword_horse
+        title = "Stranger: THE RANCHER"
+        text = "HE PAYS $10 TO GET HIS HORSE BACK."
+        pos = (36800.0, -1236.0, -9000.0)
+        Icon = map_icon_hunt
+        head = map_head_3
+        tooltip = "RANCHER"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
+    m_bad_debt = {
+        id = missionmenu_afterword_debt
+        title = "Stranger: THE GAMBLER"
+        text = "THE MONEY YOU WON WASN'T HIS TO LOSE."
+        pos = (2960.0, -68.0, -2250.0)
+        Icon = map_icon_hunt
+        head = map_head_3
+        tooltip = "GAMBLER"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
+    m_fastest_gun = {
+        id = missionmenu_afterword_duel
+        title = "Stranger: THE YOUNG GUN"
+        text = "HE WANTS TO KNOW WHO IS FASTER."
+        pos = (53250.0, -1198.0, -10420.0)
+        Icon = map_icon_hunt
+        head = map_head_3
+        tooltip = "YOUNG GUN"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
+    m_wrong_man = {
+        id = missionmenu_afterword_rope
+        title = "Stranger: THE BARBER'S BROTHER"
+        text = "THE RED HAND ARE HANGING THE WRONG MAN."
+        pos = (51139.0, -1209.0, -10403.0)
+        Icon = map_icon_hunt
+        head = map_head_3
+        tooltip = "BARBER'S BROTHER"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
+    m_preachers_bell = {
+        id = missionmenu_afterword_bell
+        title = "Stranger: THE PREACHER"
+        text = "HE RINGS THE BELL UNTIL HIS SON COMES HOME."
+        pos = (9350.0, -290.0, -11850.0)
+        Icon = map_icon_hunt
+        head = map_head_3
+        tooltip = "PREACHER"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
+    m_empire_bank = {
+        id = missionmenu_afterword_bank
+        title = "Stranger: CHAVEZ"
+        text = "MAGRUDER'S MONEY IS STILL IN THE BANK."
+        pos = (4900.0, -117.0, -2250.0)
+        Icon = map_icon_hunt
+        head = map_head_3
+        tooltip = "CHAVEZ"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
     m_moonshine = {
         id = missionmenu_afterword_shine
         title = "Stranger: FEDERAL MARSHAL"
@@ -43,6 +109,17 @@ afterword_map_information = {
         Icon = map_icon_hunt
         head = map_head_3
         tooltip = "FEDERAL MARSHAL"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
+    m_neds_bottle = {
+        id = missionmenu_afterword_ned
+        title = "Stranger: ONE EYE BILL"
+        text = "HE OWES NED A BOTTLE."
+        pos = (53900.0, -1195.0, -10430.0)
+        Icon = map_icon_hunt
+        head = map_head_3
+        tooltip = "ONE EYE BILL"
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
     }
@@ -87,7 +164,14 @@ afterword_on_map = [
     { mission=afterword_hunter after=AFTERWORD_HUNTER_MET done=AFTERWORD_HUNTER_DONE }
     { mission=m_bottles after=AFTERWORD_BOTTLES_MET done=AFTERWORD_BOTTLES_DONE }
     { mission=afterword_kragen after=AFTERWORD_KRAGEN_MET done=AFTERWORD_KRAGEN_DONE }
+    { mission=m_horse_thief after=AFTERWORD_HORSE_MET done=AFTERWORD_HORSE_DONE }
+    { mission=m_bad_debt after=POKER_EMPIRE_WON done=AFTERWORD_DEBT_DONE }
+    { mission=m_fastest_gun after=AFTERWORD_DUEL_MET done=AFTERWORD_DUEL_DONE }
+    { mission=m_wrong_man after=AFTERWORD_ROPE_MET done=AFTERWORD_ROPE_DONE }
+    { mission=m_preachers_bell after=AFTERWORD_BELL_MET done=AFTERWORD_BELL_DONE }
+    { mission=m_empire_bank after=AFTERWORD_BANK_MET done=AFTERWORD_BANK_DONE }
     { mission=m_moonshine after=AFTERWORD_SHINE_MET done=AFTERWORD_SHINE_DONE }
+    { mission=m_neds_bottle after=AFTERWORD_NED_MET done=AFTERWORD_NED_DONE }
     { mission=m_night_train done=AFTERWORD_TRAIN_DONE }
     { mission=afterword_news after=AFTERWORD_TRAIN_DONE done=AFTERWORD_FORT_MET }
     { mission=m_holloway after=AFTERWORD_FORT_MET done=AFTERWORD_FORT_DONE }
@@ -100,7 +184,14 @@ afterword_strangers = [
     { mission=m_holloway done=AFTERWORD_FORT_DONE stage=orders button=afterword_again_fort }
     { mission=m_bottles done=AFTERWORD_BOTTLES_DONE stage=first button=afterword_again_bottles }
     { mission=afterword_kragen done=AFTERWORD_KRAGEN_DONE stage=trail button=afterword_again_kragen }
+    { mission=m_horse_thief done=AFTERWORD_HORSE_DONE stage=chase button=afterword_again_horse }
+    { mission=m_bad_debt done=AFTERWORD_DEBT_DONE stage=walk button=afterword_again_debt }
+    { mission=m_fastest_gun done=AFTERWORD_DUEL_DONE stage=first button=afterword_again_duel }
+    { mission=m_wrong_man done=AFTERWORD_ROPE_DONE stage=rope button=afterword_again_rope }
+    { mission=m_preachers_bell done=AFTERWORD_BELL_DONE stage=first button=afterword_again_bell }
+    { mission=m_empire_bank done=AFTERWORD_BANK_DONE stage=inside button=afterword_again_bank }
     { mission=m_moonshine done=AFTERWORD_SHINE_DONE stage=arrest button=afterword_again_shine }
+    { mission=m_neds_bottle done=AFTERWORD_NED_DONE stage=visit button=afterword_again_ned }
 ]
 
 // The game's own script, plus the last line.
