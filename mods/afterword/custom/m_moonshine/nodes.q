@@ -1932,4 +1932,18 @@ nodes = [
         collisionmode = Geometry
         createdatstart
     }
+    // The burning end of the fuse.
+    {
+        pos = (26590.0, -1478.0, -13290.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_moonshine_spark
+        class = gameobject
+        type = Ghost
+        AbsentInNetGames
+        RenderToViewport
+        model = "none"
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+    }
 ]

@@ -197,6 +197,8 @@ Ped_Moonshiner = {
     stats = stats_standard_hostage_no_escape
     faction = faction_generic_friend
     ped_body = { desc_id=Ped_LVMale01 }
+    // His head is made to be worn under a hat: the top is missing.
+    ped_LVMale_hats = { desc_id=Ped_LVMaleHat02 }
     ped_LVMale_Stash = { desc_id=Ped_LVMaleStash03 }
     voice_profile_options = GenericMaleVoices
 }

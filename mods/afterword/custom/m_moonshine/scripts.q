@@ -153,6 +153,7 @@ script moonshine_talk
     m_moonshine_tied:aiinfo_disablecanbetakenhostage
     m_moonshine_tied:agent_initfactions faction_set=faction_generic_friend
     moonshine_sit
+    spawnscriptlater moonshine_pin id=moonshine_scripts
     m_moonshine_deputy_cell:aiinfo_setinvincible
     m_moonshine_deputy_cell:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_TallkIdle weight=1 } ] }
     wait 0.5 seconds
@@ -171,6 +172,7 @@ script moonshine_talk
     // Out of the jail, where there is room for a horse.
     fadetoblack on time=0.4 alpha=1
     wait 0.5 seconds
+    killspawnedscript name=moonshine_pin
     moonshine_gone peds=[ m_moonshine_tied m_moonshine_deputy_cell ]
     hero:Teleport node=m_moonshine_start orient
     skatercam0:aimcamera_reset
@@ -180,6 +182,20 @@ endscript
 
 script moonshine_sit
     m_moonshine_tied:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Enemy_Sit_Idle weight=1 } ] }
+endscript
+
+
+// Tied to the chair: Colton would push him around the cell.
+script moonshine_pin
+    GetNode m_moonshine_tied
+    <pos>=(<node>.pos)
+    begin
+        if not IsAlive name=m_moonshine_tied
+            break
+        endif
+        m_moonshine_tied:obj_setposition position=<pos>
+        wait 1 gameframe
+    repeat
 endscript
 
 
@@ -403,13 +419,14 @@ script moonshine_third_still
         NoPlayHold
         frames=1200
     }
-    if IsAlive name=m_moonshine_torch
-        kill name=m_moonshine_torch
-    endif
+    killspawnedscript name=moonshine_burn
+    moonshine_no_spark
     moonshine_no_double
     hero:Teleport node=m_moonshine_start_escape orient
     skatercam0:aimcamera_reset
     hero:unhide
+    wait 2 gameframes
+    fadetoblack off time=0.3 no_wait
 endscript
 
 
@@ -431,20 +448,13 @@ script moonshine_fuse_camera
     cinematiccamera_domorph lockto=world pos=(26700.0, -1405.0, -13470.0) quat=(-0.021010, 0.963256, -0.079114) fov=55 time=0 block
     cinematiccamera_domorph lockto=world pos=(26660.0, -1400.0, -13430.0) quat=(-0.092188, 0.904170, -0.249208) fov=50 time=2.5 block motion=smooth
     // A man with a torch, behind Colton's back.
-    Forced_create name=m_moonshine_torch
-    wait 1 gameframe
-    m_moonshine_torch:aiinfo_setinvincible
-    m_moonshine_torch:agent_initfactions faction_set=faction_generic_friend
-    m_moonshine_torch:inventory_init { inventory=inventory_torch_Only_Nodrop }
-    m_moonshine_torch:inventory_selectiteminslot { item_slot_id=torch }
-    m_moonshine_torch:inventory_equipitem { equip_slot_id=right_hand }
+    moonshine_torch_man
     m_moonshine_torch:AI_GiveOrder name=Behavior_MoveToAndStopInDirection params={ waypoint=m_moonshine_fuse_at movement_desc={ speed=10 arrival_distance=10 stop_distance=10 } }
     cinematiccamera_domorph lockto=world pos=(26530.0, -1435.0, -13370.0) quat=(-0.014407, -0.281767, 0.004231) fov=55 time=0 block
     wait 1.6 seconds
     m_moonshine_torch:AI_GiveOrder name=Behavior_CustomAnim params={ anim=RedHandGang_Kneel }
     wait 1.6 seconds
-    GetNode m_moonshine_fuse_at
-    CreateMolotovExplosionEffects pos=(<node>.pos) parent_object=m_moonshine_torch inair=0
+    spawnscriptlater moonshine_burn params={ from=0 frames=170 } id=moonshine_scripts
     m_moonshine_torch:AI_GiveOrder name=Behavior_CustomAnim params={ anim=M_EF_Ped_CalSoldier_Party_Laugh }
     m_moonshine_torch:agent_playvoicestream {
         stream_id=m_s_marcuslaugh
@@ -458,6 +468,70 @@ script moonshine_fuse_camera
         animate_mouth=true
     }
     wait 2.5 seconds
+    m_moonshine_torch:AI_GiveOrder name=Behavior_MoveTo params={ waypoint=m_moonshine_run_to movement_desc={ movement=run_fast } }
+    wait 0.8 seconds
+    // The fuse burns towards the barrels.
+    killspawnedscript name=moonshine_burn
+    spawnscriptlater moonshine_burn params={ from=1 frames=90 } id=moonshine_scripts
+    wait 2 gameframes
+    cinematiccamera_domorph lockto=world pos=(26655.0, -1425.0, -13350.0) quat=(-0.015880, 0.982643, -0.100674) fov=55 time=0 block
+    wait 1.6 seconds
+    fadetoblack on time=0.2 alpha=1
+    wait 0.3 seconds
+endscript
+
+
+script moonshine_torch_man
+    if not IsAlive name=m_moonshine_torch
+        Forced_create name=m_moonshine_torch
+        wait 1 gameframe
+        m_moonshine_torch:inventory_init { inventory=inventory_torch_Only_Nodrop }
+        m_moonshine_torch:inventory_selectiteminslot { item_slot_id=torch }
+        m_moonshine_torch:inventory_equipitem { equip_slot_id=right_hand }
+    endif
+    m_moonshine_torch:aiinfo_setinvincible
+    m_moonshine_torch:agent_initfactions faction_set=faction_generic_friend
+endscript
+
+
+// The fuse of geometry.obj.
+moonshine_fuse_way = [
+    (26590.0, -1478.0, -13290.0) (26640.0, -1471.0, -13430.0) (26580.0, -1460.0, -13550.0) (26620.0, -1449.0, -13680.0)
+]
+
+// Sparks along the fuse, with the sound of a stick of dynamite, from a corner on.
+script moonshine_burn
+    moonshine_no_spark
+    Forced_create name=m_moonshine_spark
+    wait 1 gameframe
+    <pos>=(moonshine_fuse_way [ <from> ])
+    m_moonshine_spark:obj_setposition position=<pos>
+    CreateDynamiteFuseParticleSystems DynamiteId=m_moonshine_spark DynamiteParams
+    m_moonshine_spark:obj_playsound West_TNTIgnite vol=150 pitch=100 dropoff=500
+    begin
+        if (<from> > 2)
+            break
+        endif
+        <a>=(moonshine_fuse_way [ <from> ])
+        <from>=(<from> + 1)
+        <b>=(moonshine_fuse_way [ <from> ])
+        <step>=((1.0 / <frames>) * (<b> - <a>))
+        <pos>=<a>
+        begin
+            <pos>=(<pos> + <step>)
+            m_moonshine_spark:obj_setposition position=<pos>
+            wait 1 gameframe
+        repeat <frames>
+    repeat
+endscript
+
+
+script moonshine_no_spark
+    if CompositeObjectExists m_moonshine_spark
+        DestroyDynamiteFuseParticleSystems DynamiteId=m_moonshine_spark
+        m_moonshine_spark:obj_stopsound
+        kill name=m_moonshine_spark
+    endif
 endscript
 
 
@@ -465,6 +539,12 @@ endscript
 script moonshine_escape
     killspawnedscript id=moonshine_scripts
     moonshine_powder
+    // He runs for it too.
+    moonshine_torch_man
+    m_moonshine_torch:aiinfo_setinvincible off
+    m_moonshine_torch:agent_initfactions faction_set=faction_generic_enemy
+    m_moonshine_torch:AI_GiveOrder name=Behavior_MoveTo params={ waypoint=m_moonshine_run_to movement_desc={ movement=run_fast } }
+    spawnscriptlater moonshine_burn params={ from=1 frames=700 } id=moonshine_scripts
     StartMusicTrack track="music\vag\songs\C2FollowReed" loop
     SetMapArrowTarget node=m_moonshine_mine_door
     MapArrowShow
@@ -479,6 +559,10 @@ script moonshine_escape
     wait 0.3 seconds
     hero:Teleport node=m_moonshine_hero_away orient
     hero:hide
+    moonshine_no_spark
+    if IsAlive name=m_moonshine_torch
+        kill name=m_moonshine_torch
+    endif
     wait 1.5 seconds
     moonshine_boss_scene
 endscript
@@ -553,6 +637,8 @@ script moonshine_boss_scene
     endif
     skatercam0:aimcamera_reset
     hero:unhide
+    wait 2 gameframes
+    fadetoblack off time=0.3 no_wait
 endscript
 
 
@@ -561,14 +647,13 @@ script moonshine_dive_camera
     cinematiccamera_domorph lockto=world pos=(27680.0, -1252.0, -11650.0) quat=(-0.042382, -0.658555, 0.037194) fov=60 time=2.5 block motion=smooth
     moonshine_double node=m_moonshine_run_from
     moonshine_double:AI_GiveOrder name=Behavior_MoveTo params={ waypoint=m_moonshine_run_to movement_desc={ movement=run_fast } }
+    spawnscriptlater moonshine_chase id=moonshine_scripts
     // In the mine, ahead of him.
     cinematiccamera_domorph lockto=world pos=(26900.0, -1290.0, -11860.0) quat=(-0.062261, 0.891945, -0.129542) fov=65 time=0 block
     wait 0.5 seconds
-    moonshine_blast pos=(26600.0, -1430.0, -12250.0)
     cinematiccamera_domorph lockto=world pos=(27080.0, -1225.0, -11740.0) quat=(-0.061817, 0.889976, -0.126875) fov=65 time=1 block motion=smooth
     // From outside.
     cinematiccamera_domorph lockto=world pos=(27460.0, -1255.0, -11520.0) quat=(0.028637, 0.876143, 0.052454) fov=60 time=0 block
-    moonshine_blast pos=(26680.0, -1370.0, -12020.0)
     begin
         GetDistance objecta=moonshine_double posb=(27215.0, -1240.0, -11660.0)
         if (<dist_atob> < 45)
@@ -576,6 +661,7 @@ script moonshine_dive_camera
         endif
         wait 1 gameframe
     repeat 240
+    killspawnedscript name=moonshine_chase
     moonshine_double:AI_GiveOrder name=Behavior_CustomAnim params={ anim=M_SS_Ped_Denton_Dive }
     moonshine_blast pos=(26980.0, -1290.0, -11810.0)
     wait 0.45 seconds
@@ -590,6 +676,26 @@ script moonshine_dive_camera
     CreateExplosion pos=(27280.0, -1230.0, -11765.0) damage=1000 detonation_delay=0 full_damage_radius=60 reduced_damage_radius=90
     AI_KillArray names=[ m_moonshine_side_1 m_moonshine_side_2 ]
     wait 2.2 seconds
+    fadetoblack on time=0.2 alpha=1
+    wait 0.3 seconds
+endscript
+
+
+// The powder goes off right behind Colton's double, wherever he has just been. For show:
+// it hurts nobody.
+script moonshine_chase
+    GetNode m_moonshine_run_from
+    <behind>=(<node>.pos)
+    begin
+        if not CompositeObjectExists moonshine_double
+            break
+        endif
+        moonshine_double:obj_getposition
+        <now>=<pos>
+        wait 0.35 seconds
+        CreateExplosion pos=(<behind> + (0.0, 25.0, 0.0)) damage=0 detonation_delay=0 full_damage_radius=1 reduced_damage_radius=2
+        <behind>=<now>
+    repeat
 endscript
 
 
