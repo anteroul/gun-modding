@@ -23,6 +23,13 @@ wrong_man_all = [
     m_wrong_man_chase_4 m_wrong_man_chase_5 m_wrong_man_chase_6
     m_wrong_man_chase_7 m_wrong_man_chase_8 m_wrong_man_chase_9
 ]
+// The barber's way to the tower, and how far along it he is.
+wrong_man_way = [
+    m_wrong_man_way_02 m_wrong_man_way_03 m_wrong_man_way_04 m_wrong_man_way_05 m_wrong_man_way_06
+    m_wrong_man_way_07 m_wrong_man_way_08 m_wrong_man_way_09 m_wrong_man_way_10 m_wrong_man_way_11
+    m_wrong_man_way_12 m_wrong_man_way_13 m_wrong_man_way_14 m_wrong_man_way_15
+]
+wrong_man_next = 0
 // 1 once Colton has fired at all.
 wrong_man_fired = 0
 // 0: not to be shot yet, 1: he hangs from it, 2: shot.
@@ -137,16 +144,20 @@ script wrong_man_run
     cm_objective text=str_m_wrong_man_run_goal
     wrong_man_create_hangmen
     afterword_send peds=wrong_man_hangmen at=hero
-    m_wrong_man_barber:AI_GiveOrder name=Behavior_FollowPath params={ movement_desc=walk_fast waypoint=m_wrong_man_way_02 }
-    wrong_man_wait_until at=m_wrong_man_way_03
+    change wrong_man_next=0
+    wrong_man_walk to=1
     wrong_man_chase peds=[ m_wrong_man_chase_1 m_wrong_man_chase_2 m_wrong_man_chase_3 ]
-    wrong_man_wait_until at=m_wrong_man_way_06
+    wrong_man_walk to=4
     wrong_man_chase peds=[ m_wrong_man_chase_4 m_wrong_man_chase_5 m_wrong_man_chase_6 ]
-    wrong_man_wait_until at=m_wrong_man_way_09
+    wrong_man_walk to=7
     wrong_man_chase peds=[ m_wrong_man_chase_7 m_wrong_man_chase_8 m_wrong_man_chase_9 ]
-    wrong_man_wait_until at=m_wrong_man_way_15
+    wrong_man_walk to=13
     m_wrong_man_barber:StandIdle
     cm_objective text=str_m_wrong_man_rest_goal
+    // Those who are left, also the ones from before.
+    killspawnedscript id=custom_mission_arrows
+    wrong_man_show_left
+    afterword_send peds=wrong_man_all at=hero
     BlockUntilDead deathlist=wrong_man_all
     killspawnedscript id=wrong_man_scripts
     killspawnedscript id=custom_mission_arrows
@@ -193,15 +204,81 @@ script wrong_man_chase
 endscript
 
 
-// Until the barber is there.
-script wrong_man_wait_until
-    GetNode <at>
-    <there>=(<node>.pos)
+// The barber walks on, until he has been at wrong_man_way [ to ]. A blow makes him forget
+// where he was going, so he is told again whenever he doesn't get any closer.
+script wrong_man_walk
+    <still>=0
+    wrong_man_go
     begin
-        GetDistance objecta=m_wrong_man_barber posb=<there>
-        if (<dist_atob> < 200)
+        if (wrong_man_next > <to>)
             break
         endif
-        wait 5 gameframes
+        GetNode (wrong_man_way [ wrong_man_next ])
+        <there>=(<node>.pos)
+        GetDistance objecta=m_wrong_man_barber posb=<there>
+        if (<dist_atob> < 150)
+            change wrong_man_next=(wrong_man_next + 1)
+            <still>=0
+        else
+            <before>=<dist_atob>
+            wait 1 seconds
+            GetDistance objecta=m_wrong_man_barber posb=<there>
+            if (<dist_atob> > (<before> - 20))
+                <still>=(<still> + 1)
+                wrong_man_go
+            else
+                <still>=0
+            endif
+            // Stuck on something, with nobody holding him.
+            if (<still> > 9)
+                wrong_man_alone
+                if (<alone>=1)
+                    m_wrong_man_barber:Teleport node=(wrong_man_way [ wrong_man_next ])
+                endif
+                <still>=0
+            endif
+        endif
     repeat
+endscript
+
+
+script wrong_man_go
+    if IsAlive name=m_wrong_man_barber
+        if (wrong_man_next < 14)
+            m_wrong_man_barber:AI_GiveOrder name=Behavior_FollowPath params={ movement_desc=walk_fast waypoint=(wrong_man_way [ wrong_man_next ]) }
+        endif
+    endif
+endscript
+
+
+// alone=1 if none of the Red Hand is near the barber.
+script wrong_man_alone
+    <alone>=1
+    GetArraySize wrong_man_all
+    <index>=0
+    begin
+        <ped>=(wrong_man_all [ <index> ])
+        if IsAlive name=<ped>
+            GetDistance objecta=m_wrong_man_barber objectb=<ped>
+            if (<dist_atob> < 200)
+                <alone>=0
+            endif
+        endif
+        <index>=(<index> + 1)
+    repeat <array_size>
+    return alone=<alone>
+endscript
+
+
+// SetMapArrowGroup shows one at a time, and waits forever for one who is dead already.
+script wrong_man_show_left
+    GetArraySize wrong_man_all
+    <index>=0
+    begin
+        <ped>=(wrong_man_all [ <index> ])
+        if IsAlive name=<ped>
+            <ped>:SetMapArrow type=mission_enemy
+        endif
+        <index>=(<index> + 1)
+    repeat <array_size>
 endscript

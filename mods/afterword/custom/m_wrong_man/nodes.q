@@ -467,4 +467,66 @@ nodes = [
         lod_dist1 = 250
         lod_dist2 = 350
     }
+    // The two ladders of the tower. Dodge has them to look at only: what makes them climbable
+    // is the Soapy mission's.
+    {
+        cell_id = 6629
+        pos = (50936.875, -1216.3303, -11033.851)
+        angles = (0.0, -1.570796, 0.0)
+        name = m_wrong_man_ladder_1_bottom
+        class = climbingnode
+        type = ladder
+        createdatstart
+    }
+    {
+        cell_id = 6629
+        pos = (50936.875, -991.3303, -11033.851)
+        angles = (0.0, -1.570796, 0.0)
+        name = m_wrong_man_ladder_1_top
+        class = climbingnode
+        type = ladder
+        createdatstart
+        links = [ 35 ]
+    }
+    {
+        cell_id = 6639
+        pos = (50931.363, -991.33026, -10619.838)
+        angles = (0.0, 1.570796, 0.0)
+        name = m_wrong_man_ladder_2_bottom
+        class = climbingnode
+        type = ladder
+        createdatstart
+    }
+    {
+        cell_id = 6639
+        pos = (50931.363, -826.3303, -10619.838)
+        angles = (0.0, 1.570796, 0.0)
+        name = m_wrong_man_ladder_2_top
+        class = climbingnode
+        type = ladder
+        createdatstart
+        links = [ 37 ]
+    }
+    // Two invisible things in the Soapy mission's geometry: a wall in front of the upper
+    // ladder, and one that catches bullets by the lever. Geometry without a node is always
+    // there. With one that isn't createdatstart it stays away.
+    {
+        name = M_SS_TRG_LadderBlocker
+        pos = (51019.21, -844.10516, -10601.512)
+        angles = (0.0, 0.0, 0.0)
+        class = levelgeometry
+        collisionmode = Geometry
+    }
+    {
+        name = M_SS_TRG_IsShotCollision
+        pos = (53251.215, -1097.2015, -8740.133)
+        angles = (0.0, 0.0, 0.0)
+        class = levelobject
+        type = normal
+        AbsentInNetGames
+        collisionmode = shootable
+        suspenddistance = 0
+        lod_dist1 = 200
+        lod_dist2 = 201
+    }
 ]
