@@ -68,12 +68,20 @@ its files. "Idea" means nobody has tried it yet.
 Dropped: "A Seat in Empire", "Gulley Pass" and the story mission with One Eye Bill, who is now in Ned's Bottle.
 
 ### In Your Name
-- **Start:** a new poster on the board where the bounties hang. "Wanted: Colton White, for robbery, arson and murder. Last seen riding for the settlement. Dead: $500. Alive: not interested."
+Set at **Hecht Ranch**, at sunset. Most of it comes from Brush Fire in Gun Showdown on the PSP, told by a player who has it: no written source was found. There it is night, the goons are Hoodoo's, and it ends with an escort to Dodge, which is cut here.
+
+- **Start:** a new poster on the board where the bounties hang. "Wanted: Colton White, for robbery, arson and murder. Last seen riding for Hecht Ranch. Dead: $500. Alive: not interested."
 - It starts like a bounty, but it is a story mission: it doesn't count as one, and the poster only hangs there after Holloway's Crusade.
-- **Play:** ride there, fight off the gang between burning houses, and get the people out. Some of them shoot at Colton too, and he can't shoot back.
-- **Finding Seth:** the last rider flees. Stop him alive, and he talks: the Resistance's old hideout in River Canyon.
-- **End:** a survivor looks at Colton: "You came back?" He has no answer.
-- **Fail:** too many people die, you shoot one of them, or the rider dies or gets away.
+1. **Three daughters,** each held by Seth's men. One on the plateau northwest of the farmhouse, by the steep hill that is a shortcut to Empire. One on the west side of the building south of the farmhouse. One in the barn. The rancher thinks Colton took them, until the first one tells him it was another man.
+2. **The farmhouse:** the gang tries to burn it down with whiskey bombs. It has a health bar.
+3. **The tree:** a scene shows the rancher's wife under a tree with a rope around her neck, and men around her. Ride there before they hang her. Wagons and boxes lie around as barricades.
+4. **The way home:** bring her a horse, and ride back with her. Seth's men attack on the road.
+5. **The farmhouse again:** it is under attack once more. The rancher now fights beside you with his shotgun, and has a health bar of his own.
+- **End:** a wounded man sits against a fence and begs for his life. He gives away Seth's hideout: the Resistance's old one in River Canyon.
+- **Last line:** the youngest daughter looks at Colton: "You came back?" He has no answer.
+- **Fail:** the farmhouse burns down, the wife is hanged or killed, or the rancher dies. A checkpoint before each part.
+- **Checked:** the ranch has the farmhouse, a barn you can walk into, a long bunkhouse and sheds. At sunset the sky is orange and the ground quite dark, so fire stands out. The game has men who throw whiskey bombs, a rancher, his wife and women's models. The Wrong Man already has a hanging with a time limit, and Moonshine a health bar on something that burns.
+- **To check first:** men who throw at a house instead of at Colton, flames on it, the wife following on a horse without getting stuck, and models that can pass for daughters.
 
 ### The Healer's Debt
 - **The name:** Many Wounds owes his life to Dr. Campbell, and this is how he pays it back. It only makes full sense at the grave.
@@ -95,14 +103,14 @@ Dropped: "A Seat in Empire", "Gulley Pass" and the story mission with One Eye Bi
 
 ### Clues along the way
 - **Night Train:** he has Colton's face, and uses his name.
-- **In Your Name:** the rider gives away the hideout.
+- **In Your Name:** the wounded man gives away the hideout.
 - **The Healer's Debt:** Holloway's stable boy, then the grave.
 - **Strangers,** as extras: the man in The Wrong Man heard the robber brag about "a place the law never found". The thief in Horse Thief was taking the horse to someone who is buying many of them.
 - The story missions alone give enough to go on, so nobody can get stuck.
 
 ### To check, before building any of it
 - **The Gatling gun on a moving wagon.** The biggest risk. The gun is made to stand still, and I found no mission that uses one on something that moves. If it doesn't work: the wagon stops at a few places, and you shoot from there.
-- **In Your Name:** an extra poster on the bounty board after 100%, a settlement that can burn, people who can be led out, and stopping a rider alive.
+- **In Your Name:** an extra poster on the bounty board after 100%, a farmhouse that can burn, and a wife who rides along.
 - **The Healer's Debt:** a place in the Badlands for the camp, and one for the ruins and the grave.
 - **The hideout after the story:** whether the area can be used like the fort was. **Checked:** it is an area of its own, and three missions start there.
 - **The cannon hitting the wagon** in a scene. **Checked:** the cannon, the wagon and a script that blows up a wagon are all in the game.
