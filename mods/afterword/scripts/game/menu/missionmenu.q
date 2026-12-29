@@ -35,6 +35,17 @@ afterword_map_information = {
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
     }
+    m_moonshine = {
+        id = missionmenu_afterword_shine
+        title = "Stranger: FEDERAL MARSHAL"
+        text = "EMPIRE IS DROWNING IN MOONSHINE."
+        pos = (6560.0, -156.0, -2230.0)
+        Icon = map_icon_hunt
+        head = map_head_3
+        tooltip = "FEDERAL MARSHAL"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
     m_night_train = {
         id = missionmenu_afterword_train
         title = "PAT DENTON"
@@ -76,6 +87,7 @@ afterword_on_map = [
     { mission=afterword_hunter after=AFTERWORD_HUNTER_MET done=AFTERWORD_HUNTER_DONE }
     { mission=m_bottles after=AFTERWORD_BOTTLES_MET done=AFTERWORD_BOTTLES_DONE }
     { mission=afterword_kragen after=AFTERWORD_KRAGEN_MET done=AFTERWORD_KRAGEN_DONE }
+    { mission=m_moonshine after=AFTERWORD_SHINE_MET done=AFTERWORD_SHINE_DONE }
     { mission=m_night_train done=AFTERWORD_TRAIN_DONE }
     { mission=afterword_news after=AFTERWORD_TRAIN_DONE done=AFTERWORD_FORT_MET }
     { mission=m_holloway after=AFTERWORD_FORT_MET done=AFTERWORD_FORT_DONE }
@@ -88,6 +100,7 @@ afterword_strangers = [
     { mission=m_holloway done=AFTERWORD_FORT_DONE stage=orders button=afterword_again_fort }
     { mission=m_bottles done=AFTERWORD_BOTTLES_DONE stage=first button=afterword_again_bottles }
     { mission=afterword_kragen done=AFTERWORD_KRAGEN_DONE stage=trail button=afterword_again_kragen }
+    { mission=m_moonshine done=AFTERWORD_SHINE_DONE stage=arrest button=afterword_again_shine }
 ]
 
 // The game's own script, plus the last line.

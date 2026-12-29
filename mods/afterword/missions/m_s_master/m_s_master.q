@@ -85,6 +85,21 @@ m_s_master_NodeArray = #append [
         lod_dist1 = 250
         lod_dist2 = 350
     }
+    // The marshal in front of the jail.
+    {
+        cell_id = 3896
+        pos = (6560.0, -154.0, -2230.0)
+        angles = (0.0, 3.1416, 0.0)
+        name = afterword_shine_ped
+        class = pedestrian
+        type = Ped_JoeKragen
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_AfterwordMarshal
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
     // The mail rider the Kragen boys shot, where the climb to their camp begins.
     {
         cell_id = 10917

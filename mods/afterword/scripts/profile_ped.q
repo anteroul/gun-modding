@@ -51,3 +51,55 @@ Ped_MailRider = {
     Appearance_PonyQuest
     voice_profile_options = GenericMaleVoices
 }
+// The federal marshal of the rescue missions.
+Ped_AfterwordMarshal = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_pistol
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_JoeKragen
+}
+Ped_Moonshiner = {
+    human_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_standard_hostage_no_escape
+    faction = faction_generic_friend
+    ped_body = { desc_id=Ped_LVMale01 }
+    ped_LVMale_Stash = { desc_id=Ped_LVMaleStash03 }
+    voice_profile_options = GenericMaleVoices
+}
+Ped_MoonshineDeputy = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_rifle
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_Deputy_EJ
+}
+// A bowler hat and a moustache.
+Ped_Irish = {
+    human_creation_params
+    sex = male
+    inventory = inventory_pistol
+    stats = stats_supervision
+    faction = faction_generic_enemy
+    ped_EmpireMale_Ped_Head = { desc_id=Ped_SteamBoatPsngrM_Head01 }
+    ped_EmpireMale_Ped_Hat = { desc_id=Ped_SteamBoatPsngrM_Hat06 }
+    ped_EmpireMale_Ped_Hair = { desc_id=Ped_SteamBoatPsngrM_Hair04 }
+    ped_LVMale_Stash = { desc_id=Ped_LVMaleStash01 }
+    ped_EmpireMale_Ped_Vest = { desc_id=Ped_SteamBoatPsngrM_Vest03 }
+    ped_EmpireMale_Ped_Jacket = { desc_id=Ped_SteamBoatPsngrM_Jacket02 }
+    ped_EmpireMale_Ped_Pants = { desc_id=Ped_SteamBoatPsngrM_Pants01 }
+    voice_profile_options = GenericMaleVoices
+}
+// Colton as somebody else sees him, for scenes.
+Ped_AfterwordColton = {
+    human_creation_params
+    sex = male
+    ped_body = { desc_id=Ped_KragenColton }
+    inventory = inventory_fist
+    faction = faction_generic_friend
+    triggerscript = NullScript
+}

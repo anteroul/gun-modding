@@ -147,6 +147,11 @@ Dropped: "A Seat in Empire", "Gulley Pass" and the story mission with One Eye Bi
    - It fails if the horse or the owner dies, or the thief gets too far away.
    - Reuses the checks for the horse from the Shifty Scholz bounty. That one is a fight with a gang, this is one rider and a chase.
    - To check first: that he can follow a route at full gallop without getting stuck.
+11. **Moonshine:** after the mission of the same name in Gun Showdown on the PSP, rebuilt from a player's description of it. The **federal marshal** at Empire's jail gives the job instead of Pancho, since Hoodoo is dead. **Built:** `mods/afterword`. Pays $75, with a checkpoint at every step.
+   - Grab the seller in the alley, drag him to the cell, and hit him three times until he talks. If he dies, the mission fails.
+   - Five stills: the ledge above Piper Lake, the east rock in the canyons, the mine in the Badlands, below the ledge where the coach lost its wheel, and by the hut near the Apache camp. Only whiskey bombs hurt them, three for each. There is a crate of them at every still but the third.
+   - The third is a trap: 25 seconds to get out of the mine. After that, 100 seconds to reach the fourth. Irish rides around the last one.
+   - The stills, tents, wagons, the chair and the fuse are new, made by `moonshine_stills.py`. Horses can't find their way in front of the mine, so in that scene the script moves them.
 
 Maybe later:
 - **Didn't Get the Word:** a few of Magruder's soldiers still hold a pass with a cannon, because nobody told them he is dead.
@@ -167,7 +172,7 @@ Maybe later:
 - **Money:** each story mission pays about $25. The rifles stay expensive and optional; poker is the quick way to afford them, or to lose it all.
 
 ## 8. Order, with something to play after each step
-**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade, Bottle Shooter, Kragen's Stronghold as a stranger.
+**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade, Bottle Shooter, Kragen's Stronghold as a stranger, Moonshine.
 
 1. Horse Thief.
 2. A test of the Gatling gun on a moving wagon, since the finale depends on it.

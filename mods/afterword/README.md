@@ -29,6 +29,10 @@ you've met them:
   mountain leaves the road above Piper Lake. The Kragen boys robbed him. Climb up
   to their camp and kill Joe Kragen for $20: it is Kragen's Stronghold from
   `mods/minigames`, with your own weapons. Each part has a checkpoint.
+- **The federal marshal** at Empire's jail wants the moonshiners gone. Grab the one
+  who sells it, drag him to the cell and make him talk. Then burn five stills with
+  whiskey bombs, get out of a mine before it blows, and stop Irish. After the
+  mission Moonshine in GUN Showdown. A checkpoint at every step, $75.
 - **The gunsmith** stands outside his shop in Dodge, the one with the GUNSMITH
   sign. He sells two rifles and a third level of some upgrades:
 

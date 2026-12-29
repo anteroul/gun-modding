@@ -389,3 +389,51 @@ script gun_store_act
     change WhichStore=3
     spawnscriptlater noqbid afterword_enter params={ mission=m_s_store1 stage=Side_STORE1_Start_Mission }
 endscript
+
+
+// In front of the jail.
+script afterword_shine_act
+    begin
+        if not IsAlive name=afterword_shine_ped
+            break
+        endif
+        afterword_shine_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_TallkIdle weight=1 } ] }
+        <first>=1
+        if getGlobalFlag flag=AFTERWORD_SHINE_MET
+            <first>=0
+        endif
+        afterword_talk ped=afterword_shine_ped name="FEDERAL MARSHAL" met=AFTERWORD_SHINE_MET
+        if (<first>=1)
+            afterword_say start with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_1 words=7
+            afterword_say with=afterword_shine_ped who=hero text=str_afterword_shine_2 words=5
+            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_3 words=11
+            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_4 words=9
+            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_5 words=9
+            afterword_say with=afterword_shine_ped who=hero text=str_afterword_shine_6 words=6
+            afterword_say with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_7 words=14
+            afterword_say end with=afterword_shine_ped who=afterword_shine_ped text=str_afterword_shine_8 words=10
+        endif
+        M_S_yes_no_dialog_box {
+        title="FEDERAL MARSHAL"
+        brief="CRUSH THE MOONSHINERS?"
+        descrip="Drag the seller to the jail, make him talk, and burn all five stills. It's a long ride."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_moonshine stage=arrest }
+            break
+        endif
+    repeat
+endscript
+
+
+// The marshal, at the jail in Empire.
+script afterword_shine_watch
+    afterword_watch {
+    done=AFTERWORD_SHINE_DONE
+    spot=(6560.0, -156.0, -2230.0)
+    near=2500
+    far=3500
+    peds=[ afterword_shine_ped ]
+    act=afterword_shine_act
+    }
+endscript

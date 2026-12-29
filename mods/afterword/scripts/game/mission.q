@@ -15,6 +15,8 @@ AFTERWORD_BOTTLES_DONE = 206
 AFTERWORD_BOTTLES_MET = 207
 AFTERWORD_KRAGEN_DONE = 208
 AFTERWORD_KRAGEN_MET = 209
+AFTERWORD_SHINE_DONE = 233
+AFTERWORD_SHINE_MET = 234
 GUN_STORE_HENRY = 210
 GUN_STORE_COLT = 211
 GUN_STORE_PISTOL_LOADER = 212
@@ -44,6 +46,16 @@ str_afterword_kragen_4 = "A whole camp of them, at the old mill."
 str_afterword_kragen_5 = "And Joe Kragen. He's fond of dynamite."
 str_afterword_kragen_6 = "Then I'll go up there quietly."
 str_afterword_kragen_7 = "Kill him, and there's twenty dollars in it."
+
+// The federal marshal at the jail in Empire.
+str_afterword_shine_1 = "You got that son of a bitch Hoodoo, hey?"
+str_afterword_shine_2 = "Is that a problem, marshal?"
+str_afterword_shine_3 = "Maybe you've got what it takes to be a lawman after all."
+str_afterword_shine_4 = "I got some moonshiners that need taking care of."
+str_afterword_shine_5 = "Hoodoo controlled the firewater here. Now anybody brews it."
+str_afterword_shine_6 = "And you want it to stop."
+str_afterword_shine_7 = "One of them sells it in the alley up the street. Bring him in."
+str_afterword_shine_8 = "Then find their stills, and blow them to kingdom come!"
 
 // Missions that strangers send you on. They are side missions: Colton keeps his
 // own things, and gets back to where he was. on_complete is for cm_complete.
@@ -112,6 +124,7 @@ script mastersidemissioninit
     spawnscriptlater afterword_fort_watch
     spawnscriptlater afterword_bottles_watch
     spawnscriptlater afterword_kragen_watch
+    spawnscriptlater afterword_shine_watch
     spawnscriptlater gun_store_watch
     gun_store_give_rifles
     gun_store_apply_upgrades
@@ -142,6 +155,71 @@ script afterword_open
         endif
     endif
     return true
+endscript
+
+
+// One line of Colton's talk with someone, with the camera on who, for long enough to
+// read its words. The other one would stand in front of the camera.
+script afterword_say with=afterword_denton
+    if (<who>=hero)
+        <with>:hide
+        hero:unhide
+    else
+        hero:hide
+        <with>:unhide
+    endif
+    BlockWithSimpleCutscene {
+        <...>
+        frames=(60 + 24 * <words>)
+        targetid=<who>
+        StreamAndText=<text>
+        always_show_text
+        dont_wait_for_stream
+        donthideplayer
+    }
+    if GotParam end
+        <with>:unhide
+        hero:unhide
+    endif
+endscript
+
+
+// Colton starts in the saddle, wherever his own horse was.
+script afterword_saddle_up
+    if not hero:ride_getmountid
+        hero:CreatePedlifeHorse
+        if CompositeObjectExists herohorse
+            hero:SnapHeroToHorse
+        endif
+    endif
+endscript
+
+
+// Bring in peds, with arrows to them on the radar.
+script afterword_create
+    GetArraySize <peds>
+    <index>=0
+    begin
+        Forced_create name=(<peds> [ <index> ])
+        <index>=(<index> + 1)
+    repeat <array_size>
+    wait 1 gameframe
+    killspawnedscript id=custom_mission_arrows
+    spawnscriptlater SetMapArrowGroup params={ group=<peds> } id=custom_mission_arrows
+endscript
+
+
+// Everyone in peds goes for at.
+script afterword_send
+    GetArraySize <peds>
+    <index>=0
+    begin
+        <ped>=(<peds> [ <index> ])
+        if IsAlive name=<ped>
+            <ped>:AI_GiveOrder name=Style_Aggressive params={ threats=[ { name=<at> init_danger=20000 min_danger=20000 } ] }
+        endif
+        <index>=(<index> + 1)
+    repeat <array_size>
 endscript
 
 
@@ -207,6 +285,15 @@ afterword_bottles_award_twice = [ { stat=Cash increment=15 } ]
 script animload_afterword_drunk LoadFunction=LoadAnim
     SetReferenceChecksum gun
     <LoadFunction> <...> name="anims\Ped_Male\Drunk\Ped_Male_Drunk_Idle.ska" descchecksum=Ped_Male_Drunk_Idle
+endscript
+
+
+// A torch to the fuse, a laugh, and Colton's way out of the mine.
+script animload_afterword_shine LoadFunction=LoadAnim
+    SetReferenceChecksum gun
+    <LoadFunction> <...> name="anims\Missions\M_BF\RedHandGang\RedHandGang_Kneel.ska" descchecksum=RedHandGang_Kneel
+    <LoadFunction> <...> name="anims\Missions\M_EF\Ped_Calsoldier\M_EF_Ped_CalSoldier_Party_Laugh.ska" descchecksum=M_EF_Ped_CalSoldier_Party_Laugh
+    <LoadFunction> <...> name="anims\Missions/M_SS/Ped_Denton\M_SS_Ped_Denton_Dive.ska" descchecksum=M_SS_Ped_Denton_Dive
 endscript
 
 

@@ -1,4 +1,4 @@
-Things to do after 100%: strangers with trouble of their own, out in the open. A hunter in the Badlands, Pat Denton in Dodge with word of a night train to rob, Fights-at-Dawn with an army at the gates of his fort, a drunk at Hecht Ranch who bets he can outshoot you, a mail rider the Kragen boys left for dead, and a gunsmith with new rifles.
+Things to do after 100%: strangers with trouble of their own, out in the open. A hunter in the Badlands, Pat Denton in Dodge with word of a night train to rob, Fights-at-Dawn with an army at the gates of his fort, a drunk at Hecht Ranch who bets he can outshoot you, a mail rider the Kragen boys left for dead, a marshal at war with the moonshiners, and a gunsmith with new rifles.
 requires: custom-missions, buffalo-hunt, minigames
 assets: m_s_master debug 0xf434b04f
 assets: m_s_master m_s_hb 0xa6f06fc0 0x22fe05a9
@@ -17,3 +17,10 @@ image: pausenew/inventory/inv_rifle_colt1855revolving_159
 weapon: colt1855 rifle sharpshoot02
 assets: m_holloway z_cutscenedh 0x2757cbcb
 assets: m_holloway m_js 0x71774283 0xb967088a 0x3ef2962c 0x4400461c 0xc29458ba 0x0938a715 0xf43db7ad 0xbf918812 0x390516a4 0xf14b859d 0x76bf1337 0x80c5e6e6 0xfa57958f 0xd8ca3e70 0x5f3e4fc6 0xc9da9f38 0x733fd46d 0x068d8b1d 0xeba161b4
+assets: m_moonshine cowboy_male 0xf451a98c
+assets: m_moonshine m_s_pex2 0x3db833bc 0x18117805 0x9e8526af 0x5549d90c 0x684d09b4
+assets: m_moonshine m_s_pex_mayor 0xb046e073 0xae923649 0x881c8790 0xf03ce9d8 0xb267dcc3 0xc6d97a9a
+assets: m_moonshine m_s_bounty7 0x7f70bd73 0x70a6444c
+assets: m_moonshine m_s_bounty5 0x866849ac 0x6e7d6d64 0x4192ebc1 0x387a7e22 0xcbedb0a3 0x19a33e01 0x3f335904
+assets: m_moonshine m_bf 0x8e4badfe 0x512ba37b
+assets: m_moonshine m_ss 0xa69718a9
