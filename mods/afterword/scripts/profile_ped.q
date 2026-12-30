@@ -348,3 +348,76 @@ Ped_NameSoldier = {
     Appearance_Enforcer
     voice_profile = MagMilitia
 }
+// Holloway alone on the mountain: he dodges like the game's Hollister.
+stats_holloway_last = {
+    stats_Hollister
+    health = { health=4500.0 crit_damage_percent_cap=150.0 }
+}
+inventory_last_stand_rifle = {
+    disarmable = false
+    slots = [
+        { item_carry_slot_id=fist carried_uses=-1 }
+        { item_carry_slot_id=rifle carried_uses=-1 }
+    ]
+    items = [
+        { item_id=fist loaded_uses=-1 }
+        { item_id=Hollister_Rifle loaded_uses=-1 }
+    ]
+}
+inventory_last_stand_sword = {
+    disarmable = false
+    slots = [
+        { item_carry_slot_id=fist carried_uses=-1 }
+        { item_carry_slot_id=knife carried_uses=-1 }
+    ]
+    items = [
+        { item_id=fist loaded_uses=-1 }
+        { item_id=super_sabre loaded_uses=-1 }
+    ]
+}
+Ped_Holloway_Last = {
+    human_creation_params
+    sex = male
+    inventory = inventory_last_stand_rifle
+    stats = stats_holloway_last
+    faction = faction_generic_enemy
+    item_speed = item_speed_fast
+    Appearance_CalverySoldier01
+    voice_profile = MagMilitia
+}
+// The Apaches move like the Blackfeet: their own way of moving isn't in the mission.
+Ped_LastManyWounds = {
+    human_friend_creation_params
+    sex = male
+    voice_profile = ManyWounds
+    skeletonname = gun_accessory_loincloth
+    referencechecksum = gun
+    soundtype = apache
+    inventory = inventory_tomahawk_rifle_nodrop
+    stats = stats_boss
+    faction = faction_fort_friend
+    anim_profile = [ Blackfoot_Options Human_PistolRifle_Options ]
+    Appearance_Loco
+}
+Ped_LastApache = {
+    human_friend_creation_params
+    sex = male
+    soundtype = apache
+    inventory = inventory_tomahawk_rifle_nodrop
+    stats = stats_magruder_malitia
+    faction = faction_fort_friend
+    anim_profile = [ Blackfoot_Options Human_PistolRifle_Options ]
+    Appearance_Apache_1
+    voice_profile_options = ApacheVoices
+}
+Ped_LastBlackfoot = {
+    human_friend_creation_params
+    sex = male
+    soundtype = apache
+    inventory = inventory_tomahawk_rifle_nodrop
+    stats = stats_magruder_malitia
+    faction = faction_fort_friend
+    anim_profile = [ Blackfoot_Options Human_PistolRifle_Options ]
+    Appearance_Blackfoot_1_Friendly
+    voice_profile_options = BlackfootVoices
+}

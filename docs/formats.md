@@ -231,6 +231,18 @@ that lists them before use, or the character stands in a stiff rest pose.
 0x10 is `qbkey("m_s_master")`. Its models have ids made with that. Its `_INIT`
 isn't run then; `mastersidemissioninit` starts its scripts.
 
+An array with a variable in it, like `[ <ped> ]`, hangs the game when the script
+gets there. Pass a whole array as the parameter instead.
+
+A custom mission's checkpoint moves the player to its `restartnode` only on a
+restart. When one stage follows another, the script has to do it, and load the
+other zone first: `BeginUnloadUnlinkedZones`, `EndUnloadUnlinkedZones`,
+`StartPakLoad` and `FinishPendingZoneLoads`.
+
+`<ped>:die` takes a person away without a body. For one to be shot in a scene,
+the shooter needs a faction that has the other's as an enemy, and then
+`Behavior_AutoFire`.
+
 `GetUnlockedMissions` (`0x51fbf0`) walks `side_mission_information` and looks
 up each mission in the save's own table. It crashes on one that isn't there, so
 a new mission can't be in that struct.
@@ -277,7 +289,8 @@ the offsets of its parts:
 
 The `cell_id` of a node is the number of the triangle it stands on. A waypoint on
 land without the right one crashes the game at `0x5c120a` when someone looks for
-the way there.
+the way there. The mesh isn't always at the height of the ground: on the slope
+north of Empire it is up to 400 units above it.
 
 ### Fixed weapons
 
@@ -285,6 +298,15 @@ A cannon is two nodes: the `gameobject`, and an `areanode` of type `fixed_weapon
 in the same place whose `links` has the first one's number. Without the link
 the game crashes at `0x413b6d` when someone takes it. Colton can use it from 80
 units away, unless someone else has. Allies do take one that is near.
+
+A Gatling gun works on a moving wagon. After `Wagon_Setup`, lock the gun to the
+wagon with `obj_locktoobject` (offset `(0.0, 15.0, -30.0)`), then put Colton on
+it with `LaunchEvent type=attachtofixedweapon target=hero data={
+fixed_weapon_area_node=<area node> }`. He follows the gun object, not the area
+node. The action key makes him get off and stay behind. To stop that, take away
+the tag it looks for, `hero:removetags [ fixed_weapon_obj ]`; to let him off,
+`hero:settags fixed_weapon_obj=<gun>` and then `LaunchEvent type=ForceRelease
+target=hero`.
 
 ### Trains and mission sounds
 

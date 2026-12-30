@@ -6,5 +6,5 @@ mission = {
     time = afternoon
     custom_stats = 50
     custom_items = WeaponLoadout_ProtectedTrain
-    load_text = "The Kragen boys have dug in on the mountain above Piper Lake. Mayor Hoodoo Brown wants Joe Kragen dead, and he'll think better of the man who sees to it. No horse can make the climb."
+    load_text = "The Kragen boys have dug in on the mountain above Piper Lake. Mayor Hoodoo Brown wants Joe Kragen dead, and he'll think better of the man who sees to it. Hardly a horse can make the climb."
 }

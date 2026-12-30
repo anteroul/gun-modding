@@ -56,6 +56,34 @@ m_s_master_NodeArray = #append [
         Extra_Anims = animload_M_AF_Indian
     }
     {
+        cell_id = 8534
+        pos = (38650.0, -710.6, -16680.0)
+        angles = (0.0, 3.1416, 0.0)
+        name = afterword_stand_ped
+        class = pedestrian
+        type = Ped_Apache_1_Friendly
+        AbsentInNetGames
+        profile = Ped_LastManyWounds
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+        Extra_Anims = animload_M_AF_Indian
+    }
+    {
+        cell_id = 8534
+        pos = (38745.0, -706.8, -16650.0)
+        angles = (0.0, 3.1416, 0.0)
+        name = afterword_stand_fad
+        class = pedestrian
+        type = Ped_Blackfoot_FightsAtDawn
+        AbsentInNetGames
+        profile = Ped_FightsAtDawn
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+        Extra_Anims = animload_M_AF_Indian
+    }
+    {
         cell_id = 3018
         pos = (30207.072, -1353.5814, -10611.722)
         angles = (0.0, 0.0, 0.0)

@@ -18,7 +18,7 @@ afterword_map_information = {
         title = "Stranger: THE BOTTLE SHOOTER"
         text = "HE BETS $5 THAT YOU CAN'T BEAT HIM."
         pos = (28000.0, -355.0, -860.0)
-        Icon = map_icon_hunt
+        Icon = map_icon_quickdraw
         head = map_head_3
         tooltip = "BOTTLE SHOOTER"
         tooltip_offset = (0.0, -40.0)
@@ -40,7 +40,7 @@ afterword_map_information = {
         title = "Stranger: THE RANCHER"
         text = "HE PAYS $10 TO GET HIS HORSE BACK."
         pos = (36800.0, -1236.0, -9000.0)
-        Icon = map_icon_hunt
+        Icon = map_icon_race
         head = map_head_3
         tooltip = "RANCHER"
         tooltip_offset = (0.0, -40.0)
@@ -51,7 +51,7 @@ afterword_map_information = {
         title = "Stranger: THE GAMBLER"
         text = "THE MONEY YOU WON WASN'T HIS TO LOSE."
         pos = (2960.0, -68.0, -2250.0)
-        Icon = map_icon_hunt
+        Icon = map_icon_theft
         head = map_head_3
         tooltip = "GAMBLER"
         tooltip_offset = (0.0, -40.0)
@@ -62,7 +62,7 @@ afterword_map_information = {
         title = "Stranger: THE YOUNG GUN"
         text = "HE WANTS TO KNOW WHO IS FASTER."
         pos = (53250.0, -1198.0, -10420.0)
-        Icon = map_icon_hunt
+        Icon = map_icon_quickdraw
         head = map_head_3
         tooltip = "YOUNG GUN"
         tooltip_offset = (0.0, -40.0)
@@ -73,7 +73,7 @@ afterword_map_information = {
         title = "Stranger: THE BARBER'S BROTHER"
         text = "THE RED HAND ARE HANGING THE WRONG MAN."
         pos = (51139.0, -1209.0, -10403.0)
-        Icon = map_icon_hunt
+        Icon = map_icon_rescue
         head = map_head_3
         tooltip = "BARBER'S BROTHER"
         tooltip_offset = (0.0, -40.0)
@@ -95,7 +95,7 @@ afterword_map_information = {
         title = "Stranger: CHAVEZ"
         text = "MAGRUDER'S MONEY IS STILL IN THE BANK."
         pos = (4900.0, -117.0, -2250.0)
-        Icon = map_icon_hunt
+        Icon = map_icon_bounty
         head = map_head_3
         tooltip = "CHAVEZ"
         tooltip_offset = (0.0, -40.0)
@@ -106,8 +106,8 @@ afterword_map_information = {
         title = "Stranger: FEDERAL MARSHAL"
         text = "EMPIRE IS DROWNING IN MOONSHINE."
         pos = (6560.0, -156.0, -2230.0)
-        Icon = map_icon_hunt
-        head = map_head_3
+        Icon = map_icon_peacekeep
+        head = mission_pic_federal_marshal
         tooltip = "FEDERAL MARSHAL"
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
@@ -149,8 +149,10 @@ afterword_map_information = {
         id = missionmenu_afterword_fort
         title = "FIGHTS AT DAWN"
         text = "WARN HIM AT THE FORT: CAPTAIN HOLLOWAY IS COMING."
-        pos = (46230.0, -447.0, -28760.0)
-        Icon = map_icon_guntrick
+        // The fort is just north of the map, and the game leaves out what is
+        // not on it.
+        pos = (46230.0, -447.0, -26300.0)
+        Icon = map_icon_scalp
         head = map_head_3
         tooltip = "THE FORT"
         tooltip_offset = (0.0, -40.0)
@@ -162,8 +164,19 @@ afterword_map_information = {
         text = "THERE IS A NEW ONE ON THE BOARD IN DODGE."
         pos = (54812.0, -1187.0, -9343.0)
         Icon = map_icon_guntrick
-        head = map_head_3
+        head = mission_pic_wanted_poster
         tooltip = "WANTED POSTER"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
+    m_last_stand = {
+        id = missionmenu_afterword_stand
+        title = "MANY WOUNDS"
+        text = "HE HAS FOUND CAPTAIN HOLLOWAY'S CAMP."
+        pos = (38650.0, -713.0, -16680.0)
+        Icon = map_icon_scalp
+        head = map_head_3
+        tooltip = "MANY WOUNDS"
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
     }
@@ -187,6 +200,7 @@ afterword_on_map = [
     { mission=afterword_news after=AFTERWORD_TRAIN_DONE done=AFTERWORD_FORT_MET }
     { mission=m_holloway after=AFTERWORD_FORT_MET done=AFTERWORD_FORT_DONE }
     { mission=m_in_your_name after=AFTERWORD_FORT_DONE done=AFTERWORD_NAME_DONE }
+    { mission=m_last_stand after=AFTERWORD_NAME_DONE done=AFTERWORD_STAND_DONE }
 ]
 
 // stage is where the mission starts, button its line under AFTERWORD.
@@ -195,6 +209,7 @@ afterword_strangers = [
     { mission=m_night_train done=AFTERWORD_TRAIN_DONE stage=ride button=afterword_again_train }
     { mission=m_holloway done=AFTERWORD_FORT_DONE stage=orders button=afterword_again_fort }
     { mission=m_in_your_name done=AFTERWORD_NAME_DONE stage=girls button=afterword_again_name }
+    { mission=m_last_stand done=AFTERWORD_STAND_DONE stage=gun button=afterword_again_stand }
     { mission=m_bottles done=AFTERWORD_BOTTLES_DONE stage=first button=afterword_again_bottles }
     { mission=afterword_kragen done=AFTERWORD_KRAGEN_DONE stage=trail button=afterword_again_kragen }
     { mission=m_horse_thief done=AFTERWORD_HORSE_DONE stage=chase button=afterword_again_horse }

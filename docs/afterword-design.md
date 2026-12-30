@@ -87,7 +87,7 @@ its files. "Idea" means nobody has tried it yet.
    - Then the gate is blown in, and his men come in three waves: riders, men on foot with dynamite, and his best men, who take the most to bring down.
    - He gets away, still sure that Colton robbed his train.
 3. **In Your Name** (below). **Built.**
-4. **Holloway's Last Stand** (below). It replaces The Healer's Debt.
+4. **Holloway's Last Stand** (below). It replaces The Healer's Debt. **Built.**
 5. **Two of a Kind** (the finale, below). After it the poster of Colton comes down, so nobody takes one for the other any more.
 
 Dropped: "The Healer's Debt", "A Seat in Empire", "Gulley Pass" and the story mission with One Eye Bill, who is now in Ned's Bottle.
@@ -112,17 +112,49 @@ Set at **Hecht Ranch**, at sunset. Most of it comes from Brush Fire in Gun Showd
    - Martha leads the way home and waits when Colton falls behind.
 
 ### Holloway's Last Stand
-**Not designed yet.** The design comes first, and nothing is built before it is approved. What is settled:
-- The Blackfeet with Fights-at-Dawn and the Apaches with Many Wounds join against Holloway.
-- He is too sure of himself, splits his men, and leaves the Gatling gun lightly guarded. Colton and his friends steal it. The finale needs it.
-- His last men make a stand on a hill, behind dead horses and wagons, with riders all around them.
-- He flees on horseback, and Colton chases him alone up the mountain at Piper Lake. Losing him fails the mission.
-- A duel at the top, just the two of them, with a checkpoint before it. Holloway has a powerful gun, dynamite, and a cavalry sword up close. The fight changes as it goes on, not only his health.
-- He finds out here that there were two. His guard said that Colton White emptied the box in Dodge. His other men saw Colton White jump on the train after it had left. He never asked how one man does both, because he wanted Colton to be guilty. Dying, he puts it together: "Then who the hell has my gold?"
-- **End:** the quiet scene that was planned for The Healer's Debt. Many Wounds shows Colton the ruins of the Campbell house, and a small old grave beside it: **COLTON CAMPBELL**. "The healer's first son. He gave you his name." Nobody lies in it: Campbell only had the letter, and wanted somewhere to go. Many Wounds gives Colton that letter.
+**Built** and tested part by part in a copy of the game, but not yet played through by hand.
+
+- **Start:** Many Wounds at the Apache village, once In Your Name is done. Fights-at-Dawn is there too. Holloway has made camp where the railroad forks north of Empire, and he has a Gatling gun on a wagon. "He sent his riders out to look for you. The gun is nearly alone. We go before the sun is up."
+- Pays $25, like the other story missions. A checkpoint at the start of each part.
+
+1. **The gun.** Just before sunrise. The wagon stands by the tracks with five guards, away from the tents. Colton goes in alone, with the bow or the knife if he wants it quiet. A shot doesn't fail the mission, but wakes the camp: eight more men come.
+   - Then he gets on the gun and holds the wagon while the riders come back over the tracks. It stands still here. Riding with it is saved for the finale.
+   - **Fails** if the wagon is blown up.
+2. **The stand.** Sunrise. Holloway's men fall back up the slope, with the cliff behind them. The Blackfeet circle on one side and the Apaches on the other. Colton goes up on foot, through three lines: overturned wagons, dead horses, and crates around Holloway's tent.
+   - Between the lines Holloway shouts at his own men. At the second one of them throws his rifle down, and Holloway shoots him for it.
+   - The allies thin out the men but don't win it alone: nobody goes up past the line that Colton is at.
+   - **Fails** if Fights-at-Dawn dies.
+3. **The chase.** Holloway cuts a horse loose and breaks through. Colton takes the nearest one. Through the railroad tunnel to the river by Piper Lake, then, after a cut past the rocks, up the mountain.
+   - He drops dynamite in his tracks, and two of his riders wait on the way.
+   - **Fails** if he gets too far ahead, with a warning first.
+4. **The duel.** On the mountain, at Joe Kragen's old camp, just the two of them. It changes twice:
+   - **Rifle:** he shoots from cover among the cabins, hits hard, and moves when Colton gets close.
+   - **Dynamite:** from two thirds of his health he throws it to drive Colton out of cover, and shoots when Colton runs.
+   - **Sword:** at well under half his rifle is empty. He runs up to the narrow ledge at the very top and comes at Colton with the sabre. Two hits kill. There is no cover and little room to back away.
+   - Both fights with him use Normal's damage, since on Insane his rifle and his sabre each kill with one hit.
+5. **His end.** A scene on the ledge. He puts the two reports together: his guard said that Colton White emptied the box in Dodge, and his other men saw Colton White jump on the train after it had left. He never asked how one man does both, because he wanted Colton to be guilty.
+6. **The grave.** A quiet scene. Many Wounds shows Colton the ruins of the Campbell house, and a small old grave beside it: **COLTON CAMPBELL**. Nobody lies in it: Campbell only had the letter, and wanted somewhere to go. Many Wounds gives Colton that letter.
+
+**Lines** (the main ones; all of them are in the mission's `text.q`):
+- Holloway, on the slope: "Shoot, you gutless bastards! They're only savages!"
+- Holloway, to the man who gives up: "Pick it up." / "No? Then die on your knees."
+- Holloway, breaking through: "Hold them here! I've got gold to find."
+- Holloway, at the duel: "No savages to hide behind up here, White."
+- Holloway, with the sword: "I'm going to enjoy this. You won't."
+- Holloway, dying: "You were on my train. And in Dodge. The same goddamn night." / (Colton) "I was only on the train, Captain." / "Then who the hell has my gold?" / (Colton) "I'm going to ask him."
+- Many Wounds, at the grave: "The healer's first son. He gave you his name." / (Colton) "Then who is Seth?" / "Read it. She wrote that the boy was dead. I think she lied."
+
+**What came up while building:**
+- **The slope:** gentle up to the second line, then steep, with a cliff behind. The three lines stand on it as planned.
+- **The chase** ends at the river. Beyond it a horse can't follow the way up the rocks.
+- **The climb:** the trail is narrow, so Holloway keeps close to its middle, and turns back a little if he gets stuck. The ride ends just before Kragen's camp, where the last bend stops a horse.
+- **No shotguns** among his men: on Insane one blast kills Colton from across the open ground.
+- **The sabre** is a real one in his hand, not Reed's axe.
+- **The ruins and the grave** are new, on the plains by the railroad.
+- **Kragen's Stronghold** now says "Hardly a horse can make the climb".
 
 ### Two of a Kind
-1. **The ride in.** It starts at the Apache village. Many Wounds drives, Colton is on the Gatling gun, and the Apaches ride alongside. Seth's riders attack all the way across the Badlands. (Not from Empire: that lies straight south of the hideout, so the way wouldn't cross the Badlands.)
+1. **The ride in.** It starts at the Apache village. Many Wounds drives, Colton is on Holloway's Gatling gun, and the Apaches ride alongside. Seth's riders attack all the way across the Badlands. (Not from Empire: that lies straight south of the hideout, so the way wouldn't cross the Badlands.)
 2. **The cannon.** At the canyon stands the cannon the Resistance used in Take Down Hoodoo; Seth's men have it now. It hits the wagon. Many Wounds is thrown clear but wounded, and Colton goes on alone.
 3. **On foot.** Colton fights his way up through the hideout, and first has to take the cannon. It is Defend the Hideout the other way round: every place you once held is now held against you.
 4. **Seth.** A scene with the two of them alone. Seth calls him a traitor who rides with their father's killers. Colton tells him the truth before the duel: Magruder killed their father, not the Apaches, and their father mourned the first Colton and put up a grave for him. He holds out the letter. Seth knows the handwriting, and draws anyway.
@@ -138,12 +170,11 @@ Set at **Hecht Ranch**, at sunset. Most of it comes from Brush Fire in Gun Showd
 - The story missions alone give enough to go on, so nobody can get stuck.
 
 ### Still to do in the finished missions
-- **The bounty board:** the poster comes down after the finale. Everything else the story asks for is in the game, or belongs to the two missions that aren't built yet.
+- **The bounty board:** the poster comes down after the finale. Everything else the story asks for is in the game, or belongs to Two of a Kind.
 
 ### To check, before building any of it
-- **The Gatling gun on a moving wagon.** The biggest risk. The gun is made to stand still, and I found no mission that uses one on something that moves. If it doesn't work: the wagon stops at a few places, and you shoot from there.
+- **The Gatling gun on a moving wagon: checked, works.** Colton rides along on the gun, turns and shoots while the horses gallop and take corners, and hits. He has to be kept from getting off. Still to try: a long ride over the Badlands' slopes, a driver on the wagon, and riders who keep up with it.
 - **In Your Name:** an extra poster on the bounty board after 100%, a farmhouse that can burn, and a wife who rides along.
-- **Holloway's Last Stand:** the way from his camp to Piper Lake, since the camp first planned in the Badlands is far from it; whether he can ride up the mountain, and whether its top has room for a duel; how he changes weapons; and a place for the ruins and the grave.
 - **The hideout after the story:** whether the area can be used like the fort was. **Checked:** it is an area of its own, and three missions start there.
 - **The cannon hitting the wagon** in a scene. **Checked:** the cannon, the wagon and a script that blows up a wagon are all in the game.
 - **Many Wounds:** his model and voice are in two missions, so he can be copied like the others. (His name in the game's files is Loco.)
@@ -208,12 +239,10 @@ Maybe later:
 - **Money:** each story mission pays about $25. The rifles stay expensive and optional; poker is the quick way to afford them, or to lose it all.
 
 ## 8. Order, with something to play after each step
-**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade, In Your Name, Bottle Shooter, Kragen's Stronghold as a stranger, and all the other strangers of section 5.
+**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade, In Your Name, Holloway's Last Stand, Bottle Shooter, Kragen's Stronghold as a stranger, and all the other strangers of section 5.
 
-1. A test of the Gatling gun on a moving wagon, since the finale depends on it.
-2. Holloway's Last Stand: first its design, then the mission.
-3. Two of a Kind. It has to set `AFTERWORD_FINALE_DONE`, for Ned's Bottle.
-4. Challenges and rewards, then the new weapon models.
+1. Two of a Kind. It has to set `AFTERWORD_FINALE_DONE`, for Ned's Bottle.
+2. Challenges and rewards, then the new weapon models.
 
 ## Open questions
 - Is $100 enough for the high-stakes table?

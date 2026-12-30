@@ -25,6 +25,12 @@ you've met them:
   Hecht Ranch and say they are Colton's. Free the daughters, keep the farmhouse
   from burning, and get the rancher's wife off the rope and home. Seven parts
   with a checkpoint each, $25. It doesn't count as a bounty.
+- **Many Wounds** waits at the Apache village after that, with Fights-at-Dawn.
+  They have found Captain Holloway's camp. Talk to him to start Holloway's Last
+  Stand: take the captain's Gatling gun before sunrise, hold it against his
+  riders, break his three lines with the Blackfeet and the Apaches, ride after
+  him up the mountain and fight him there alone. Eight parts with a checkpoint
+  each, $25.
 - **The bottle shooter** is at the water trough by the windmill at Hecht Ranch,
   drunk, and missing ten bottles. Listen for the shots here too. He bets $5 that
   he can still beat you: most bottles wins, and a tie means another round. Then

@@ -36,6 +36,8 @@ AFTERWORD_BANK_MET = 232
 AFTERWORD_SHINE_DONE = 233
 AFTERWORD_SHINE_MET = 234
 AFTERWORD_NAME_DONE = 235
+AFTERWORD_STAND_DONE = 236
+AFTERWORD_STAND_MET = 237
 // Nothing sets this yet: the last story mission will.
 AFTERWORD_FINALE_DONE = 230
 GUN_STORE_HENRY = 210
@@ -58,6 +60,12 @@ str_afterword_news_4 = "He won't hear it. He wants you dead."
 str_afterword_news_5 = "He has Magruder's men, and boats on the river."
 str_afterword_news_6 = "He means to burn the Indians out of the fort."
 str_afterword_news_7 = "Then I have to warn Fights-at-Dawn."
+str_afterword_stand_1 = "The captain camps where the railroad forks."
+str_afterword_stand_2 = "He has a gun on a wagon. It never stops."
+str_afterword_stand_3 = "How many men with it?"
+str_afterword_stand_4 = "Few. He sent his riders out to find you."
+str_afterword_stand_5 = "He came to burn my people. Now we come to him."
+str_afterword_stand_6 = "We go before the sun is up. Come."
 
 // The mail rider below Kragen's mountain.
 str_afterword_kragen_1 = "Hold up, mister. Don't go up that mountain."
@@ -162,7 +170,7 @@ missionlinks = #merge {
         done = AFTERWORD_KRAGEN_DONE
         award_text = "THE MAIL RIDER PAYS UP"
         award = [ { stat=Cash increment=20 } ]
-        load_text = "The Kragen boys have dug in on the mountain above Piper Lake. They robbed the mail and left the rider for dead. No horse can make the climb, so it's on foot from here, all the way up to Joe Kragen."
+        load_text = "The Kragen boys have dug in on the mountain above Piper Lake. They robbed the mail and left the rider for dead. Hardly a horse can make the climb, so it's on foot from here, all the way up to Joe Kragen."
     }
 }
 
@@ -201,6 +209,7 @@ script mastersidemissioninit
     spawnscriptlater afterword_bank_watch
     spawnscriptlater afterword_shine_watch
     spawnscriptlater afterword_name_watch
+    spawnscriptlater afterword_stand_watch
     if (afterword_ned_early=1)
         SetGlobalFlag flag=AFTERWORD_FINALE_DONE
     endif

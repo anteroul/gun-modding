@@ -668,7 +668,7 @@ script afterword_kragen_act
         M_S_yes_no_dialog_box {
         title="THE MAIL RIDER"
         brief="GO AFTER JOE KRAGEN?"
-        descrip="The Kragen boys robbed the mail and left him for dead. There's $20 in it for the man who climbs up there and kills Joe Kragen. No horse can make it."
+        descrip="The Kragen boys robbed the mail and left him for dead. There's $20 in it for the man who climbs up there and kills Joe Kragen. Hardly a horse can make it."
         }
         if (<M_S_yes_no_dialog_box_result>=yes)
             spawnscriptlater noqbid afterword_enter params={ mission=afterword_kragen stage=trail }
@@ -742,6 +742,56 @@ script gun_store_act
     BlockWithSimpleCutscene start targetid=gun_store_ped StreamAndText=M_S_Master_TownShop_alt2 end
     change WhichStore=3
     spawnscriptlater noqbid afterword_enter params={ mission=m_s_store1 stage=Side_STORE1_Start_Mission }
+endscript
+
+
+// Many Wounds and Fights-at-Dawn at the Apache village, once Colton has cleared his name.
+afterword_stand_shot_mw = { lockto=world pos=(38615.0, -648.0, -16790.0) quat=(-0.051156, -0.153212, 0.007942) fov=45.0 }
+afterword_stand_shot_fad = { lockto=world pos=(38775.0, -648.0, -16755.0) quat=(-0.054169, 0.138494, -0.007587) fov=45.0 }
+afterword_stand_shot_both = { lockto=world pos=(38560.0, -620.0, -16880.0) quat=(-0.081935, -0.278568, 0.023859) fov=50.0 }
+
+
+script afterword_stand_watch
+    afterword_watch {
+    after=AFTERWORD_NAME_DONE
+    done=AFTERWORD_STAND_DONE
+    spot=(38650.0, -713.0, -16680.0)
+    near=2500
+    far=3500
+    peds=[ afterword_stand_ped afterword_stand_fad ]
+    act=afterword_stand_act
+    }
+endscript
+
+
+script afterword_stand_act
+    afterword_stand_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_Idle weight=1 } ] }
+    afterword_stand_fad:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_Idle weight=1 } ] }
+    begin
+        if not IsAlive name=afterword_stand_ped
+            break
+        endif
+        BlockUntilGoalPed name="MANY WOUNDS" node=afterword_stand_ped side_mission=true
+        // Only the first time.
+        if not getGlobalFlag flag=AFTERWORD_STAND_MET
+            afterword_say start with=afterword_stand_ped who=afterword_stand_ped afterword_stand_shot_mw text=str_afterword_stand_1 words=7
+            afterword_say with=afterword_stand_ped who=afterword_stand_ped afterword_stand_shot_mw text=str_afterword_stand_2 words=10
+            afterword_say with=afterword_stand_ped who=hero text=str_afterword_stand_3 words=5
+            afterword_say with=afterword_stand_ped who=afterword_stand_ped afterword_stand_shot_mw text=str_afterword_stand_4 words=9
+            afterword_say with=afterword_stand_ped who=afterword_stand_fad afterword_stand_shot_fad text=str_afterword_stand_5 words=10
+            afterword_say end with=afterword_stand_ped who=afterword_stand_ped afterword_stand_shot_both text=str_afterword_stand_6 words=8
+            SetGlobalFlag flag=AFTERWORD_STAND_MET
+        endif
+        M_S_yes_no_dialog_box {
+        title="MANY WOUNDS"
+        brief="GO AFTER HOLLOWAY?"
+        descrip="Captain Holloway has made camp where the railroad forks north of Empire. He has a Gatling gun on a wagon, and hardly anyone to guard it before the sun is up."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_last_stand stage=gun }
+            break
+        endif
+    repeat
 endscript
 
 
