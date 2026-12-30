@@ -17,7 +17,8 @@ you've met them:
   men and blames Colton White for its loss. Pat Denton tells you, and the fort
   shows up on the map. Talk to Fights-at-Dawn in its yard to start Holloway's
   Crusade: cannon from the towers against three waves of riders, then canoes and
-  keelboats on the river, and in the end the captain himself. Don't let the gate
+  keelboats on the river, and in the end three waves of
+  men through the gate. The captain himself gets away. Don't let the gate
   fall. Each part has a checkpoint. It is played on Insane and pays $25.
 - **A wanted poster of Colton White** hangs on the bounty board in Dodge after that.
   Read it to start In Your Name: Seth's men are holding a rancher's family at

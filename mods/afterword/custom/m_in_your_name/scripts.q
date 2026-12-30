@@ -706,7 +706,7 @@ script name_again
 endscript
 
 
-// One of them is still alive, against the fence.
+// One of them is still alive, against the fence: the guard from the Night Train.
 script name_end_scene
     fadetoblack on time=0.5 alpha=1
     wait 0.6 seconds
@@ -726,6 +726,7 @@ script name_end_scene
     wait 0.5 seconds
     fadetoblack off time=0.5
     BlockWithSimpleCutscene start targetid=m_in_your_name_soldier name_shot_wide frames=120 dont_wait_for_stream donthideplayer
+    name_say who=m_in_your_name_soldier name_shot_soldier text=str_m_in_your_name_say_train words=12
     name_say who=m_in_your_name_soldier name_shot_soldier text=str_m_in_your_name_say_17 words=7
     name_say who=name_double name_shot_last text=str_m_in_your_name_say_18 words=2
     name_say who=m_in_your_name_soldier name_shot_soldier text=str_m_in_your_name_say_19 words=10

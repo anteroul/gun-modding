@@ -127,20 +127,20 @@ nodes = [
         angles = (0.0, 0.0, 0.0)
         name = m_night_train_last_man
         class = pedestrian
-        type = Ped_Stockman
+        type = Ped_Empire_Rifle
         AbsentInNetGames
         RenderToViewport
         SelectRenderOnly
         skeletonname = gun
-        profile = Ped_Stockman
+        profile = Ped_NightTrainGuard
         suspenddistance = 100000
         lod_dist1 = 250
         lod_dist2 = 350
     }
     {
         cell_id = 10939
-        pos = (48310.0, -1250.0, -9500.0)
-        angles = (0.0, 0.0, 0.0)
+        pos = (45200.0, -1240.0, -9340.0)
+        angles = (0.0, 3.1415, 0.0)
         name = m_night_train_seth
         class = pedestrian
         type = Ped_Seth

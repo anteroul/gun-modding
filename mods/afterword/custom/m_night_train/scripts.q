@@ -16,6 +16,8 @@ m_night_train_checkpoints = {
 
 // Inches per second. The way is 40000 long.
 night_train_speed = 190
+// 1 once the strongbox is open: then the train may arrive.
+night_train_done = 0
 
 // In a car's own space x is to its left, z is forward. The deck is at y 7, the
 // roof of the boxcar at 146. The crates on the flatcars are 52 high, enough to
@@ -106,6 +108,7 @@ script night_train_ride
     red_1=130 green_1=140 blue_1=190
     } transition_length=0
     killspawnedscript id=night_train_scripts
+    change night_train_done=0
     fadetoblack on time=0 alpha=1
     night_train_make
     m_night_train_engine:obj_spawnscriptnow night_train_move
@@ -137,6 +140,7 @@ script night_train_ride
     BlockUntilDead deathlist=night_train_everyone
     cm_objective text=str_m_night_train_open
     night_train_reach_box
+    change night_train_done=1
     killspawnedscript id=night_train_scripts
     night_train_end
     cm_complete
@@ -144,6 +148,9 @@ endscript
 
 
 script night_train_make
+    // Not through the wreck of Magruder's train.
+    ChangeNodeFlag nodeflag_z_mine_train 0
+    ChangeNodeFlag nodeflag_z_mineskirts_train 0
     Forced_create name=m_night_train_engine
     Forced_create name=m_night_train_tender
     Forced_create name=m_night_train_flat_1
@@ -177,7 +184,9 @@ script night_train_move
     obj_setpathturndist 5 feet
     Train_RunUp name=m_night_train_engine
     obj_waitmove
-    night_train_fail text=str_m_night_train_late
+    if (night_train_done=0)
+        night_train_fail text=str_m_night_train_late
+    endif
 endscript
 
 
@@ -323,15 +332,39 @@ script night_train_end
     wait 0.4 seconds
     EndMusicTrack
     night_train_stand ped=m_night_train_last_man car=m_night_train_tender_box at=(0.0, 92.0, -115.0) angles=(0.0, 180.0, 0.0)
-    night_train_stand ped=m_night_train_seth car=m_night_train_box_box at=(0.0, 146.0, 200.0) angles=(0.0, 0.0, 0.0)
     fadetoblack off time=0.3
     // Colton is off screen: behind him the camera ends up inside the cars.
-    night_train_say start who=m_night_train_last_man text=str_m_night_train_say_1
-    night_train_say who=m_night_train_last_man text=str_m_night_train_say_2 frames=200
-    night_train_say who=m_night_train_last_man text=str_m_night_train_say_3
-    night_train_say who=m_night_train_last_man text=str_m_night_train_say_4 frames=200
-    night_train_say who=m_night_train_last_man text=str_m_night_train_say_5 frames=240
-    // The other end of the train.
+    night_train_say start who=m_night_train_last_man text=str_m_night_train_say_1 frames=156
+    night_train_say who=m_night_train_last_man text=str_m_night_train_say_2 frames=396
+    night_train_say who=m_night_train_last_man text=str_m_night_train_say_3 frames=132
+    night_train_say who=m_night_train_last_man text=str_m_night_train_say_4 frames=348
+    night_train_say who=m_night_train_last_man text=str_m_night_train_say_5 frames=444
+    fadetoblack on time=0.3 alpha=1 no_wait
+    night_train_say end who=m_night_train_last_man text="" frames=30
+    night_train_earlier
+endscript
+
+
+// Back to Dodge, before the ride: the train leaves, and Seth stands by the track.
+// He has the gold already.
+script night_train_earlier
+    fadetoblack on time=0 alpha=1
+    JumpToZone zone="z_dodgeskirts"
+    hero:Teleport node=m_night_train_start orient
+    kill prefix="m_night_train_"
+    wait 2 gameframes
+    night_train_make
+    m_night_train_engine:obj_spawnscriptnow night_train_move
+    Forced_create name=m_night_train_seth
+    wait 1 gameframe
+    m_night_train_seth:navigation_settraversal
+    m_night_train_seth:StandIdle
+    wait 1 second
+    m_night_train_box_box:obj_getposition
+    hero:Teleport position=(<pos> + (0.0, 160.0, 0.0))
+    wait 0.3 seconds
+    fadetoblack off time=0.5 no_wait
+    night_train_say start text=str_m_night_train_earlier frames=340 lockto=world pos=(45090.0, -1165.0, -9120.0) quat=(0.006561, -0.976865, -0.030288) fov=60.0
     night_train_say end who=m_night_train_seth text="" frames=180
 endscript
 
@@ -347,7 +380,7 @@ endscript
 
 
 // One line of talk, with the camera on who.
-script night_train_say frames=100
+script night_train_say frames=100 who=world
     BlockWithSimpleCutscene {
         <...>
         targetid=<who>

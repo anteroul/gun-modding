@@ -24,8 +24,8 @@ nodes = [
         restart_types = [ player1 multiplayer horse ]
     }
     {
-        cell_id = 1790
-        pos = (46150.0, -441.0, -28900.0)
+        cell_id = 1612
+        pos = (45900.0, -441.0, -28900.0)
         angles = (0.0, 1.5708, 0.0)
         name = m_holloway_at_yard
         class = restart
@@ -1213,6 +1213,65 @@ nodes = [
         links = [ 86 ]
     }
     {
+        cell_id = 1432
+        pos = (48400.0, -755.83, -29240.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_away_1
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 93 ]
+    }
+    {
+        cell_id = 1424
+        pos = (48827.0, -813.4, -29280.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_away_2
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 94 ]
+    }
+    {
+        cell_id = 1423
+        pos = (49260.0, -898.67, -29200.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_away_3
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 95 ]
+    }
+    {
+        cell_id = 1683
+        pos = (49506.0, -967.76, -29260.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_away_4
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 96 ]
+    }
+    {
+        cell_id = 1779
+        pos = (49872.0, -1012.85, -29384.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_away_5
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+    }
+    {
         cell_id = 1828
         pos = (47060.0, -549.36, -28900.0)
         angles = (0.0, 0.0, 0.0)
@@ -1262,7 +1321,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 97 ]
+        links = [ 102 ]
     }
     {
         pos = (52500.0, -1207.0, -30950.0)
@@ -1273,7 +1332,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 98 ]
+        links = [ 103 ]
     }
     {
         pos = (51700.0, -1207.0, -30950.0)
@@ -1284,7 +1343,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 99 ]
+        links = [ 104 ]
     }
     {
         pos = (50700.0, -1207.0, -30700.0)
@@ -1295,7 +1354,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 100 ]
+        links = [ 105 ]
     }
     {
         pos = (49850.0, -1207.0, -30420.0)
@@ -1385,7 +1444,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 107 ]
+        links = [ 112 ]
     }
     {
         pos = (52600.0, -1207.0, -31150.0)
@@ -1396,7 +1455,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 108 ]
+        links = [ 113 ]
     }
     {
         pos = (51800.0, -1207.0, -31150.0)
@@ -1407,7 +1466,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 109 ]
+        links = [ 114 ]
     }
     {
         pos = (50800.0, -1207.0, -30900.0)
@@ -1418,7 +1477,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 110 ]
+        links = [ 115 ]
     }
     {
         pos = (50150.0, -1207.0, -30300.0)
@@ -1508,7 +1567,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 117 ]
+        links = [ 122 ]
     }
     {
         pos = (52500.0, -1207.0, -30800.0)
@@ -1519,7 +1578,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 118 ]
+        links = [ 123 ]
     }
     {
         pos = (51800.0, -1207.0, -30800.0)
@@ -1530,7 +1589,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 119 ]
+        links = [ 124 ]
     }
     {
         pos = (51000.0, -1207.0, -30600.0)
@@ -1541,7 +1600,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 120 ]
+        links = [ 125 ]
     }
     {
         pos = (50420.0, -1207.0, -30180.0)
@@ -1631,7 +1690,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 127 ]
+        links = [ 132 ]
     }
     {
         pos = (52600.0, -1207.0, -31300.0)
@@ -1642,7 +1701,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 128 ]
+        links = [ 133 ]
     }
     {
         pos = (51000.0, -1207.0, -31300.0)
@@ -1653,7 +1712,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 129 ]
+        links = [ 134 ]
     }
     {
         pos = (49800.0, -1207.0, -30950.0)
@@ -1664,7 +1723,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 130 ]
+        links = [ 135 ]
     }
     {
         pos = (48950.0, -1207.0, -30350.0)
@@ -1675,7 +1734,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 131 ]
+        links = [ 136 ]
     }
     {
         pos = (48780.0, -1207.0, -29700.0)
@@ -1686,7 +1745,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 132 ]
+        links = [ 137 ]
     }
     {
         pos = (48800.0, -1207.0, -28950.0)
@@ -1697,7 +1756,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 133 ]
+        links = [ 138 ]
     }
     {
         pos = (48920.0, -1207.0, -28560.0)
@@ -1787,7 +1846,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 140 ]
+        links = [ 145 ]
     }
     {
         pos = (52500.0, -1207.0, -31400.0)
@@ -1798,7 +1857,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 141 ]
+        links = [ 146 ]
     }
     {
         pos = (51000.0, -1207.0, -31500.0)
@@ -1809,7 +1868,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 142 ]
+        links = [ 147 ]
     }
     {
         pos = (49700.0, -1207.0, -31100.0)
@@ -1820,7 +1879,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 143 ]
+        links = [ 148 ]
     }
     {
         pos = (48900.0, -1207.0, -30450.0)
@@ -1831,7 +1890,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 144 ]
+        links = [ 149 ]
     }
     {
         pos = (48760.0, -1207.0, -29700.0)
@@ -1842,7 +1901,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 145 ]
+        links = [ 150 ]
     }
     {
         pos = (48800.0, -1207.0, -28850.0)
@@ -1853,7 +1912,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 146 ]
+        links = [ 151 ]
     }
     {
         pos = (48900.0, -1207.0, -28250.0)
@@ -1943,7 +2002,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 153 ]
+        links = [ 158 ]
     }
     {
         pos = (53300.0, -1210.0, -31500.0)
@@ -1954,7 +2013,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 154 ]
+        links = [ 159 ]
     }
     {
         pos = (52300.0, -1210.0, -31900.0)
@@ -1965,7 +2024,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 155 ]
+        links = [ 160 ]
     }
     {
         pos = (51000.0, -1210.0, -31900.0)
@@ -1976,7 +2035,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 156 ]
+        links = [ 161 ]
     }
     {
         pos = (49900.0, -1210.0, -31460.0)
@@ -2028,7 +2087,7 @@ nodes = [
         SelectRenderOnly
         area = m_holloway_keel_area_1
         action = ANA_Firing_LargeCannon
-        links = [ 158 ]
+        links = [ 163 ]
     }
     {
         cell_id = 354
@@ -2054,7 +2113,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 162 ]
+        links = [ 167 ]
     }
     {
         pos = (53400.0, -1210.0, -31800.0)
@@ -2065,7 +2124,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 163 ]
+        links = [ 168 ]
     }
     {
         pos = (51900.0, -1210.0, -32500.0)
@@ -2076,7 +2135,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 164 ]
+        links = [ 169 ]
     }
     {
         pos = (50800.0, -1210.0, -32000.0)
@@ -2128,7 +2187,7 @@ nodes = [
         SelectRenderOnly
         area = m_holloway_keel_area_2
         action = ANA_Firing_LargeCannon
-        links = [ 166 ]
+        links = [ 171 ]
     }
     {
         cell_id = 354
@@ -2154,7 +2213,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 170 ]
+        links = [ 175 ]
     }
     {
         pos = (53500.0, -1210.0, -32000.0)
@@ -2165,7 +2224,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 171 ]
+        links = [ 176 ]
     }
     {
         pos = (52600.0, -1210.0, -32500.0)
@@ -2176,7 +2235,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 172 ]
+        links = [ 177 ]
     }
     {
         pos = (51800.0, -1210.0, -32300.0)
@@ -2228,7 +2287,7 @@ nodes = [
         SelectRenderOnly
         area = m_holloway_keel_area_3
         action = ANA_Firing_LargeCannon
-        links = [ 174 ]
+        links = [ 179 ]
     }
     {
         cell_id = 354
@@ -2542,7 +2601,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 200 ]
+        links = [ 205 ]
     }
     {
         pos = (-6350.0, -368.0, 2100.0)
@@ -2553,7 +2612,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 201 ]
+        links = [ 206 ]
     }
     {
         pos = (-6700.0, -368.0, 3000.0)
@@ -2587,7 +2646,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 204 ]
+        links = [ 209 ]
     }
     {
         pos = (-7300.0, -429.0, 500.0)
@@ -2598,7 +2657,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 205 ]
+        links = [ 210 ]
     }
     {
         pos = (-7800.0, -429.0, 500.0)
@@ -2609,12 +2668,202 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 206 ]
+        links = [ 211 ]
     }
     {
         pos = (-8600.0, -429.0, 500.0)
         angles = (0.0, 0.0, 0.0)
         name = m_holloway_cut_road_4
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+    }
+    {
+        cell_id = 1425
+        pos = (48000.0, -703.0, -29330.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_1
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 1425
+        pos = (48075.0, -715.0, -29330.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_2
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_MalitiaPistol
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 1425
+        pos = (48150.0, -725.0, -29330.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_3
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 1425
+        pos = (48225.0, -735.0, -29330.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_4
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_MalitiaPistol
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 1425
+        pos = (48300.0, -744.0, -29330.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_5
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 1425
+        pos = (48375.0, -755.0, -29330.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_6
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_MalitiaPistol
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 1425
+        pos = (48000.0, -704.0, -29240.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_7
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Holloway_Bomber
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 1425
+        pos = (48075.0, -714.0, -29240.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_8
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Holloway_Bomber
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 1425
+        pos = (48150.0, -724.0, -29240.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_9
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_MalitiaShotgun
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 1425
+        pos = (48225.0, -735.0, -29240.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_10
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_MalitiaShotgun
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 1425
+        pos = (48300.0, -744.0, -29240.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_11
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_MalitiaShotgun
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 1425
+        pos = (48375.0, -753.0, -29240.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_holloway_foot_12
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_MalitiaShotgun
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        pos = (47930.0, -708.44, -29200.0)
+        angles = (0.0, 1.5708, 0.0)
+        name = m_holloway_away_start
         class = waypoint
         type = #"Default"
         createdatstart

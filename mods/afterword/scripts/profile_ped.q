@@ -19,6 +19,17 @@ Ped_Holloway_Gunner = {
     Appearance_Enforcer
     voice_profile = MagMilitia
 }
+// Throws dynamite in the yard of the fort.
+Ped_Holloway_Bomber = {
+    human_creation_params
+    sex = male
+    inventory = inventory_dynamite_nodrop_nomelee
+    stats = stats_magruder_malitia
+    faction = faction_generic_enemy
+    item_speed = item_speed_fast
+    Appearance_Enforcer
+    voice_profile = MagMilitia
+}
 // The bottle shooter, one of the game's prospectors.
 Ped_BottleMan = {
     human_friend_creation_params
@@ -102,6 +113,23 @@ Ped_DebtMan = {
     stats = stats_debt
     faction = faction_generic_enemy
     Appearance_Empire_Pistol
+    voice_profile_options = HoodooMenVoices
+}
+// The guard Seth paid: the last man on the Night Train, and the wounded one at the end of
+// In Your Name. Always the same clothes, so that he can be recognized.
+Ped_NightTrainGuard = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    ped_body = { desc_id=Ped_HD_deputy_1 }
+    ped_Hoodoo_deputy_stache = { desc_id=HD_dep_stache }
+    ped_Hoodoo_deputy_hats = { desc_id=HD_dep_hat02 }
+    ped_Hoodoo_deputy_pants = { desc_id=HD_dep_pants02 }
+    ped_Hoodoo_deputy_shirts = { desc_id=HD_dep_shirt02 }
+    ped_Hoodoo_deputy_belts = { desc_id=HD_dep_belt2 }
+    ped_Hoodoo_deputy_vests = { desc_id=HD_dep_vest02 }
     voice_profile_options = HoodooMenVoices
 }
 // A barber, whatever the Red Hand say.
@@ -317,16 +345,6 @@ Ped_NameSoldier = {
     inventory = inventory_rifle
     stats = stats_standard
     faction = faction_generic_enemy
-    Appearance_Enforcer
-    voice_profile = MagMilitia
-}
-// The one who talks.
-Ped_NameSoldier_Hurt = {
-    human_creation_params
-    sex = male
-    inventory = inventory_fist
-    stats = stats_cheapvision
-    faction = faction_generic_friend
     Appearance_Enforcer
     voice_profile = MagMilitia
 }

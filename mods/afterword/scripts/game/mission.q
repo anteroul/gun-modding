@@ -205,9 +205,21 @@ script mastersidemissioninit
         SetGlobalFlag flag=AFTERWORD_FINALE_DONE
     endif
     spawnscriptlater afterword_ned_watch
+    spawnscriptlater afterword_clear_tracks
     spawnscriptlater gun_store_watch
     gun_store_give_rifles
     gun_store_apply_upgrades
+endscript
+
+
+// Magruder's train lies wrecked on the siding by his mine after the story. The
+// railroad runs again, so it is gone. Played again, the story still has it.
+script afterword_clear_tracks
+    wait 1 second
+    if afterword_open
+        ChangeNodeFlag nodeflag_z_mine_train 0
+        ChangeNodeFlag nodeflag_z_mineskirts_train 0
+    endif
 endscript
 
 

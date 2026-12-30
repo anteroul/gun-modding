@@ -1379,12 +1379,12 @@ nodes = [
         angles = (0.0, -1.5000, 0.0)
         name = m_in_your_name_soldier
         class = pedestrian
-        type = Ped_MagruderMalitia
+        type = Ped_Empire_Rifle
         AbsentInNetGames
         RenderToViewport
         SelectRenderOnly
         skeletonname = gun
-        profile = Ped_NameSoldier_Hurt
+        profile = Ped_NightTrainGuard
         suspenddistance = 10000
         lod_dist1 = 250
         lod_dist2 = 350

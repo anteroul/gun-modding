@@ -1,6 +1,7 @@
 // Holloway's Crusade: hold the fort that Colton took with the Blackfeet (m_af)
 // against the last of Magruder's men. First riders come over the field, then
-// keelboats and canoes on the river, and in the end their captain himself.
+// keelboats and canoes on the river, and in the end through the gate. Their captain
+// only sends them: he rides away.
 //
 // The gate has a meter, and only men close to it and the keelboats' guns hurt it.
 m_holloway_checkpoints = {
@@ -37,6 +38,8 @@ m_holloway_checkpoints = {
 holloway_gate_health = 1000.0
 // Magruder's militia are tough one at a time. There are a lot of them here.
 holloway_man_health = 120
+// The last ones he sends into the yard.
+holloway_best_health = 300
 // Canoes and keelboats that still have to be dealt with.
 holloway_boats_left = 0
 
@@ -58,6 +61,22 @@ holloway_guards_all = [
     { ped=m_holloway_guard_4 horse=m_holloway_guard_horse_4 }
     { ped=m_holloway_guard_5 horse=m_holloway_guard_horse_5 }
     { ped=m_holloway_guard_6 horse=m_holloway_guard_horse_6 }
+]
+holloway_guard_peds = [
+    m_holloway_guard_1 m_holloway_guard_2 m_holloway_guard_3 m_holloway_guard_4 m_holloway_guard_5 m_holloway_guard_6
+]
+holloway_wave_2 = [
+    m_holloway_foot_1 m_holloway_foot_2 m_holloway_foot_3 m_holloway_foot_4
+    m_holloway_foot_5 m_holloway_foot_6 m_holloway_foot_7 m_holloway_foot_8
+]
+holloway_wave_3 = [
+    m_holloway_foot_9 m_holloway_foot_10 m_holloway_foot_11 m_holloway_foot_12
+    m_holloway_foot_7 m_holloway_foot_8
+]
+holloway_last_peds = [
+    m_holloway_guard_1 m_holloway_guard_2 m_holloway_guard_3 m_holloway_guard_4 m_holloway_guard_5 m_holloway_guard_6
+    m_holloway_foot_9 m_holloway_foot_10 m_holloway_foot_11 m_holloway_foot_12
+    m_holloway_foot_7 m_holloway_foot_8
 ]
 holloway_charge_4 = [
     m_holloway_rider_1 m_holloway_rider_2 m_holloway_rider_3 m_holloway_rider_4
@@ -194,6 +213,13 @@ holloway_ride = {
     tighter_animal_rotations
     rot_smoothing_factor = 0.0
 }
+// Slower than the attack, so that he can be seen riding off.
+holloway_ride_away = {
+    speed = 24
+    point_arrival_distance = 150.0
+    arrival_distance = 150.0
+    tighter_animal_rotations
+}
 holloway_run = {
     movement = run_fast
     stop_distance = 60
@@ -264,19 +290,19 @@ script holloway_orders
     holloway_shot start frames=300 Controlscript=holloway_dolly params={ from={ lockto=world pos=(-6950.0, 60.0, 1550.0) quat=(-0.023289, -0.969951, 0.103076) fov=55.0 } to={ lockto=world pos=(-6720.0, -60.0, 1250.0) quat=(-0.016255, -0.977281, 0.081471) fov=55.0 } time=5.5 }
     holloway_talk text=str_m_holloway_order_1 words=10 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
     holloway_talk text=str_m_holloway_order_2 words=12 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
-    holloway_talk text=str_m_holloway_order_3 words=11 lockto=world pos=(-6285.0, -140.0, 775.0) quat=(-0.017912, 0.972712, -0.080314) fov=50.0
+    holloway_talk text=str_m_holloway_order_3 words=10 lockto=world pos=(-6285.0, -140.0, 775.0) quat=(-0.017912, 0.972712, -0.080314) fov=50.0
     holloway_shot frames=24 lockto=world pos=(-6285.0, -140.0, 775.0) quat=(-0.017912, 0.972712, -0.080314) fov=50.0
     holloway_talk text=str_m_holloway_order_4 words=5 lockto=world pos=(-6400.0, -150.0, 665.0) quat=(0.003446, 0.965882, 0.012869) fov=45.0
     holloway_shot frames=24 lockto=world pos=(-6400.0, -150.0, 665.0) quat=(0.003446, 0.965882, 0.012869) fov=45.0
-    holloway_talk text=str_m_holloway_order_5 words=11 lockto=world pos=(-6372.0, -172.0, 616.0) quat=(-0.016956, -0.184357, 0.003181) fov=50.0
-    holloway_talk text=str_m_holloway_order_6 words=10 lockto=world pos=(-6425.0, -205.0, 770.0) quat=(0.012724, -0.986519, -0.094252) fov=55.0
+    holloway_talk text=str_m_holloway_order_5 words=10 lockto=world pos=(-6372.0, -172.0, 616.0) quat=(-0.016956, -0.184357, 0.003181) fov=50.0
+    holloway_talk text=str_m_holloway_order_6 words=11 lockto=world pos=(-6425.0, -205.0, 770.0) quat=(0.012724, -0.986519, -0.094252) fov=55.0
     m_holloway_captain:Teleport node=m_holloway_cut_spot_2 orient
     holloway_shot frames=24 lockto=world pos=(-6375.0, -160.0, 690.0) quat=(-0.088654, 0.693811, -0.086706) fov=68.0
-    holloway_talk text=str_m_holloway_order_7 words=11 lockto=world pos=(-6375.0, -160.0, 690.0) quat=(-0.088654, 0.693811, -0.086706) fov=68.0
-    holloway_talk text=str_m_holloway_order_8 words=10 lockto=world pos=(-6805.0, -165.0, 657.0) quat=(-0.025257, -0.724061, 0.026551) fov=50.0
-    holloway_talk text=str_m_holloway_order_9 words=10 lockto=world pos=(-6535.0, -175.0, 648.0) quat=(0.004595, -0.798325, -0.006092) fov=50.0
+    holloway_talk text=str_m_holloway_order_7 words=12 lockto=world pos=(-6375.0, -160.0, 690.0) quat=(-0.088654, 0.693811, -0.086706) fov=68.0
+    holloway_talk text=str_m_holloway_order_8 words=11 lockto=world pos=(-6805.0, -165.0, 657.0) quat=(-0.025257, -0.724061, 0.026551) fov=50.0
+    holloway_talk text=str_m_holloway_order_9 words=11 lockto=world pos=(-6535.0, -175.0, 648.0) quat=(0.004595, -0.798325, -0.006092) fov=50.0
     m_holloway_captain:Teleport node=m_holloway_cut_spot_1 orient
-    holloway_talk text=str_m_holloway_order_10 words=7 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
+    holloway_talk text=str_m_holloway_order_10 words=10 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
     holloway_ride_out ped=m_holloway_cut_rider_1 horse=m_holloway_cut_horse_1 seat=(35.0, 200.0, 170.0)
     holloway_ride_out ped=m_holloway_cut_rider_2 horse=m_holloway_cut_horse_2 seat=(-40.0, 200.0, 55.0)
     holloway_ride_out ped=m_holloway_cut_rider_3 horse=m_holloway_cut_horse_3 seat=(40.0, 200.0, -65.0)
@@ -842,47 +868,50 @@ script holloway_keel_fire
 endscript
 
 
-// The gate is blown in and Holloway rides through it.
+// Holloway says his piece, sends his men in and rides away. The gate is blown in, and three
+// waves of them come through it.
 script holloway_last
     holloway_setup
+    holloway_to_yard
     m_holloway_fad:Teleport node=m_holloway_fad_yard orient
     m_holloway_brave_1:Teleport node=m_holloway_brave_yard_1 orient
     m_holloway_brave_2:Teleport node=m_holloway_brave_yard_2 orient
     m_holloway_brave_3:Teleport node=m_holloway_brave_yard_3 orient
-    // He says his piece standing next to his horse.
-    Forced_create name=m_holloway_captain_horse
-    Forced_create name=m_holloway_captain
-    wait 1 gameframe
-    m_holloway_captain:aiinfo_setinvincible
-    wait 0.5 seconds
-    fadetoblack off time=1
-    StartMusicTrack track="music\vag\songs\LastBattle" loop
-    holloway_talk start donthideplayer who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_1 words=8
-    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_2 words=11
-    holloway_shot who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims frames=24
-    holloway_talk who=hero text=str_m_holloway_say_3 words=6
-    holloway_shot who=hero frames=24
-    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_4 words=10
-    holloway_talk end who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_5 words=7
-    holloway_saddle ped=m_holloway_captain horse=m_holloway_captain_horse
+    holloway_parley
     CreateExplosion pos=(46880.0, -480.0, -28900.0)
     Open_z_fort_Main_front_gates
     ShakeCamera duration=1 vert_amp=5 horiz_amp=5 vert_vel=5 horiz_vel=5
     cm_objective text=str_m_holloway_goal_captain
-    holloway_guards
-    m_holloway_captain:aiinfo_setinvincible off
-    m_holloway_captain:aiinfo_sethealth 1800
-    set_mission_meter_target target=m_holloway_captain name=str_m_holloway_name
-    show_mission_meter
-    holloway_ride_in ped=m_holloway_captain road=m_holloway_road_in_1
-    holloway_mark group=[ m_holloway_captain m_holloway_guard_1 m_holloway_guard_2 m_holloway_guard_3 m_holloway_guard_4 m_holloway_guard_5 m_holloway_guard_6 ]
-    BlockUntilDead deathlist=[ m_holloway_captain ]
-    hide_mission_meter
-    // The rest have nobody to follow.
-    BlockUntilDead deathlist=[ m_holloway_guard_1 m_holloway_guard_2 m_holloway_guard_3 m_holloway_guard_4 m_holloway_guard_5 m_holloway_guard_6 ]
+    holloway_guards health=holloway_man_health
+    holloway_mark group=holloway_guard_peds
+    BlockUntilDead deathlist=holloway_guard_peds
+    wait 1.5 seconds
+    cm_objective text=str_m_holloway_goal_foot
+    holloway_on_foot group=holloway_wave_2 health=holloway_man_health
+    holloway_mark group=holloway_wave_2
+    BlockUntilDead deathlist=holloway_wave_2
+    wait 1.5 seconds
+    // The last and the toughest: riders again, and shotguns behind them.
+    cm_objective text=str_m_holloway_goal_best
+    holloway_guards health=holloway_best_health
+    holloway_on_foot group=holloway_wave_3 health=holloway_best_health
+    holloway_mark group=holloway_last_peds
+    BlockUntilDead deathlist=holloway_last_peds
+    killspawnedscript id=custom_mission_arrows
     wait 1.5 seconds
     EndMusicTrack
-    holloway_talk start donthideplayer who=m_holloway_fad text=str_m_holloway_end_1 words=10
+    // Made anew, or he stays crouched as in the fight, and back where there is room for the camera.
+    fadetoblack on time=0.3 alpha=1
+    wait 0.4 seconds
+    kill name=m_holloway_fad
+    wait 2 gameframes
+    Forced_create name=m_holloway_fad
+    wait 1 gameframe
+    holloway_calm ped=m_holloway_fad
+    m_holloway_fad:Teleport node=m_holloway_fad_yard orient
+    wait 0.5 seconds
+    fadetoblack off time=0.3 no_wait
+    holloway_talk start donthideplayer who=m_holloway_fad text=str_m_holloway_end_1 words=8
     holloway_shot who=m_holloway_fad frames=24
     holloway_talk who=hero text=str_m_holloway_end_2 words=8
     holloway_talk end who=hero text=str_m_holloway_end_3 words=7
@@ -890,8 +919,54 @@ script holloway_last
 endscript
 
 
-// Six more come with him, from close by.
-script holloway_guards
+// The river ends with Colton wherever he is, mostly on a cannon. There he can't be moved, and
+// the cannon's camera keeps him out of sight in the scene that follows.
+script holloway_to_yard
+    hide_mission_meter
+    LaunchEvent type=ForceRelease target=hero
+    wait 0.5 seconds
+    hero:Teleport node=m_holloway_at_yard orient
+    hero:unhide
+    wait 2 gameframes
+endscript
+
+
+// The talk at the gate, which is still closed. He is gone when this returns, also when it
+// is skipped: nobody fights him here.
+script holloway_parley
+    Forced_create name=m_holloway_captain_horse
+    Forced_create name=m_holloway_captain
+    wait 1 gameframe
+    holloway_calm ped=m_holloway_captain
+    // His men wait behind him. holloway_guards makes them anew for the fight.
+    holloway_guards calm
+    wait 0.5 seconds
+    fadetoblack off time=1
+    StartMusicTrack track="music\vag\songs\LastBattle" loop
+    holloway_talk start donthideplayer who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_1 words=11
+    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_2 words=11
+    holloway_shot who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims frames=24
+    holloway_talk who=hero text=str_m_holloway_say_3 words=6
+    holloway_shot who=hero frames=24
+    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_4 words=12
+    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_5 words=11
+    holloway_talk end who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_6 words=12
+    // He can't mount in the middle of a scene: that crashes the game.
+    fadetoblack on time=0 alpha=1
+    m_holloway_captain_horse:Teleport node=m_holloway_away_start orient
+    holloway_saddle ped=m_holloway_captain horse=m_holloway_captain_horse
+    if IsAlive name=m_holloway_captain
+        m_holloway_captain:AI_GiveOrder name=Behavior_FollowPath params={ waypoint=m_holloway_away_1 movement_desc=holloway_ride_away }
+    endif
+    fadetoblack off time=0.3 no_wait
+    holloway_shot start end donthideplayer frames=200 lockto=world pos=(48150.0, -440.0, -28880.0) quat=(-0.109055, -0.851935, 0.196421) fov=50.0
+    kill name=m_holloway_captain
+    kill name=m_holloway_captain_horse
+endscript
+
+
+// Six riders, from close by. calm: they only wait behind their captain.
+script holloway_guards health=120
     <index>=0
     begin
         <man>=(holloway_guards_all [ <index> ])
@@ -903,11 +978,41 @@ script holloway_guards
         holloway_mount ped=<ped> horse=<horse>
         wait 1 gameframe
         if IsAlive name=<ped>
-            <ped>:aiinfo_sethealth holloway_man_health
-            holloway_ride_in ped=<ped> road=m_holloway_road_in_1
+            if GotParam calm
+                holloway_calm ped=<ped>
+            else
+                <ped>:aiinfo_sethealth <health>
+                holloway_ride_in ped=<ped> road=m_holloway_road_in_1
+            endif
         endif
         <index>=(<index> + 1)
     repeat 6
+endscript
+
+
+// Men who run in through the gate.
+script holloway_on_foot
+    GetArraySize <group>
+    <index>=0
+    begin
+        <ped>=(<group> [ <index> ])
+        kill name=<ped>
+        wait 1 gameframe
+        Forced_create name=<ped>
+        wait 1 gameframe
+        if IsAlive name=<ped>
+            <ped>:aiinfo_sethealth <health>
+            <ped>:AI_GiveOrder {
+            name=Style_FollowPathCombat
+            params={
+            waypoint=m_holloway_road_in_1
+            movement_desc=holloway_run
+            threats=[ { name=hero init_danger=99999 min_danger=99999 } ]
+            } }
+        endif
+        <index>=(<index> + 1)
+        wait 0.2 seconds
+    repeat <array_size>
 endscript
 
 
