@@ -15,6 +15,19 @@ m_s_master_NodeArray = #append [
         lod_dist2 = 350
     }
     {
+        pos = (54812.0, -1187.3, -9342.9)
+        angles = (0.0, 3.135351, 0.0)
+        name = afterword_name_poster
+        class = gameobject
+        type = Ghost
+        AbsentInNetGames
+        RenderToViewport
+        model = "none"
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+    }
+    {
         cell_id = 6148
         pos = (52050.0, -1201.9349, -8868.0)
         angles = (0.0, 3.135351, 0.0)

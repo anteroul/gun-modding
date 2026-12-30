@@ -10,10 +10,10 @@ GunStoreItems = [
             ItemStruct = weapons
             Title1 = "HENRY "
             Title2 = "RIFLE 1860"
-            Line1 = "16 shots and"
-            Line2 = "very fast, but"
-            Line3 = "a lighter bullet."
-            ui_damage = 5
+            Line1 = "16 shots, very"
+            Line2 = "fast, and hard"
+            Line3 = "as a Ferguson."
+            ui_damage = 9
             weapon = RIFLE_START
             flag = GUN_STORE_HENRY
             No_2nd_Item
@@ -28,9 +28,9 @@ GunStoreItems = [
             Title1 = "COLT REVOLVING "
             Title2 = "RIFLE 1855"
             Line1 = "Six heavy shots."
-            Line2 = "Slow to reload."
+            Line2 = "Hits hardest."
             Line3 = "Kicks like a mule."
-            ui_damage = 8
+            ui_damage = 10
             weapon = joe_kragen_rifle
             flag = GUN_STORE_COLT
             No_2nd_Item

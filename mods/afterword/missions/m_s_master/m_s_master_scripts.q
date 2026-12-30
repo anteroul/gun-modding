@@ -743,3 +743,33 @@ script gun_store_act
     change WhichStore=3
     spawnscriptlater noqbid afterword_enter params={ mission=m_s_store1 stage=Side_STORE1_Start_Mission }
 endscript
+
+
+// The bounty board in Dodge, after Holloway's Crusade: a poster of Colton himself.
+script afterword_name_watch
+    afterword_watch {
+    after=AFTERWORD_FORT_DONE
+    done=AFTERWORD_NAME_DONE
+    spot=(54812.0, -1187.0, -9343.0)
+    near=3500
+    far=4500
+    peds=[ afterword_name_poster m_s_master_WantedPosterMesh_Bounty_SpecialGuy01 ]
+    act=afterword_name_act
+    }
+endscript
+
+
+script afterword_name_act
+    begin
+        blockuntiltalktoped pedname="WANTED POSTER" nodename=afterword_name_poster Wanted_poster MissionType=side
+        M_S_yes_no_dialog_box {
+        title="WANTED: COLTON WHITE"
+        brief="RIDE TO HECHT RANCH?"
+        descrip="For robbery, arson and murder. Last seen riding for Hecht Ranch. Dead: $500. Alive: not interested."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_in_your_name stage=girls }
+            break
+        endif
+    repeat
+endscript

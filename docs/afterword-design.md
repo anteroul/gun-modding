@@ -61,7 +61,7 @@ its files. "Idea" means nobody has tried it yet.
 1. **Night Train.** The railroad is finished, and Magruder's last gold leaves on it at night. Colton finds the safe empty, and the crew swears Colton White already robbed it. **Built:** Pat Denton sends you, it pays $25 and closes on a shot of Seth.
 2. **Holloway's Crusade.** Captain Holloway guarded that gold. He is loyal to Magruder, even now that he is dead, and Hollister was his friend. He blames Colton for all of it. Defend the fort with Fights-at-Dawn. **Built.**
    - **To change:** today Holloway dies at the end. He should get away wounded instead, for The Healer's Debt. The goal, the end of the fight and Colton's last lines change with it. Best done together with that mission, so there is no loose end before it exists.
-3. **In Your Name** (below).
+3. **In Your Name** (below). **Built.**
 4. **The Healer's Debt** (below).
 5. **Two of a Kind** (the finale, below).
 
@@ -81,7 +81,10 @@ Set at **Hecht Ranch**, at sunset. Most of it comes from Brush Fire in Gun Showd
 - **Last line:** the youngest daughter looks at Colton: "You came back?" He has no answer.
 - **Fail:** the farmhouse burns down, the wife is hanged or killed, or the rancher dies. A checkpoint before each part.
 - **Checked:** the ranch has the farmhouse, a barn you can walk into, a long bunkhouse and sheds. At sunset the sky is orange and the ground quite dark, so fire stands out. The game has men who throw whiskey bombs, a rancher, his wife and women's models. The Wrong Man already has a hanging with a time limit, and Moonshine a health bar on something that burns.
-- **To check first:** men who throw at a house instead of at Colton, flames on it, the wife following on a horse without getting stuck, and models that can pass for daughters.
+- **Built:** `mods/afterword`, `custom/m_in_your_name`. Seven checkpoints, pays $25. The tree, wagons and boxes are new, made by `hanging_tree.py`.
+   - The men can only throw at people, so an unseen man stands at each wall of the farmhouse. Every bomb that breaks near it takes from its health bar.
+   - The three daughters are Ruth, Clara and Annie, and the wife is Martha. The daughters share one face and dress, since the missions hold only one set of settlers' clothes for women.
+   - Martha leads the way home and waits when Colton falls behind.
 
 ### The Healer's Debt
 - **The name:** Many Wounds owes his life to Dr. Campbell, and this is how he pays it back. It only makes full sense at the grave.
@@ -167,22 +170,21 @@ Maybe later:
 
 ## 7. Gun store in Dodge
 - Opens once the bonus game is unlocked. **Built:** the gunsmith stands outside the shop with the GUNSMITH sign, and uses the general store's menu.
-- **Colt 1855 revolving rifle:** 6 shots, hits hard, slow to reload. **Henry 1860:** 16 shots, fires fast, less damage per shot. Henry about $300, Colt about $400.
+- **Colt 1855 revolving rifle:** 6 shots, the hardest hitting of all. **Henry 1860:** 16 shots, fires very fast, as much damage per shot as Ned's Ferguson. Henry about $300, Colt about $400.
 - **Third-level upgrades,** $150 to $250 each. Today's upgrades stop at level two and cost $15 to $55. Ideas: faster rifle and pistol reloads, another flask gulp, more dynamite, a tougher horse.
 - **Pictures:** both have finished, unused inventory pictures.
 - **Ammo display:** nothing unused fits, but the existing ones do. The Colt gets the revolver's turning six-shot cylinder, the Henry the Winchester's display. The game already mixes them this way: the Volcanic pistol uses the rifle display.
 - **Models:** at first they borrow existing rifles in Colton's hands. The aim is a model of its own for every new weapon, as a later job. The mod tool can't make weapon models yet, so that needs its own check first.
-- **Strength:** an alternative, not an upgrade. Neither beats Ned's Ferguson for damage per shot.
+- **Strength:** both are better than Ned's Ferguson, which stays as it is. Per shot the Ferguson does 200 damage, the Henry 200 and the Colt 300; counting reloads that is about 250, 500 and 380 a second.
 - **Money:** each story mission pays about $25. The rifles stay expensive and optional; poker is the quick way to afford them, or to lose it all.
 
 ## 8. Order, with something to play after each step
-**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade, Bottle Shooter, Kragen's Stronghold as a stranger, and all the other strangers of section 5.
+**Built:** poker, The Hunter, Night Train, the gun store, Holloway's Crusade, In Your Name, Bottle Shooter, Kragen's Stronghold as a stranger, and all the other strangers of section 5.
 
 1. A test of the Gatling gun on a moving wagon, since the finale depends on it.
-2. In Your Name.
-3. The Healer's Debt, with the new ending of Holloway's Crusade.
-4. Two of a Kind. It has to set `AFTERWORD_FINALE_DONE`, for Ned's Bottle.
-5. Challenges and rewards, then the new weapon models.
+2. The Healer's Debt, with the new ending of Holloway's Crusade.
+3. Two of a Kind. It has to set `AFTERWORD_FINALE_DONE`, for Ned's Bottle.
+4. Challenges and rewards, then the new weapon models.
 
 ## Open questions
 - Is $100 enough for the high-stakes table?

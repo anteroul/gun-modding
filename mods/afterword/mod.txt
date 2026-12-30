@@ -13,7 +13,7 @@ assets: m_bottles m_bf 0x89370c65
 assets: m_night_train hoodoo_intro 0x84dc28a5 0xdcb6e5e3:96
 image: pausenew/inventory/inv_rifle_henry1860rep_152
 image: pausenew/inventory/inv_rifle_colt1855revolving_159
-weapon: colt1855 rifle sharpshoot02
+weapon: colt1855 rifle sharpshooter
 assets: m_holloway z_cutscenedh 0xa8c37d35
 assets: m_holloway m_js 0x71774283 0xb967088a 0x3ef2962c 0x4400461c 0xc29458ba 0x0938a715 0xf43db7ad 0xbf918812 0x390516a4 0xf14b859d 0x76bf1337 0x80c5e6e6 0xfa57958f 0xd8ca3e70 0x5f3e4fc6 0xc9da9f38 0x733fd46d 0x068d8b1d 0xeba161b4
 assets: m_horse_thief m_s_master 0x24059943
@@ -42,3 +42,9 @@ assets: m_moonshine m_s_bounty7 0x7f70bd73 0x70a6444c
 assets: m_moonshine m_s_bounty5 0x866849ac 0x6e7d6d64 0x4192ebc1 0x387a7e22 0xcbedb0a3 0x19a33e01 0x3f335904
 assets: m_moonshine m_bf 0x8e4badfe 0x512ba37b
 assets: m_moonshine m_ss 0xa69718a9
+assets: m_in_your_name cowboy_male 0xf451a98c
+assets: m_in_your_name m_s_hc 0x958f0b50
+assets: m_in_your_name m_bo 0x4d75983d
+assets: m_in_your_name m_s_ktp2 0x38580465 0x785a1d9c 0xcb619c3d 0xe2630d68 0xe5e9d8fd 0xabdefdc5
+assets: m_in_your_name m_js 0x71774283 0xb967088a 0x3ef2962c 0x4400461c 0xc29458ba 0x0938a715 0xf43db7ad 0xbf918812 0x390516a4 0xf14b859d 0x76bf1337 0x80c5e6e6 0xfa57958f 0xd8ca3e70 0x5f3e4fc6 0xc9da9f38 0x733fd46d 0x068d8b1d 0xeba161b4
+assets: m_in_your_name m_ss 0xe8ae4c27

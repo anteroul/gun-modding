@@ -19,6 +19,11 @@ you've met them:
   Crusade: cannon from the towers against three waves of riders, then canoes and
   keelboats on the river, and in the end the captain himself. Don't let the gate
   fall. Each part has a checkpoint. It is played on Insane and pays $25.
+- **A wanted poster of Colton White** hangs on the bounty board in Dodge after that.
+  Read it to start In Your Name: Seth's men are holding a rancher's family at
+  Hecht Ranch and say they are Colton's. Free the daughters, keep the farmhouse
+  from burning, and get the rancher's wife off the rope and home. Seven parts
+  with a checkpoint each, $25. It doesn't count as a bounty.
 - **The bottle shooter** is at the water trough by the windmill at Hecht Ranch,
   drunk, and missing ten bottles. Listen for the shots here too. He bets $5 that
   he can still beat you: most bottles wins, and a tie means another round. Then
@@ -60,15 +65,16 @@ you've met them:
 
   | Item | Price | |
   |---|---|---|
-  | Henry 1860 | $300 | 16 light shots, very fast |
-  | Colt revolving rifle 1855 | $400 | 6 heavy shots, slow to reload |
+  | Henry 1860 | $300 | 16 shots, very fast, each as hard as Ned's Ferguson |
+  | Colt revolving rifle 1855 | $400 | 6 shots, the hardest hitting gun there is |
   | Pistol / rifle speed loader 3 | $150 / $200 | 30% quicker than level 2 |
   | 3rd extra health slot | $250 | one more swig in the flask |
   | 3rd extra dynamite slot | $150 | two more sticks |
   | Cavalry horse chow | $200 | a tougher horse |
 
   A third level needs the second one first. The rifles have no models of their
-  own: the Henry looks like the Winchester, the Colt like the Remington.
+  own: the Henry looks like the Winchester, the Colt like the Remington, or the Sharps when
+  you zoom in.
 
 The missions pay once per save. After that the mission is under AFTERWORD in the
 pause menu, to play again for nothing.

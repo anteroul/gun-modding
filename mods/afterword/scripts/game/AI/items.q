@@ -6,7 +6,7 @@ items = #merge {
         rifle_item_default_params
         profile = Item_Rifle_04
         ranged_decapitation_dist = 1000
-        gun_use_sound = Weapon_SFX_RifleKragen
+        gun_use_sound = Weapon_SFX_Sharpshooter01
     }
     // The game's own joe_kragen_rifle, for Joe Kragen.
     npc_kragen_rifle = {

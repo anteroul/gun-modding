@@ -35,6 +35,7 @@ AFTERWORD_BANK_DONE = 231
 AFTERWORD_BANK_MET = 232
 AFTERWORD_SHINE_DONE = 233
 AFTERWORD_SHINE_MET = 234
+AFTERWORD_NAME_DONE = 235
 // Nothing sets this yet: the last story mission will.
 AFTERWORD_FINALE_DONE = 230
 GUN_STORE_HENRY = 210
@@ -199,6 +200,7 @@ script mastersidemissioninit
     spawnscriptlater afterword_bell_watch
     spawnscriptlater afterword_bank_watch
     spawnscriptlater afterword_shine_watch
+    spawnscriptlater afterword_name_watch
     if (afterword_ned_early=1)
         SetGlobalFlag flag=AFTERWORD_FINALE_DONE
     endif
@@ -372,6 +374,13 @@ script animload_afterword_shine LoadFunction=LoadAnim
     <LoadFunction> <...> name="anims\Missions\M_BF\RedHandGang\RedHandGang_Kneel.ska" descchecksum=RedHandGang_Kneel
     <LoadFunction> <...> name="anims\Missions\M_EF\Ped_Calsoldier\M_EF_Ped_CalSoldier_Party_Laugh.ska" descchecksum=M_EF_Ped_CalSoldier_Party_Laugh
     <LoadFunction> <...> name="anims\Missions/M_SS/Ped_Denton\M_SS_Ped_Denton_Dive.ska" descchecksum=M_SS_Ped_Denton_Dive
+endscript
+
+
+// The woman under the tree.
+script animload_afterword_name LoadFunction=LoadAnim
+    SetReferenceChecksum gun
+    <LoadFunction> <...> name="anims\Missions/M_SS/Ped_Soapy\M_SS_Ped_Soapy_IdleTied.ska" descchecksum=M_SS_Ped_Soapy_IdleTied
 endscript
 
 

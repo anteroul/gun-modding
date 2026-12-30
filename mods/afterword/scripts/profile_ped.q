@@ -235,3 +235,98 @@ Ped_AfterwordColton = {
     faction = faction_generic_friend
     triggerscript = NullScript
 }
+// In Your Name: the rancher's family, and Seth's men.
+stats_name_rancher = { stats_standard_friend health=health_name_rancher }
+health_name_rancher = { health=900.0 }
+stats_name_wife = { stats_standard_friend health=health_name_wife }
+health_name_wife = { health=500.0 }
+Ped_NameRancher = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_shotgun
+    stats = stats_name_rancher
+    faction = faction_generic_friend
+    Appearance_Rancher
+    voice_profile = rancher
+}
+Ped_NameWife = {
+    human_friend_creation_params
+    sex = female
+    referencechecksum = gun
+    skeletonname = ped_female_accessory_skirt
+    soundtype = female
+    inventory = inventory_fist
+    stats = stats_name_wife
+    faction = faction_generic_friend_female
+    anim_profile = Ped_Female_anim_profile01
+    Appearance_RancherMom
+    voice_profile = female
+}
+// Sisters: the missions have one set of settlers' clothes.
+girl_params_name = {
+    human_friend_creation_params
+    sex = female
+    referencechecksum = gun
+    skeletonname = ped_female_accessory_skirt
+    soundtype = female
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend_female
+    anim_profile = Ped_Female_anim_profile01
+    ped_SteamBoatPsngrF_Hair = { desc_id=Ped_SteamBoatPsngrF_Hair05 }
+    ped_SteamBoatPsngrF_Head = { desc_id=Ped_SteamBoatPsngrF_Head01 }
+    ped_SteamBoatPsngrF_Dress = { desc_id=Ped_SteamBoatPsngrF_Dress03 }
+    ped_SteamBoatPsngrF_Arm = { desc_id=Ped_SteamBoatPsngrF_Arm01 }
+    ped_SteamBoatPsngrF_Shirt = { desc_id=Ped_SteamBoatPsngrF_Shirt01 }
+    voice_profile = female
+}
+Ped_NameGirl_1 = {
+    girl_params_name
+    ped_SteamBoatPsngrF_Waistcoat = { desc_id=Ped_SteamBoatPsngrF_Waistcoat03 }
+    scale = (1.03, 1.03, 1.03)
+}
+Ped_NameGirl_2 = {
+    girl_params_name
+    scale = (0.99, 0.99, 0.99)
+}
+Ped_NameGirl_3 = {
+    girl_params_name
+    scale = (0.93, 0.93, 0.93)
+}
+Ped_NameBomber = {
+    human_creation_params
+    sex = male
+    inventory = inventory_cocktail_nodrop_nomelee
+    stats = stats_standard
+    faction = faction_generic_enemy
+    Appearance_Empire_Pistol
+    voice_profile_options = HoodooMenVoices
+}
+// Stands unseen at a wall of the farmhouse: they can only throw at people.
+Ped_NameTarget = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_Rancher
+}
+Ped_NameSoldier = {
+    human_creation_params
+    sex = male
+    inventory = inventory_rifle
+    stats = stats_standard
+    faction = faction_generic_enemy
+    Appearance_Enforcer
+    voice_profile = MagMilitia
+}
+// The one who talks.
+Ped_NameSoldier_Hurt = {
+    human_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    Appearance_Enforcer
+    voice_profile = MagMilitia
+}

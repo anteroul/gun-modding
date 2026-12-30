@@ -156,6 +156,17 @@ afterword_map_information = {
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
     }
+    m_in_your_name = {
+        id = missionmenu_afterword_name
+        title = "WANTED POSTER"
+        text = "THERE IS A NEW ONE ON THE BOARD IN DODGE."
+        pos = (54812.0, -1187.0, -9343.0)
+        Icon = map_icon_guntrick
+        head = map_head_3
+        tooltip = "WANTED POSTER"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
 }
 
 // Who is on the map: from after until done. Colton knows Denton, so that needs no
@@ -175,6 +186,7 @@ afterword_on_map = [
     { mission=m_night_train done=AFTERWORD_TRAIN_DONE }
     { mission=afterword_news after=AFTERWORD_TRAIN_DONE done=AFTERWORD_FORT_MET }
     { mission=m_holloway after=AFTERWORD_FORT_MET done=AFTERWORD_FORT_DONE }
+    { mission=m_in_your_name after=AFTERWORD_FORT_DONE done=AFTERWORD_NAME_DONE }
 ]
 
 // stage is where the mission starts, button its line under AFTERWORD.
@@ -182,6 +194,7 @@ afterword_strangers = [
     { mission=afterword_hunter done=AFTERWORD_HUNTER_DONE stage=Side_HB_Start_Mission button=afterword_again_hunter }
     { mission=m_night_train done=AFTERWORD_TRAIN_DONE stage=ride button=afterword_again_train }
     { mission=m_holloway done=AFTERWORD_FORT_DONE stage=orders button=afterword_again_fort }
+    { mission=m_in_your_name done=AFTERWORD_NAME_DONE stage=girls button=afterword_again_name }
     { mission=m_bottles done=AFTERWORD_BOTTLES_DONE stage=first button=afterword_again_bottles }
     { mission=afterword_kragen done=AFTERWORD_KRAGEN_DONE stage=trail button=afterword_again_kragen }
     { mission=m_horse_thief done=AFTERWORD_HORSE_DONE stage=chase button=afterword_again_horse }

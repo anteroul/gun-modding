@@ -1,5 +1,7 @@
 // The gunsmith's rifles, made from Joe Kragen's. Neither has a model of its own in
-// the game: the Henry looks like the Winchester and the Colt like the Remington.
+// the game: the Henry looks like the Winchester, and the Colt like the Remington in his
+// hands and the Sharps up close. (The Remington loses its barrel there as a rifle.)
+// Neither is worse than Ned's Ferguson: 200 damage, and a shot every 0.8 seconds.
 //
 // They take the names of two rifles that the game has but never gives the player. A
 // save with a name that the game doesn't know crashes it, so with names of their own
@@ -13,11 +15,11 @@ weapons = #merge {
         type = rifle
         string = "HENRY 1860"
         hud_name = ""
-        description = "Sixteen shots, and a lever quick enough to empty it in seconds. The bullet is a light one."
+        description = "Sixteen shots, each as hard as Ned's Ferguson, and a lever quick enough to empty it in seconds."
         Icon = inv_rifle_HENRY1860rep_152
-        ui_damage = 5
-        ui_accuracy = 6
-        ui_reload = 4
+        ui_damage = 9
+        ui_accuracy = 8
+        ui_reload = 6
         reticle3d = Global_Reticle_Rifle_Blend
         reticle3d2 = Global_Reticle_Rifle_Diffuse
         stance = secondary_weapon
@@ -25,11 +27,11 @@ weapons = #merge {
         trigger = press
         ammo_functionality = standard
         allow_zoom
-        damage = 75
+        damage = 200
         ReticleWidth = 0.02
         reticle_width_type = rifle_reticle_width
         firerecoveryduration = 0.28
-        ReloadDuration = 2.2
+        ReloadDuration = 1.8
         bulletcapacity = 16
         reticlerange = 2400
         standarddamagerange = 1400
@@ -48,11 +50,11 @@ weapons = #merge {
         type = rifle
         string = "COLT REVOLVING RIFLE 1855"
         hud_name = ""
-        description = "A six-shooter the length of a rifle. It hits hard, and takes its time to load."
+        description = "A six-shooter the length of a rifle. Nothing with a trigger hits harder."
         Icon = inv_rifle_COLT1855revolving_159
-        ui_damage = 8
-        ui_accuracy = 7
-        ui_reload = 2
+        ui_damage = 10
+        ui_accuracy = 9
+        ui_reload = 5
         reticle3d = Global_Reticle_Rifle_Blend
         reticle3d2 = Global_Reticle_Rifle_Diffuse
         stance = secondary_weapon
@@ -60,16 +62,16 @@ weapons = #merge {
         trigger = press
         ammo_functionality = standard
         allow_zoom
-        damage = 160
+        damage = 300
         ReticleWidth = 0.02
         reticle_width_type = rifle_reticle_width
-        firerecoveryduration = 0.55
-        ReloadDuration = 3.2
+        firerecoveryduration = 0.45
+        ReloadDuration = 2
         bulletcapacity = 6
         reticlerange = 2800
         standarddamagerange = 1800
         absolutemaxrange = 3200
-        soundpak = "joe_kragen_rifle"
+        soundpak = "SHARPSHOOTER_01"
         first_person_pak = "colt1855"
         first_person_model = "weapons\FP_colt1855\FP_colt1855.skin"
         first_person_weapon_skeleton = winchester1867
