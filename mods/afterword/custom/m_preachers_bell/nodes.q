@@ -110,10 +110,10 @@ nodes = [
     {
         cell_id = 8661
         pos = (9350.0, -247.8, -11850.0)
-        angles = (0.0, 1.5708, 0.0)
+        angles = (0.0, -0.72, 0.0)
         name = m_preachers_bell_preacher
         class = pedestrian
-        type = Ped_Stockman
+        type = Ped_GenericMale
         AbsentInNetGames
         RenderToViewport
         SelectRenderOnly

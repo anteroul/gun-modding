@@ -229,8 +229,8 @@ script wrong_man_walk
             else
                 <still>=0
             endif
-            // Stuck on something, with nobody holding him.
-            if (<still> > 9)
+            // Stuck on something, like a corner of the gallows, with nobody holding him.
+            if (<still> > 4)
                 wrong_man_alone
                 if (<alone>=1)
                     m_wrong_man_barber:Teleport node=(wrong_man_way [ wrong_man_next ])
@@ -251,6 +251,19 @@ script wrong_man_go
 endscript
 
 
+// lives=1 if he does. A body on the ground is still alive to IsAlive, with no health.
+script wrong_man_lives
+    <lives>=0
+    if IsAlive name=<ped>
+        <ped>:aiinfo_gethealth
+        if (<health> > 0)
+            <lives>=1
+        endif
+    endif
+    return lives=<lives>
+endscript
+
+
 // alone=1 if none of the Red Hand is near the barber.
 script wrong_man_alone
     <alone>=1
@@ -258,7 +271,8 @@ script wrong_man_alone
     <index>=0
     begin
         <ped>=(wrong_man_all [ <index> ])
-        if IsAlive name=<ped>
+        wrong_man_lives ped=<ped>
+        if (<lives>=1)
             GetDistance objecta=m_wrong_man_barber objectb=<ped>
             if (<dist_atob> < 200)
                 <alone>=0
@@ -276,7 +290,8 @@ script wrong_man_show_left
     <index>=0
     begin
         <ped>=(wrong_man_all [ <index> ])
-        if IsAlive name=<ped>
+        wrong_man_lives ped=<ped>
+        if (<lives>=1)
             <ped>:SetMapArrow type=mission_enemy
         endif
         <index>=(<index> + 1)

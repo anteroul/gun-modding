@@ -161,12 +161,11 @@ impl Skin {
 /// Make a `.skin` follow one bone, instead of the bones each vertex names. That
 /// drops whatever its own skeleton could do, such as move the face.
 pub fn tie_to_bone(d: &mut [u8], bone: u16) -> Result<()> {
-    const WEIGHTS: usize = 12;
     const BONES: usize = 16;
     for v in vertices(d)?.1 {
-        let weights: [u8; 4] = bytes(d, v + WEIGHTS)?;
         bytes::<8>(d, v + BONES)?;
-        for k in (0..4).filter(|&k| weights[k] != 0) {
+        // All of them, whatever their weights: the third one's isn't in the file.
+        for k in 0..4 {
             let at = v + BONES + k * 2;
             d[at..at + 2].copy_from_slice(&bone.to_le_bytes());
         }
@@ -223,6 +222,107 @@ pub struct Texture {
     pub height: usize,
     /// `width * height` RGBA pixels, top row first.
     pub rgba: Vec<u8>,
+}
+
+/// Add textures of the dictionary `from` to `to`. Those that `to` already has are
+/// skipped. Only for compressed textures, which is nearly all of them.
+pub fn add_textures(to: &[u8], from: &[u8], ids: &[u32]) -> Result<Vec<u8>> {
+    const ENTRY: usize = 40;
+    const HEADER: usize = 20;
+    const ALIGN: usize = 128;
+    let table = |d: &[u8]| -> Result<(usize, usize)> {
+        if u32_at(d, 0)? != TEX_MAGIC {
+            return Err(Error::Format("not a texture dictionary".into()));
+        }
+        Ok((size_at(d, 8)?, u16_at(d, 6)? as usize))
+    };
+    let (to_table, to_count) = table(to)?;
+    let (from_table, from_count) = table(from)?;
+    // The entry, its header, and the pixels, unless they stay where they are.
+    type Item<'a> = ([u8; ENTRY], [u8; HEADER], Option<&'a [u8]>);
+    let mut all: Vec<Item> = Vec::new();
+    let mut have = Vec::new();
+    for e in (0..to_count).map(|i| to_table + i * ENTRY) {
+        let header = bytes(to, size_at(to, e + 24)?)?;
+        have.push(u32_at(to, e + 4)?);
+        all.push((bytes(to, e)?, header, None));
+    }
+    let entries: Vec<usize> = (0..from_count).map(|i| from_table + i * ENTRY).collect();
+    let mut starts = vec![from.len()];
+    for &e in &entries {
+        starts.push(size_at(from, e + 36)?);
+    }
+    for &id in ids {
+        if have.contains(&id) {
+            continue;
+        }
+        let mut found = None;
+        for &e in &entries {
+            if u32_at(from, e + 4)? == id {
+                found = Some(e);
+            }
+        }
+        let e = found.ok_or_else(|| Error::Format(format!("no texture {id:#010x}")))?;
+        if u32_at(from, e + 28)? != u32::MAX {
+            return Err(Error::Format(format!("texture {id:#010x} has a palette")));
+        }
+        let start = size_at(from, e + 36)?;
+        let end = starts.iter().copied().filter(|&s| s > start).min();
+        let pixels = from.get(start..end.unwrap_or(start));
+        let header = bytes(from, size_at(from, e + 24)?)?;
+        have.push(id);
+        all.push((
+            bytes(from, e)?,
+            header,
+            Some(pixels.ok_or(Error::Truncated(start))?),
+        ));
+    }
+
+    // Everything after the table moves down to make room for the longer one.
+    let headers = to_table + all.len() * ENTRY;
+    let end = headers + all.len() * HEADER;
+    let mut old = to.len();
+    for e in (0..to_count).map(|i| to_table + i * ENTRY) {
+        for at in [28, 36] {
+            if u32_at(to, e + at)? != u32::MAX {
+                old = old.min(size_at(to, e + at)?);
+            }
+        }
+    }
+    let data = end.next_multiple_of(ALIGN);
+    let mut out = to
+        .get(..to_table)
+        .ok_or(Error::Truncated(to_table))?
+        .to_vec();
+    out[6..8].copy_from_slice(&(all.len() as u16).to_le_bytes());
+    out[12..16].copy_from_slice(&(end as u32).to_le_bytes());
+    out.resize(data, 0);
+    out.extend_from_slice(&to[old..]);
+    for (i, (entry, header, pixels)) in all.iter().enumerate() {
+        let (e, h) = (to_table + i * ENTRY, headers + i * HEADER);
+        out[e..e + ENTRY].copy_from_slice(entry);
+        out[h..h + HEADER].copy_from_slice(header);
+        let mut put = |at: usize, v: usize| {
+            out[e + at..e + at + 4].copy_from_slice(&(v as u32).to_le_bytes());
+        };
+        put(24, h);
+        match pixels {
+            None => {
+                for at in [28, 36] {
+                    if u32_at(entry, at)? != u32::MAX {
+                        put(at, size_at(entry, at)? - old + data);
+                    }
+                }
+            }
+            Some(p) => {
+                let at = out.len().next_multiple_of(ALIGN);
+                out[e + 36..e + 40].copy_from_slice(&(at as u32).to_le_bytes());
+                out.resize(at, 0);
+                out.extend_from_slice(p);
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// Decode the largest mip level of every texture in a dictionary.
@@ -375,6 +475,40 @@ mod tests {
         );
     }
 
+    /// A dictionary of 4x4 DXT1 textures, each filled with one byte.
+    fn dictionary(textures: &[(u32, u8)]) -> Vec<u8> {
+        let (table, n) = (32, textures.len());
+        let data = (table + n * 60).next_multiple_of(128);
+        let mut d = vec![0; data + n * 128];
+        d[..4].copy_from_slice(&TEX_MAGIC.to_le_bytes());
+        d[6..8].copy_from_slice(&(n as u16).to_le_bytes());
+        d[8..12].copy_from_slice(&(table as u32).to_le_bytes());
+        for (i, (id, fill)) in textures.iter().enumerate() {
+            let e = table + i * 40;
+            let at = data + i * 128;
+            d[e + 4..e + 8].copy_from_slice(&id.to_le_bytes());
+            d[e + 8..e + 12].copy_from_slice(&[4, 0, 4, 0]);
+            d[e + 16..e + 20].copy_from_slice(&[1, 32, 0, 1]);
+            d[e + 24..e + 28].copy_from_slice(&((table + n * 40 + i * 20) as u32).to_le_bytes());
+            d[e + 28..e + 32].copy_from_slice(&u32::MAX.to_le_bytes());
+            d[e + 36..e + 40].copy_from_slice(&(at as u32).to_le_bytes());
+            d[at..at + 8].fill(*fill);
+        }
+        d
+    }
+
+    #[test]
+    fn textures_are_added() {
+        let to = dictionary(&[(1, 0x11), (2, 0x22)]);
+        let from = dictionary(&[(3, 0x33), (4, 0x44), (2, 0x55)]);
+        // It has 2 already.
+        let out = add_textures(&to, &from, &[4, 2]).unwrap();
+        let both = parse_textures(&out).unwrap();
+        let (a, b) = (parse_textures(&to).unwrap(), parse_textures(&from).unwrap());
+        assert_eq!(both, [a[0].clone(), a[1].clone(), b[1].clone()]);
+        assert!(add_textures(&to, &from, &[5]).is_err());
+    }
+
     #[test]
     fn tied_to_a_bone() {
         // One mesh with two vertices of 24 bytes, and one without any.
@@ -393,10 +527,9 @@ mod tests {
         put(vertex_at + 12, &[200, 55, 0, 0, 1, 0, 2, 0, 3, 0, 4, 0]);
         put(vertex_at + 24 + 12, &[255, 0, 0, 0, 5, 0, 6, 0, 7, 0, 8, 0]);
         tie_to_bone(&mut d, 0x160).unwrap();
-        // Only the bones that have a weight.
         let bones = |v: usize| d[vertex_at + v * 24 + 16..][..8].to_vec();
-        assert_eq!(bones(0), [0x60, 1, 0x60, 1, 3, 0, 4, 0]);
-        assert_eq!(bones(1), [0x60, 1, 6, 0, 7, 0, 8, 0]);
+        assert_eq!(bones(0), [0x60, 1].repeat(4));
+        assert_eq!(bones(1), [0x60, 1].repeat(4));
         assert!(tie_to_bone(&mut [0; 64], 1).is_err());
     }
 

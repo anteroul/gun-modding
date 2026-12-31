@@ -139,6 +139,11 @@ face skeleton that people in the game don't have: write `0xdcb6e5e3:96` to tie
 such a model to one bone, 96 being the head. `+5.33` after that moves it up by
 that much, for a neck that is longer than the head's own.
 
+`textures: m_empire_bank z_lvwest 0x0e38ed4a` copies textures into a custom mission
+(first name) from a stock mission or a zone (second name), for the scenery in its
+`geometry.obj`. That can otherwise only use those of its `assets_from`. It works for
+a stock mission too, if the mod adds scenery to it with `missions/<id>/geometry.obj`.
+
 `cutscene: my_scene bt_03` copies one of the game's cutscenes to a new name.
 Patch files under `cutscenes/my_scene/` and `assets:` lines then change the
 copy, and the original stays as it is. Give it a `missionlinks` entry of type
@@ -174,7 +179,7 @@ New missions go in a mod too: who stands where, what happens, new scenery. See
 | [afterword](mods/afterword/README.md) | New missions, strangers and a gunsmith after 100% |
 | [poker](mods/poker/README.md) | Poker for money, whenever you like |
 | [buffalo-hunt](mods/buffalo-hunt/README.md) | A side mission Neversoft cut, restored |
-| [minigames](mods/minigames/README.md) | Hollister's Dynamite Run, Showdown in Dodge and Kragen's Stronghold |
+| [minigames](mods/minigames/README.md) | Bear Hunt, Hollister's Dynamite Run, Showdown in Dodge and Kragen's Stronghold |
 | [cut-weapons](mods/cut-weapons/README.md) | Three weapons the game never hands out |
 | [cutscene-menu](mods/cutscene-menu/README.md) | Five cutscenes the game never plays |
 | [greenlight-intro](mods/greenlight-intro/README.md) | An early opening scene, restored |

@@ -3,8 +3,8 @@
 // (m_ss), whose geometry they are.
 nodes = [
     {
-        cell_id = 6349
-        pos = (53152.0, -1195.7, -8848.0)
+        cell_id = 6290
+        pos = (53240.0, -1196.7, -8965.0)
         angles = (0.0, 0.0, 0.0)
         name = m_wrong_man_way_01
         class = waypoint

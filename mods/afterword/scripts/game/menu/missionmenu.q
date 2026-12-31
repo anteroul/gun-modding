@@ -90,11 +90,22 @@ afterword_map_information = {
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
     }
+    m_outhouse = {
+        id = missionmenu_afterword_outhouse
+        title = "Stranger: JASPER FINCH"
+        text = "HIS CUSTOMERS WANT THEIR MONEY BACK."
+        pos = (22600.0, -289.0, -22200.0)
+        Icon = map_icon_rescue
+        head = map_head_3
+        tooltip = "OUTHOUSE"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
     m_empire_bank = {
         id = missionmenu_afterword_bank
         title = "Stranger: CHAVEZ"
         text = "MAGRUDER'S MONEY IS STILL IN THE BANK."
-        pos = (4900.0, -117.0, -2250.0)
+        pos = (10694.8, -329.0, -4778.6)
         Icon = map_icon_bounty
         head = map_head_3
         tooltip = "CHAVEZ"
@@ -180,6 +191,17 @@ afterword_map_information = {
         tooltip_offset = (0.0, -40.0)
         tooltip_color = [ 120 115 105 128 ]
     }
+    afterword_board = {
+        id = missionmenu_afterword_board
+        title = "CHALLENGE BOARD"
+        text = "THE MINIGAMES, IN THE TOWN SQUARE OF EMPIRE."
+        pos = (3700.0, -83.0, -2196.0)
+        Icon = map_icon_guntrick
+        head = mission_pic_wanted_poster
+        tooltip = "CHALLENGES"
+        tooltip_offset = (0.0, -40.0)
+        tooltip_color = [ 120 115 105 128 ]
+    }
 }
 
 // Who is on the map: from after until done. Colton knows Denton, so that needs no
@@ -193,6 +215,7 @@ afterword_on_map = [
     { mission=m_fastest_gun after=AFTERWORD_DUEL_MET done=AFTERWORD_DUEL_DONE }
     { mission=m_wrong_man after=AFTERWORD_ROPE_MET done=AFTERWORD_ROPE_DONE }
     { mission=m_preachers_bell after=AFTERWORD_BELL_MET done=AFTERWORD_BELL_DONE }
+    { mission=m_outhouse after=AFTERWORD_OUTHOUSE_MET done=AFTERWORD_OUTHOUSE_DONE }
     { mission=m_empire_bank after=AFTERWORD_BANK_MET done=AFTERWORD_BANK_DONE }
     { mission=m_moonshine after=AFTERWORD_SHINE_MET done=AFTERWORD_SHINE_DONE }
     { mission=m_neds_bottle after=AFTERWORD_NED_MET done=AFTERWORD_NED_DONE }
@@ -201,6 +224,8 @@ afterword_on_map = [
     { mission=m_holloway after=AFTERWORD_FORT_MET done=AFTERWORD_FORT_DONE }
     { mission=m_in_your_name after=AFTERWORD_FORT_DONE done=AFTERWORD_NAME_DONE }
     { mission=m_last_stand after=AFTERWORD_NAME_DONE done=AFTERWORD_STAND_DONE }
+    // Always there.
+    { mission=afterword_board }
 ]
 
 // stage is where the mission starts, button its line under AFTERWORD.
@@ -208,8 +233,8 @@ afterword_strangers = [
     { mission=afterword_hunter done=AFTERWORD_HUNTER_DONE stage=Side_HB_Start_Mission button=afterword_again_hunter }
     { mission=m_night_train done=AFTERWORD_TRAIN_DONE stage=ride button=afterword_again_train }
     { mission=m_holloway done=AFTERWORD_FORT_DONE stage=orders button=afterword_again_fort }
-    { mission=m_in_your_name done=AFTERWORD_NAME_DONE stage=girls button=afterword_again_name }
-    { mission=m_last_stand done=AFTERWORD_STAND_DONE stage=gun button=afterword_again_stand }
+    { mission=m_in_your_name done=AFTERWORD_NAME_DONE stage=hunt button=afterword_again_name }
+    { mission=m_last_stand done=AFTERWORD_STAND_DONE stage=assault button=afterword_again_stand }
     { mission=m_bottles done=AFTERWORD_BOTTLES_DONE stage=first button=afterword_again_bottles }
     { mission=afterword_kragen done=AFTERWORD_KRAGEN_DONE stage=trail button=afterword_again_kragen }
     { mission=m_horse_thief done=AFTERWORD_HORSE_DONE stage=chase button=afterword_again_horse }
@@ -217,7 +242,8 @@ afterword_strangers = [
     { mission=m_fastest_gun done=AFTERWORD_DUEL_DONE stage=first button=afterword_again_duel }
     { mission=m_wrong_man done=AFTERWORD_ROPE_DONE stage=rope button=afterword_again_rope }
     { mission=m_preachers_bell done=AFTERWORD_BELL_DONE stage=first button=afterword_again_bell }
-    { mission=m_empire_bank done=AFTERWORD_BANK_DONE stage=inside button=afterword_again_bank }
+    { mission=m_outhouse done=AFTERWORD_OUTHOUSE_DONE stage=first button=afterword_again_outhouse }
+    { mission=m_empire_bank done=AFTERWORD_BANK_DONE stage=town button=afterword_again_bank }
     { mission=m_moonshine done=AFTERWORD_SHINE_DONE stage=arrest button=afterword_again_shine }
     { mission=m_neds_bottle done=AFTERWORD_NED_DONE stage=visit button=afterword_again_ned }
 ]
@@ -303,7 +329,6 @@ script afterword_map_icons
     <index>=0
     begin
         <who>=(afterword_on_map [ <index> ])
-        <done>=(<who>.done)
         <stranger>=(<who>.mission)
         <there>=1
         if StructureContains structure=<who> after
@@ -313,24 +338,34 @@ script afterword_map_icons
             endif
         endif
         if (<there>=1)
-            if afterword_open done=<done>
-                <info>=(afterword_map_information.<stranger>)
-                create_mission_map_element {
-                id=(<info>.id)
-                coords=(<info>.pos)
-                scale=<scale>
-                map_scale=(<map_params>.scale)
-                pixel_origin=(<map_params>.pixel_origin)
-                color=(map_colors.map_element_inactive)
-                element_scale=0.5
-                texture=(<info>.Icon)
-                tooltip=(<info>.tooltip)
-                tooltip_offset=(<info>.tooltip_offset)
-                tooltip_color=(<info>.tooltip_color)
-                }
-                AddArrayElement array=<missions> element=<stranger>
-                <missions>=<array>
+            if StructureContains structure=<who> done
+                <done>=(<who>.done)
+                if not afterword_open done=<done>
+                    <there>=0
+                endif
+            else
+                if not afterword_open
+                    <there>=0
+                endif
             endif
+        endif
+        if (<there>=1)
+            <info>=(afterword_map_information.<stranger>)
+            create_mission_map_element {
+            id=(<info>.id)
+            coords=(<info>.pos)
+            scale=<scale>
+            map_scale=(<map_params>.scale)
+            pixel_origin=(<map_params>.pixel_origin)
+            color=(map_colors.map_element_inactive)
+            element_scale=0.5
+            texture=(<info>.Icon)
+            tooltip=(<info>.tooltip)
+            tooltip_offset=(<info>.tooltip_offset)
+            tooltip_color=(<info>.tooltip_color)
+            }
+            AddArrayElement array=<missions> element=<stranger>
+            <missions>=<array>
         endif
         <index>=(<index> + 1)
     repeat <count>

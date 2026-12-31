@@ -120,6 +120,19 @@ script afterword_bell_watch
 endscript
 
 
+// The man in the outhouse, in the yard of the old mine.
+script afterword_outhouse_watch
+    afterword_watch {
+    done=AFTERWORD_OUTHOUSE_DONE
+    spot=(22600.0, -289.0, -22200.0)
+    near=2500
+    far=3500
+    peds=[ afterword_outhouse_ped afterword_outhouse_knock ]
+    act=afterword_outhouse_act
+    }
+endscript
+
+
 // One Eye Bill, after the end of the story.
 script afterword_ned_watch
     afterword_watch {
@@ -329,14 +342,15 @@ afterword_kragen_shot = {
 // The gambler on his knees, from nearly as low.
 afterword_debt_shot = { lockto=world pos=(3085.0, 2.0, -2300.0) quat=(-0.072947, 0.558449, -0.049387) fov=50.0 }
 
-// On his knees outside Hoodoo's. When he is turned down he is gone until Colton wins there
+// In tears outside Hoodoo's, until Colton speaks to him: then he is on his knees. When he
+// is turned down he is gone until Colton wins there
 // again.
 script afterword_debt_act
     begin
         if not IsAlive name=afterword_debt_ped
             break
         endif
-        afterword_debt_kneel
+        afterword_debt_cry
         <first>=1
         if getGlobalFlag flag=AFTERWORD_DEBT_MET
             <first>=0
@@ -357,6 +371,7 @@ script afterword_debt_act
         if (<M_S_yes_no_dialog_box_result>=yes)
             spawnscriptlater noqbid afterword_enter params={ mission=m_bad_debt stage=walk }
         else
+            afterword_debt_cry
             UnSetGlobalFlag flag=POKER_EMPIRE_WON
             spawnscriptlater afterword_debt_leave
         endif
@@ -379,6 +394,12 @@ script afterword_debt_leave
             break
         endif
     repeat
+endscript
+
+
+// The game has nothing for crying. This is its drunk who sits with his head on his knees.
+script afterword_debt_cry
+    afterword_debt_ped:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_HangOver1 weight=1 } ] }
 endscript
 
 
@@ -468,7 +489,7 @@ script afterword_shine_watch
 endscript
 
 
-// Behind the bank, out of sight.
+// Outside the town, out of sight.
 script afterword_bank_act
     begin
         if not IsAlive name=afterword_bank_ped
@@ -492,21 +513,21 @@ script afterword_bank_act
         M_S_yes_no_dialog_box {
         title="CHAVEZ"
         brief="ROB THE EMPIRE BANK?"
-        descrip="Magruder's money is still in the safe. Soapy keeps the teller busy, you open it, and Chavez has the horses behind the bank."
+        descrip="Magruder's money is still in the safe, down in the cellar. Soapy keeps the teller busy, you open it, and Chavez has the horses behind the bank."
         }
         if (<M_S_yes_no_dialog_box_result>=yes)
-            spawnscriptlater noqbid afterword_enter params={ mission=m_empire_bank stage=inside }
+            spawnscriptlater noqbid afterword_enter params={ mission=m_empire_bank stage=town }
             break
         endif
     repeat
 endscript
 
 
-// Chavez, on the road behind the bank.
+// Chavez, by the road below Empire.
 script afterword_bank_watch
     afterword_watch {
     done=AFTERWORD_BANK_DONE
-    spot=(4900.0, -117.0, -2250.0)
+    spot=(10694.8, -329.0, -4778.6)
     near=2500
     far=3500
     peds=[ afterword_bank_ped ]
@@ -541,6 +562,45 @@ script afterword_bell_act
         }
         if (<M_S_yes_no_dialog_box_result>=yes)
             spawnscriptlater noqbid afterword_enter params={ mission=m_preachers_bell stage=first }
+            break
+        endif
+    repeat
+endscript
+
+
+// The door, since he won't open it.
+afterword_outhouse_shot = { lockto=world pos=(22760.0, -222.0, -22090.0) quat=(-0.010936, 0.845615, -0.017337) fov=45.0 }
+
+// Colton in front of it, wherever he stands. A camera close to him would be in the door.
+afterword_outhouse_shot_hero = { lockto=world pos=(22790.0, -205.0, -22000.0) quat=(-0.026329, 0.914648, -0.060377) fov=45.0 }
+
+script afterword_outhouse_act
+    begin
+        if not IsAlive name=afterword_outhouse_ped
+            break
+        endif
+        afterword_outhouse_ped:StandIdle
+        blockuntiltalktoped pedname="THE OUTHOUSE" nodename=afterword_outhouse_knock MissionType=side
+        <first>=1
+        if getGlobalFlag flag=AFTERWORD_OUTHOUSE_MET
+            <first>=0
+        endif
+        SetGlobalFlag flag=AFTERWORD_OUTHOUSE_MET
+        if (<first>=1)
+            afterword_say start with=afterword_outhouse_ped who=afterword_outhouse_ped afterword_outhouse_shot text=str_afterword_outhouse_1 words=6
+            afterword_say with=afterword_outhouse_ped who=hero afterword_outhouse_shot_hero text=str_afterword_outhouse_2 words=1
+            afterword_say with=afterword_outhouse_ped who=afterword_outhouse_ped afterword_outhouse_shot text=str_afterword_outhouse_3 words=9
+            afterword_say with=afterword_outhouse_ped who=hero afterword_outhouse_shot_hero text=str_afterword_outhouse_4 words=3
+            afterword_say with=afterword_outhouse_ped who=afterword_outhouse_ped afterword_outhouse_shot text=str_afterword_outhouse_5 words=10
+            afterword_say end with=afterword_outhouse_ped who=afterword_outhouse_ped afterword_outhouse_shot text=str_afterword_outhouse_6 words=9
+        endif
+        M_S_yes_no_dialog_box {
+        title="OCCUPIED"
+        brief="KEEP HIS CUSTOMERS OFF HIM?"
+        descrip="Jasper Finch sold maps to gold that isn't there. The men who bought them will be back any minute, with an axe."
+        }
+        if (<M_S_yes_no_dialog_box_result>=yes)
+            spawnscriptlater noqbid afterword_enter params={ mission=m_outhouse stage=first }
             break
         endif
     repeat
@@ -785,10 +845,10 @@ script afterword_stand_act
         M_S_yes_no_dialog_box {
         title="MANY WOUNDS"
         brief="GO AFTER HOLLOWAY?"
-        descrip="Captain Holloway has made camp where the railroad forks north of Empire. He has a Gatling gun on a wagon, and hardly anyone to guard it before the sun is up."
+        descrip="Captain Holloway has made camp where the railroad forks north of Empire. He has a Gatling gun on a wagon, but both tribes ride with you."
         }
         if (<M_S_yes_no_dialog_box_result>=yes)
-            spawnscriptlater noqbid afterword_enter params={ mission=m_last_stand stage=gun }
+            spawnscriptlater noqbid afterword_enter params={ mission=m_last_stand stage=assault }
             break
         endif
     repeat
@@ -818,8 +878,109 @@ script afterword_name_act
         descrip="For robbery, arson and murder. Last seen riding for Hecht Ranch. Dead: $500. Alive: not interested."
         }
         if (<M_S_yes_no_dialog_box_result>=yes)
-            spawnscriptlater noqbid afterword_enter params={ mission=m_in_your_name stage=girls }
+            spawnscriptlater noqbid afterword_enter params={ mission=m_in_your_name stage=hunt }
             break
         endif
     repeat
+endscript
+
+
+// The challenge board in the town square of Empire. It stays: what's on it is for playing
+// again and again.
+afterword_challenges = [
+    { mission=afterword_bears stage=hunt text="BEARS" }
+    { mission=afterword_hollister stage=run text="HOLLISTER" }
+    { mission=afterword_showdown stage=street text="SHOWDOWN" }
+]
+
+script afterword_board_watch
+    afterword_watch {
+    spot=(3700.0, -83.0, -2196.0)
+    near=2500
+    far=3500
+    peds=[ afterword_board_read ]
+    act=afterword_board_act
+    }
+endscript
+
+
+script afterword_board_act
+    begin
+        blockuntiltalktoped pedname="CHALLENGE BOARD" nodename=afterword_board_read Wanted_poster MissionType=side
+        SetGlobalFlag flag=AFTERWORD_BOARD_MET
+        afterword_board_choose
+        if not (<choice> < 0)
+            <it>=(afterword_challenges [ <choice> ])
+            spawnscriptlater noqbid afterword_enter params={ mission=(<it>.mission) stage=(<it>.stage) }
+            break
+        endif
+    repeat
+endscript
+
+
+// Returns choice, the index of a challenge, or -1.
+script afterword_board_choose
+    pausegame
+    afterword_board_line mission=afterword_bears what="Bears"
+    <bears>=<line>
+    afterword_board_line mission=afterword_hollister what="Hollister"
+    <hollister>=<line>
+    afterword_board_line mission=afterword_showdown what="Showdown"
+    FormatText textname=descrip "%b\n%h\n%s" b=<bears> h=<hollister> s=<line>
+    HUD_fancy_message {
+    title="CHALLENGE BOARD"
+    dims=(640.0, 128.0)
+    brief="WHICH ONE WILL IT BE?"
+    descrip=<descrip>
+    buttons
+    no_pause
+    }
+    GetArraySize afterword_challenges
+    <index>=0
+    begin
+        FormatText checksumname=button_id "afterword_board_btn_%i" i=<index>
+        create_fancy_message_menu_item {
+        id=<button_id>
+        text=(afterword_challenges [ <index> ].text)
+        hilite_scale=1.0
+        pad_choose_script=M_S_yes_no_dialog_box_callback
+        pad_choose_params={ choice=<index> }
+        }
+        <index>=(<index> + 1)
+    repeat <array_size>
+    create_fancy_message_menu_item {
+    id=afterword_board_btn_no
+    text="NOT NOW"
+    hilite_scale=1.0
+    pad_choose_script=M_S_yes_no_dialog_box_callback
+    pad_choose_params={ choice= -1 }
+    }
+    poker_wait_for_choice
+    return choice=<choice>
+endscript
+
+
+// What the prize is for until it's won, and the best score.
+script afterword_board_line
+    <link>=(missionlinks.<mission>)
+    <done>=(<link>.done)
+    <prize>=1
+    if getGlobalFlag flag=<done>
+        <prize>=0
+    endif
+    if not StructureContains structure=<link> best
+        if (<prize>=1)
+            FormatText textname=line "%w: $25 to run the Red Hand out of Dodge." w=<what>
+        else
+            FormatText textname=line "%w: done." w=<what>
+        endif
+        return line=<line>
+    endif
+    afterword_best_get first=(<link>.best)
+    if (<prize>=1)
+        FormatText textname=line "%w: $25 for %t in five minutes. Your best: %b." w=<what> t=(<link>.target) b=<best>
+    else
+        FormatText textname=line "%w: your best in five minutes is %b." w=<what> b=<best>
+    endif
+    return line=<line>
 endscript

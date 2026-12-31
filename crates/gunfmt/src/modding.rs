@@ -14,6 +14,8 @@
 //!                                 `cutscene:` copies a cutscene, see [`Cutscene`]
 //!   scripts/gun_params.q          patches scripts\gun_params.qb.xbx
 //!   scripts/game/weapons.q        patches scripts\game\weapons.qb.xbx
+//!   missions/m_bo/geometry.obj    adds scenery to a stock mission, see
+//!                                 [`crate::geometry`]
 //!   custom/m_example/             a custom mission, see [`crate::mission`]
 //! ```
 //!
@@ -33,6 +35,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::game::{self, file_id_name, is_archive};
+use crate::geometry::Geometry;
 use crate::mission::{self, Mission};
 use crate::pak::{Entry, Pak};
 use crate::qb::{QbFile, Struct, Value};
@@ -214,6 +217,43 @@ impl Asset {
             }
         }
         Ok(copied)
+    }
+}
+
+/// `textures: <mission> <donor> <id>...` in `mod.txt`: textures for the scenery that
+/// the mod gives a mission, from another mission or a zone.
+pub struct Textures(Asset);
+
+impl Textures {
+    fn parse(line: &str) -> Option<Textures> {
+        let plain = |m: &Model| m.bone.is_none() && m.raise.is_none();
+        Asset::parse(line)
+            .filter(|a| a.ids.iter().all(plain))
+            .map(Textures)
+    }
+
+    /// Into the dictionary of the scenery, which the last `.geom` names.
+    fn copy(&self, from: &Pak, to: &mut Pak) -> Result<()> {
+        let bad = |what: String| Error::Format(format!("textures: {what}"));
+        let Textures(a) = self;
+        let (tex, stex) = (qbkey(".tex"), qbkey(".stex"));
+        let geom = to.entries.iter().rfind(|e| e.kind == qbkey(".geom"));
+        let id = geom.map(|e| e.pak_b);
+        let own = to
+            .entries
+            .iter_mut()
+            .find(|e| Some(e.name_a) == id && e.kind == tex)
+            .ok_or_else(|| bad(format!("the assets_from of {} has no scenery", a.mission)))?;
+        for id in a.ids.iter().map(|m| m.id) {
+            let mut dictionaries = from
+                .entries
+                .iter()
+                .filter(|e| [tex, stex].contains(&e.kind));
+            own.data = dictionaries
+                .find_map(|e| crate::model::add_textures(&own.data, &e.data, &[id]).ok())
+                .ok_or_else(|| bad(format!("{} has no {id:#010x} that can be copied", a.donor)))?;
+        }
+        Ok(())
     }
 }
 
@@ -461,6 +501,7 @@ pub struct Mod {
     /// Mods that have to be applied before this one.
     pub requires: Vec<String>,
     pub assets: Vec<Asset>,
+    pub textures: Vec<Textures>,
     pub stretches: Vec<Stretch>,
     pub folders: Vec<Folder>,
     /// Paths under `data/images`, without `.img.xbx`.
@@ -469,6 +510,8 @@ pub struct Mod {
     pub cutscenes: Vec<Cutscene>,
     pub patches: Vec<Patch>,
     pub missions: Vec<Mission>,
+    /// More scenery for stock missions: `missions/<id>/geometry.obj`.
+    pub scenery: Vec<(String, Geometry)>,
 }
 
 impl Mod {
@@ -500,6 +543,19 @@ impl Mod {
                 })
             })
             .collect::<Result<Vec<Asset>>>()?;
+        let textures = info
+            .lines()
+            .skip(1)
+            .filter_map(|l| l.trim().strip_prefix("textures:"))
+            .map(|l| {
+                Textures::parse(l).ok_or_else(|| {
+                    Error::Format(format!(
+                        "{}: expected `textures: <mission> <donor> 0x<id>...`",
+                        dir.join("mod.txt").display()
+                    ))
+                })
+            })
+            .collect::<Result<Vec<Textures>>>()?;
         let stretches = info
             .lines()
             .skip(1)
@@ -560,6 +616,7 @@ impl Mod {
             .collect();
         let mut patches = Vec::new();
         let mut missions = Vec::new();
+        let mut scenery = Vec::new();
         let custom = dir.join(mission::DIR);
         if custom.is_dir() {
             let mut dirs = fs::read_dir(&custom)
@@ -583,7 +640,17 @@ impl Mod {
             }
         }
         for f in game::files(dir).map_err(io(dir))? {
-            if f.extension().is_none_or(|e| e != "q") || f.starts_with(&custom) {
+            if f.starts_with(&custom) {
+                continue;
+            }
+            if f.starts_with(dir.join("missions")) && f.ends_with("geometry.obj") {
+                let id = f.parent().and_then(|d| d.file_name()).unwrap_or_default();
+                let g = Geometry::parse(&text::read_source(&f)?)
+                    .map_err(|e| Error::Format(format!("{}: {e}", f.display())))?;
+                scenery.push((id.to_string_lossy().to_string(), g));
+                continue;
+            }
+            if f.extension().is_none_or(|e| e != "q") {
                 continue;
             }
             let rel = f
@@ -614,6 +681,7 @@ impl Mod {
             description,
             requires,
             assets,
+            textures,
             stretches,
             folders,
             images,
@@ -621,6 +689,7 @@ impl Mod {
             cutscenes,
             patches,
             missions,
+            scenery,
         })
     }
 }
@@ -1176,6 +1245,12 @@ fn build_missions(
                     })?;
                     a.copy(&asset_donor(ix, backup, a, detail)?, to, qbkey("mission"))?;
                 }
+                for t in m.textures.iter().filter(|t| t.0.mission == ms.id) {
+                    let to = donor.as_mut().ok_or_else(|| {
+                        Error::Format(format!("textures: {} needs an assets_from", ms.id))
+                    })?;
+                    t.copy(&asset_donor(ix, backup, &t.0, detail)?, to)?;
+                }
                 let sounds = match &ms.sounds {
                     Some(d) => Some(mission_sounds(ix, backup, ms, d, detail)?),
                     None => None,
@@ -1197,6 +1272,37 @@ fn build_missions(
         }
     }
     Ok(out)
+}
+
+/// The archive `rel` in the working set, read from the game the first time.
+fn open<'a>(
+    data_dir: &Path,
+    paks: &'a mut BTreeMap<PathBuf, Pak>,
+    rel: &Path,
+) -> Result<&'a mut Pak> {
+    if !paks.contains_key(rel) {
+        paks.insert(rel.to_path_buf(), game::read_pak(&data_dir.join(rel))?);
+    }
+    Ok(paks.get_mut(rel).unwrap())
+}
+
+/// More objects for the scenery of a stock mission.
+fn add_scenery(pak: &mut Pak, g: &Geometry) -> Result<()> {
+    type Add = fn(&Geometry, &[u8]) -> Result<Vec<u8>>;
+    let ways: [(&str, Add); 2] = [
+        (".geom", Geometry::add_to_geom),
+        (".col", Geometry::add_to_col),
+    ];
+    for (kind, add) in ways {
+        // The last is the mission's own, as in `Mission::build_pak`.
+        let own = pak
+            .entries
+            .iter_mut()
+            .rfind(|e| e.kind == qbkey(kind))
+            .ok_or_else(|| Error::Format(format!("the mission has no {kind}")))?;
+        own.data = add(g, &own.data)?;
+    }
+    Ok(())
 }
 
 /// Restore pristine files, then apply `mods` in order.
@@ -1243,6 +1349,32 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
     for m in mods {
         // Those for the mod's own missions are already in.
         let own = |a: &&Asset| m.missions.iter().any(|ms| ms.id == a.mission);
+        for t in m.textures.iter().filter(|t| !own(&&t.0)) {
+            let a = &t.0;
+            if !m.scenery.iter().any(|(id, _)| *id == a.mission) {
+                let (name, id) = (&m.name, &a.mission);
+                return Err(Error::Format(format!(
+                    "textures: {name} has no custom mission and no geometry.obj for {id}"
+                )));
+            }
+            for detail in mission::DETAIL_DIRS {
+                let donor = asset_donor(&ix, &backup, a, detail)?;
+                let rel = mission_pak(&ix, &a.mission, detail)?;
+                t.copy(&donor, open(&data_dir, &mut paks, rel)?)?;
+            }
+        }
+        for (id, g) in &m.scenery {
+            for detail in mission::DETAIL_DIRS {
+                let rel = mission_pak(&ix, id, detail)?;
+                add_scenery(open(&data_dir, &mut paks, rel)?, g)
+                    .map_err(|e| Error::Format(format!("{}: geometry of {id}: {e}", m.name)))?;
+                let n = g.names().count();
+                notes
+                    .entry(rel.clone())
+                    .or_default()
+                    .push(format!("{}: {n} object(s) of scenery", m.name));
+            }
+        }
         for a in m.assets.iter().filter(|a| !own(a)) {
             for detail in mission::DETAIL_DIRS {
                 let donor = asset_donor(&ix, &backup, a, detail)?;
@@ -1255,13 +1387,7 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
                 } else {
                     (mission_pak(&ix, &a.mission, detail)?, qbkey("mission"))
                 };
-                let pak = match paks.get_mut(rel) {
-                    Some(x) => x,
-                    None => {
-                        let pk = game::read_pak(&data_dir.join(rel))?;
-                        paks.entry(rel.clone()).or_insert(pk)
-                    }
-                };
+                let pak = open(&data_dir, &mut paks, rel)?;
                 let n = a.copy(&donor, pak, group)?;
                 notes
                     .entry(rel.clone())
@@ -1283,13 +1409,7 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
             for zones in ["zoneshi", "zoneslo"] {
                 let rel = find_pak(&ix, zones, "global")
                     .ok_or_else(|| Error::Format("image: the game has no global archive".into()))?;
-                let pak = match paks.get_mut(rel) {
-                    Some(x) => x,
-                    None => {
-                        let pk = game::read_pak(&data_dir.join(rel))?;
-                        paks.entry(rel.clone()).or_insert(pk)
-                    }
-                };
+                let pak = open(&data_dir, &mut paks, rel)?;
                 if add_image(pak, path, data.clone())? {
                     notes
                         .entry(rel.clone())
@@ -1359,13 +1479,7 @@ pub fn apply(game_dir: &Path, mods: &[Mod], dry_run: bool) -> Result<Vec<Change>
                     .push(format!("{}: {r} replaced, {a} added", m.name));
             }
             for rel in hits_pak {
-                let pak = match paks.get_mut(&rel) {
-                    Some(x) => x,
-                    None => {
-                        let pk = game::read_pak(&data_dir.join(&rel))?;
-                        paks.entry(rel.clone()).or_insert(pk)
-                    }
-                };
+                let pak = open(&data_dir, &mut paks, &rel)?;
                 for e in pak
                     .entries
                     .iter_mut()

@@ -42,7 +42,8 @@ Fields of `mission` that the tool or the loader adds to the game's own:
 - `custom_stats`, `custom_items`: the hero's stats and weapons.
 
 `geometry.obj` is a Wavefront file in the game's own coordinates (inches, Y up).
-It replaces the scenery that comes with `assets_from`, but uses its textures:
+It replaces the scenery that comes with `assets_from`, but uses its textures. A
+`textures:` line in `mod.txt` can add more from elsewhere:
 
 - each `o` is an object, and needs a node of the same name with
   `class = levelgeometry` and `collisionmode = Geometry`
@@ -51,6 +52,12 @@ It replaces the scenery that comes with `assets_from`, but uses its textures:
   solid where it's drawn. At most 255 solid corners per object
 - `v x y z r g b` colors a corner. The game doesn't light scenery, so shading
   has to be in these colors
+- `o name unmarked` keeps bullet holes, blood and scorch marks off an object. One
+  explosion paints something as small as an outhouse black
+
+A geometry.obj in `missions/<id>/` of a mod adds to the scenery of that stock
+mission and replaces nothing. `missions/m_s_master` is free roam. The format and the
+nodes are the same, and so is `textures:`.
 
 Each entry of `<name>_checkpoints` is a stage. Its `run` script plays it, and
 when that returns the next stage starts. Dying restarts the current stage. These

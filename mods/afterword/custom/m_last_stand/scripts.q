@@ -1,80 +1,46 @@
-// Holloway's Last Stand: take his Gatling gun, break his lines with the Blackfeet and the
-// Apaches, ride him down and fight him alone on the mountain above Piper Lake.
+// Holloway's Last Stand: ride against his lines and his Gatling gun with the Blackfeet and
+// the Apaches, then ride him down and fight him alone on the mountain above Piper Lake.
 m_last_stand_checkpoints = {
-    gun = { checkpoint text=str_m_last_stand_gun restartnode=m_last_stand_start zone="z_outskirts" run=last_stand_gun }
-    riders = { checkpoint text=str_m_last_stand_riders restartnode=m_last_stand_start_gun zone="z_outskirts" run=last_stand_riders }
-    stand = { checkpoint text=str_m_last_stand_stand restartnode=m_last_stand_start_stand zone="z_outskirts" run=last_stand_stand }
+    assault = { checkpoint text=str_m_last_stand_assault restartnode=m_last_stand_start zone="z_outskirts" run=last_stand_assault }
     chase = { checkpoint text=str_m_last_stand_chase restartnode=m_last_stand_start_chase zone="z_outskirts" run=last_stand_chase }
     up = { checkpoint text=str_m_last_stand_up restartnode=m_last_stand_start_up zone="z_foothills" run=last_stand_up }
     duel = { checkpoint text=str_m_last_stand_duel restartnode=m_last_stand_start_duel zone="z_foothilln" run=last_stand_duel }
     sword = { checkpoint text=str_m_last_stand_sword restartnode=m_last_stand_start_sword zone="z_foothilln" run=last_stand_sword }
     grave = { checkpoint text=str_m_last_stand_grave restartnode=m_last_stand_start_grave zone="z_seplains" run=last_stand_grave }
 }
-// What the wagon takes, and what a stick of dynamite close to it does.
-last_stand_wagon_left = 100
-last_stand_wagon_hit = 25
-last_stand_quiet = 1
-last_stand_fad_health = 6000
+last_stand_brave_health = 1500
+last_stand_gunners_left = 3
 last_stand_captain_health = 4500
 // Where on the way Holloway is.
 last_stand_way_next = 0
-last_stand_guards = [ m_last_stand_guard_1 m_last_stand_guard_2 m_last_stand_guard_3 m_last_stand_guard_4 m_last_stand_guard_5 ]
-last_stand_woken = [
-    m_last_stand_woken_1 m_last_stand_woken_2 m_last_stand_woken_3 m_last_stand_woken_4
-    m_last_stand_woken_5 m_last_stand_woken_6 m_last_stand_woken_7 m_last_stand_woken_8
-]
-last_stand_north = [
-    { ped=m_last_stand_north_1 horse=m_last_stand_north_horse_1 }
-    { ped=m_last_stand_north_2 horse=m_last_stand_north_horse_2 }
-    { ped=m_last_stand_north_3 horse=m_last_stand_north_horse_3 }
-    { ped=m_last_stand_north_4 horse=m_last_stand_north_horse_4 }
-]
-last_stand_west = [
-    { ped=m_last_stand_west_1 horse=m_last_stand_west_horse_1 }
-    { ped=m_last_stand_west_2 horse=m_last_stand_west_horse_2 }
-    { ped=m_last_stand_west_3 horse=m_last_stand_west_horse_3 }
-]
-last_stand_east = [
-    { ped=m_last_stand_east_1 horse=m_last_stand_east_horse_1 }
-    { ped=m_last_stand_east_2 horse=m_last_stand_east_horse_2 }
-    { ped=m_last_stand_east_3 horse=m_last_stand_east_horse_3 }
-]
 last_stand_rear = [
     { ped=m_last_stand_rear_1 horse=m_last_stand_rear_horse_1 }
     { ped=m_last_stand_rear_2 horse=m_last_stand_rear_horse_2 }
 ]
-last_stand_brave_riders = [
-    { ped=m_last_stand_brave_rider_1 horse=m_last_stand_brave_horse_1 }
-    { ped=m_last_stand_brave_rider_2 horse=m_last_stand_brave_horse_2 }
-    { ped=m_last_stand_brave_rider_3 horse=m_last_stand_brave_horse_3 }
+last_stand_middle = [
+    { ped=m_last_stand_fad horse=m_last_stand_fad_horse }
+    { ped=m_last_stand_mw horse=m_last_stand_mw_horse }
+    { ped=m_last_stand_brave_6 horse=m_last_stand_brave_6_horse }
+    { ped=m_last_stand_apache_6 horse=m_last_stand_apache_6_horse }
 ]
-last_stand_apache_riders = [
-    { ped=m_last_stand_apache_rider_1 horse=m_last_stand_apache_horse_1 }
-    { ped=m_last_stand_apache_rider_2 horse=m_last_stand_apache_horse_2 }
-    { ped=m_last_stand_apache_rider_3 horse=m_last_stand_apache_horse_3 }
+last_stand_west = [
+    { ped=m_last_stand_brave_1 horse=m_last_stand_brave_1_horse }
+    { ped=m_last_stand_brave_2 horse=m_last_stand_brave_2_horse }
+    { ped=m_last_stand_brave_3 horse=m_last_stand_brave_3_horse }
+    { ped=m_last_stand_brave_4 horse=m_last_stand_brave_4_horse }
+    { ped=m_last_stand_brave_5 horse=m_last_stand_brave_5_horse }
 ]
-last_stand_north_peds = [ m_last_stand_north_1 m_last_stand_north_2 m_last_stand_north_3 m_last_stand_north_4 ]
-last_stand_west_peds = [ m_last_stand_west_1 m_last_stand_west_2 m_last_stand_west_3 ]
-last_stand_east_peds = [ m_last_stand_east_1 m_last_stand_east_2 m_last_stand_east_3 ]
+last_stand_east = [
+    { ped=m_last_stand_apache_1 horse=m_last_stand_apache_1_horse }
+    { ped=m_last_stand_apache_2 horse=m_last_stand_apache_2_horse }
+    { ped=m_last_stand_apache_3 horse=m_last_stand_apache_3_horse }
+    { ped=m_last_stand_apache_4 horse=m_last_stand_apache_4_horse }
+    { ped=m_last_stand_apache_5 horse=m_last_stand_apache_5_horse }
+]
 last_stand_one = [ m_last_stand_one_1 m_last_stand_one_2 m_last_stand_one_3 m_last_stand_one_4 m_last_stand_one_5 m_last_stand_one_6 ]
 last_stand_two = [ m_last_stand_two_1 m_last_stand_two_2 m_last_stand_two_3 m_last_stand_two_4 m_last_stand_two_5 m_last_stand_two_6 m_last_stand_two_7 ]
 last_stand_three = [ m_last_stand_three_1 m_last_stand_three_2 m_last_stand_three_3 m_last_stand_three_4 m_last_stand_three_5 m_last_stand_three_6 m_last_stand_three_7 m_last_stand_three_8 ]
-last_stand_friends = [
-    m_last_stand_mw m_last_stand_brave_1 m_last_stand_brave_2 m_last_stand_brave_3
-    m_last_stand_apache_1 m_last_stand_apache_2 m_last_stand_apache_3
-]
-// Only their leaders' guns do harm, or the lines would fall without Colton.
-last_stand_braves = [
-    m_last_stand_brave_1 m_last_stand_brave_2 m_last_stand_brave_3
-    m_last_stand_apache_1 m_last_stand_apache_2 m_last_stand_apache_3
-]
-// For the scene with his own man: he fires at him, and Colton's friends leave Holloway alone.
-last_stand_faction_captain = {
-    factions_member = [ human male ]
-    factions_friend = [ ]
-    factions_enemy = [ generic_friend ]
-}
-last_stand_dead_horses = [ m_last_stand_dead_1 m_last_stand_dead_2 m_last_stand_dead_3 m_last_stand_dead_4 m_last_stand_dead_5 ]
+last_stand_gunners = [ m_last_stand_gunner_1 m_last_stand_gunner_2 m_last_stand_gunner_3 ]
 last_stand_sticks = [ m_last_stand_stick_1 m_last_stand_stick_2 m_last_stand_stick_3 m_last_stand_stick_4 ]
 last_stand_ride = [
     m_last_stand_ride_01 m_last_stand_ride_02 m_last_stand_ride_03 m_last_stand_ride_04 m_last_stand_ride_05
@@ -92,9 +58,6 @@ last_stand_last_ride = 11
 last_stand_last_up = 20
 last_stand_fast = { speed=34 point_arrival_distance=250.0 arrival_distance=250.0 }
 
-last_stand_shot_coward = { lockto=world pos=(18545.0, -468.0, -5000.0) quat=(-0.019159, 0.964592, -0.073140) fov=42.0 }
-last_stand_shot_captain = { lockto=world pos=(18465.0, -452.0, -4985.0) quat=(0.079483, -0.159662, -0.012898) fov=40.0 }
-last_stand_shot_shoot = { lockto=world pos=(18730.0, -440.0, -4990.0) quat=(-0.058437, 0.697039, -0.057180) fov=55.0 }
 last_stand_shot_above = { lockto=world pos=(13700.0, 560.0, -18250.0) quat=(-0.191681, -0.304729, 0.062751) fov=60.0 }
 last_stand_shot_duel = { lockto=world pos=(12820.0, 850.0, -17930.0) quat=(-0.034494, -0.856572, 0.057751) fov=45.0 }
 last_stand_shot_duel_colton = { lockto=world pos=(12370.0, 840.0, -18040.0) quat=(-0.029253, 0.849333, -0.047332) fov=45.0 }
@@ -123,39 +86,61 @@ script m_last_stand_DEINIT
 endscript
 
 
-// The start of every part. hour: before sunrise, sunrise, or the day.
-script last_stand_begin hour=day
+// The start of every part.
+script last_stand_begin
     killspawnedscript id=last_stand_scripts
     change gun_difficulty=insane
     SetCOIMMaxDist max_dist=9000
-    if (<hour>=night)
-        Set_Current_Time time=night
-    else
-        if (<hour>=sunrise)
-            // The evening's sky, but not as dark. The game's own morning is green.
-            Set_Current_Time time=evening
-            TODManager_SetTempTOD { (tod_manager_default_afternoon) } transition_length=0
-        else
-            Set_Current_Time time=afternoon
-        endif
-    endif
+    Set_Current_Time time=afternoon
 endscript
 
 
-// --- The gun
+// --- The assault
 
-// Five guards, and the camp sleeps. Any shot wakes it.
-script last_stand_gun
-    last_stand_begin hour=night
-    change last_stand_quiet=1
-    last_stand_make peds=last_stand_guards
-    last_stand_arrows peds=last_stand_guards
-    cm_objective text=str_m_last_stand_gun_goal time=6
-    spawnscriptlater last_stand_listen id=last_stand_scripts
-    BlockUntilDead deathlist=last_stand_guards
-    if (last_stand_quiet=0)
-        BlockUntilDead deathlist=last_stand_woken
-    endif
+// Colton comes from the north with the two chiefs, the Blackfeet from the west and the
+// Apaches from the east. Holloway's men hold the slope, and one of them has the gun.
+script last_stand_assault
+    last_stand_begin
+    // On Insane the Gatling gun leaves him five seconds in the open.
+    change gun_difficulty=hard
+    change last_stand_gunners_left=3
+    last_stand_make peds=last_stand_one
+    last_stand_to_area peds=last_stand_one area=[ last_stand_one_area ]
+    last_stand_make peds=last_stand_two
+    last_stand_to_area peds=last_stand_two area=[ last_stand_two_area ]
+    spawnscriptlater last_stand_gun id=last_stand_scripts
+    afterword_saddle_up
+    last_stand_charge riders=last_stand_middle from=m_last_stand_middle_01 chiefs
+    last_stand_charge riders=last_stand_west from=m_last_stand_west_01
+    last_stand_charge riders=last_stand_east from=m_last_stand_east_01
+    skatercam0:aimcamera_reset
+    fadetoblack off time=0.5 no_wait
+    StartMusicTrack track="music\vag\songs\LastBattle" loop
+    last_stand_line who=m_last_stand_mw name=str_m_last_stand_mw text=str_m_last_stand_say_2
+    last_stand_arrows peds=last_stand_one
+    wait 5.5 seconds
+    cm_objective text=str_m_last_stand_one_goal
+    BlockUntilDead deathlist=last_stand_one
+    last_stand_line who=m_last_stand_two_1 name=str_m_last_stand_holloway text=str_m_last_stand_say_1
+    // Up the slope.
+    last_stand_ride_on riders=last_stand_middle from=m_last_stand_upper_01
+    last_stand_ride_on riders=last_stand_west from=m_last_stand_upper_01
+    last_stand_ride_on riders=last_stand_east from=m_last_stand_upper_04
+    last_stand_arrows peds=last_stand_two
+    cm_objective text=str_m_last_stand_two_goal
+    // The last of them, from behind the tent on the hill.
+    last_stand_make peds=last_stand_three
+    last_stand_to_area peds=last_stand_three area=[ last_stand_three_area ]
+    BlockUntilDead deathlist=last_stand_two
+    last_stand_arrows peds=last_stand_three
+    cm_objective text=str_m_last_stand_three_goal
+    BlockUntilDead deathlist=last_stand_three
+    begin
+        if (last_stand_gunners_left < 1)
+            break
+        endif
+        wait 10 gameframes
+    repeat
     killspawnedscript id=last_stand_scripts
     killspawnedscript id=custom_mission_arrows
     SetMapArrowTarget node=m_last_stand_gun_use
@@ -163,142 +148,125 @@ script last_stand_gun
     cm_objective text=str_m_last_stand_take_goal
     m_last_stand_gun_use:blockuntilaction action=str_m_last_stand_take
     MapArrowHide
-    fadetoblack on time=0.3 alpha=1
-    wait 0.4 seconds
-endscript
-
-
-script last_stand_listen
-    BlockUntilEvent type=broadcast_shotfired
-    last_stand_make peds=last_stand_woken
-    change last_stand_quiet=0
-    afterword_send peds=last_stand_woken at=hero
-    afterword_send peds=last_stand_guards at=hero
-    killspawnedscript id=custom_mission_arrows
-    last_stand_arrows peds=last_stand_woken
-    cm_objective text=str_m_last_stand_woken_goal
-endscript
-
-
-// They come back from three sides, with dynamite for the wagon. Colton can't leave the gun.
-script last_stand_riders
-    last_stand_begin hour=night
-    Forced_create name=m_last_stand_gun
-    wait 5 gameframes
-    LaunchEvent type=attachtofixedweapon target=hero data={ fixed_weapon_area_node=m_last_stand_gun_area }
-    wait 10 gameframes
-    hero:removetags [ fixed_weapon_obj ]
-    fadetoblack off time=0.4 no_wait
-    StartMusicTrack track="music\vag\songs\B2CannonAttac" loop
-    change last_stand_wagon_left=100
-    Create_mission_meter_placeholder health=100 name=str_m_last_stand_wagon_meter
-    show_mission_meter
-    spawnscriptlater last_stand_wagon_watch id=last_stand_scripts
-    spawnscriptlater last_stand_target id=last_stand_scripts
-    cm_objective text=str_m_last_stand_riders_goal time=6
-    last_stand_come riders=last_stand_north from=m_last_stand_north_01
-    last_stand_bomber ped=m_last_stand_bomber_1 spot=m_last_stand_throw_1
-    last_stand_arrows peds=last_stand_north_peds
-    BlockUntilDead deathlist=last_stand_north_peds
-    cm_objective text=str_m_last_stand_more_goal
-    last_stand_come riders=last_stand_west from=m_last_stand_from_west_01
-    last_stand_come riders=last_stand_east from=m_last_stand_from_east_01
-    last_stand_bomber ped=m_last_stand_bomber_3 spot=m_last_stand_throw_3
-    last_stand_bomber ped=m_last_stand_bomber_4 spot=m_last_stand_throw_4
-    BlockUntilDead deathlist=last_stand_west_peds
-    BlockUntilDead deathlist=last_stand_east_peds
-    cm_objective text=str_m_last_stand_more_goal
-    last_stand_come riders=last_stand_north from=m_last_stand_north_01
-    last_stand_bomber ped=m_last_stand_bomber_1 spot=m_last_stand_throw_1
-    last_stand_bomber ped=m_last_stand_bomber_2 spot=m_last_stand_throw_2
-    last_stand_come riders=last_stand_west from=m_last_stand_from_west_01
-    last_stand_come riders=last_stand_east from=m_last_stand_from_east_01
-    BlockUntilDead deathlist=last_stand_north_peds
-    BlockUntilDead deathlist=last_stand_west_peds
-    BlockUntilDead deathlist=last_stand_east_peds
-    BlockUntilDead deathlist=[ m_last_stand_bomber_1 m_last_stand_bomber_2 m_last_stand_bomber_3 m_last_stand_bomber_4 ]
-    killspawnedscript id=last_stand_scripts
-    hide_mission_meter
     EndMusicTrack
-    wait 1.5 seconds
-    fadetoblack on time=0.5 alpha=1
-    wait 0.6 seconds
-    last_stand_off_gun
-endscript
-
-
-script last_stand_off_gun
-    hero:settags fixed_weapon_obj=m_last_stand_gun
-    LaunchEvent type=ForceRelease target=hero
+    fadetoblack on time=0.4 alpha=1
     wait 0.5 seconds
-    last_stand_gone peds=[ m_last_stand_target ]
-    kill name=m_last_stand_gun
-    hero:unhide
+    last_stand_gone_riders riders=last_stand_middle
+    last_stand_gone_riders riders=last_stand_west
+    last_stand_gone_riders riders=last_stand_east
 endscript
 
 
-script last_stand_wagon_watch
+// Three men, one after the other. The first is on the gun already, the others run to it from
+// behind the tent.
+script last_stand_gun
+    Forced_create name=m_last_stand_gun
+    <index>=0
     begin
-        BlockUntilEvent type=broadcast_explosion
-        <where>=(<data>.position)
-        GetDistance posa=(18950.0, -600.0, -6650.0) posb=<where>
-        if (<dist_atob> < 330)
-            change last_stand_wagon_left=(last_stand_wagon_left - last_stand_wagon_hit)
-            mission_meter_damage damage=last_stand_wagon_hit
-            if (last_stand_wagon_left < 1)
-                spawnscriptlater Failmission params={ FailMessage=str_m_last_stand_blown }
-                block
-            endif
-        endif
-    repeat
-endscript
-
-
-// What they throw at: someone by the wagon whom nobody sees and nothing hurts.
-script last_stand_target
-    Forced_create name=m_last_stand_target
-    wait 1 gameframe
-    m_last_stand_target:hide
-    m_last_stand_target:aiinfo_setinvincible
-    m_last_stand_target:aiinfo_disablecanbetakenhostage
-    GetNode m_last_stand_target
-    <pos>=(<node>.pos)
-    begin
-        if not IsAlive name=m_last_stand_target
-            break
-        endif
-        m_last_stand_target:obj_setposition position=<pos>
+        <ped>=(last_stand_gunners [ <index> ])
+        Forced_create name=<ped>
         wait 1 gameframe
-    repeat
+        <ped>:SetMapArrow type=mission_enemy
+        <ped>:inventory_disabledisarm
+        <ped>:aiinfo_disablecanbetakenhostage
+        if (<index> > 0)
+            last_stand_to_gun ped=<ped>
+        endif
+        if IsAlive name=<ped>
+            <ped>:Teleport node=m_last_stand_gun_area
+            <ped>:vision_setgainvisiondist distance=2000000
+            <ped>:vision_setlosevisiondist distance=2000001
+            <ped>:vision_setshape shape=sphere
+            <ped>:AI_GiveOrder name=Style_AggressiveCombatNode_Locked params={ area_node_id=m_last_stand_gun_area threats=[ { name=hero init_danger=200 min_danger=20 } ] }
+        endif
+        begin
+            if not IsAlive name=<ped>
+                break
+            endif
+            if Ai_IsDead name=<ped>
+                break
+            endif
+            wait 10 gameframes
+        repeat
+        change last_stand_gunners_left=(last_stand_gunners_left - 1)
+        <index>=(<index> + 1)
+        // The gun is silent for a while.
+        wait 6 seconds
+    repeat 3
 endscript
 
 
-script last_stand_bomber
-    last_stand_gone_one name=<ped>
-    Forced_create name=<ped>
-    wait 1 gameframe
-    <ped>:SetMapArrow type=mission_enemy
-    spawnscriptlater last_stand_bomber_runs params={ ped=<ped> spot=<spot> } id=last_stand_scripts
-endscript
-
-
-script last_stand_bomber_runs
-    GetNode <spot>
+script last_stand_to_gun
+    GetNode m_last_stand_gun_side
     <there>=(<node>.pos)
-    <ped>:AI_GiveOrder name=Behavior_MoveToAndStopInDirection params={ waypoint=<spot> movement_desc={ movement=run_fast } }
     begin
         if not IsAlive name=<ped>
             return
         endif
+        if Ai_IsDead name=<ped>
+            return
+        endif
         GetDistance objecta=<ped> posb=<there>
-        if (<dist_atob> < 120)
+        if (<dist_atob> < 130)
             break
         endif
-        wait 10 gameframes
-    repeat 90
-    if IsAlive name=<ped>
-        <ped>:AI_GiveOrder name=Behavior_AutoFire params={ object=m_last_stand_target }
-    endif
+        <ped>:AI_GiveOrder name=Behavior_MoveTo params={ waypoint=m_last_stand_gun_side movement_desc={ movement=run_fast } }
+        wait 1.5 seconds
+    repeat 20
+endscript
+
+
+// Horsemen who ride rounds on their side of the slope. The chiefs can't die, and only their
+// guns do much harm, or the lines would fall without Colton.
+script last_stand_charge
+    GetArraySize <riders>
+    <index>=0
+    begin
+        <man>=(<riders> [ <index> ])
+        <ped>=(<man>.ped)
+        last_stand_gone_one name=<ped>
+        last_stand_gone_one name=(<man>.horse)
+        Forced_CreateOnHorse name=<ped> horse=(<man>.horse)
+        wait 1 gameframe
+        if GotParam chiefs
+            <ped>:aiinfo_setinvincible
+            (<man>.horse):aiinfo_setinvincible
+        else
+            <ped>:aiinfo_sethealth last_stand_brave_health
+            <ped>:inventory_init inventory={ inventory_rifle_noDamage }
+        endif
+        <index>=(<index> + 1)
+    repeat <array_size>
+    last_stand_ride_on riders=<riders> from=<from>
+endscript
+
+
+script last_stand_ride_on
+    GetArraySize <riders>
+    <index>=0
+    begin
+        <man>=(<riders> [ <index> ])
+        <ped>=(<man>.ped)
+        if IsAlive name=<ped>
+            if not Ai_IsDead name=<ped>
+                <ped>:AI_GiveOrder name=Style_FollowPathCombat params={ waypoint=<from> movement_desc=last_stand_fast }
+            endif
+        endif
+        <index>=(<index> + 1)
+    repeat <array_size>
+endscript
+
+
+script last_stand_to_area
+    GetArraySize <peds>
+    <index>=0
+    begin
+        <ped>=(<peds> [ <index> ])
+        if IsAlive name=<ped>
+            <ped>:AI_GiveOrder name=Style_Balanced params={ combat_areas=<area> }
+        endif
+        <index>=(<index> + 1)
+    repeat <array_size>
 endscript
 
 
@@ -323,194 +291,10 @@ script last_stand_come
 endscript
 
 
-// --- The stand
-
-script last_stand_stand
-    last_stand_begin hour=sunrise
-    last_stand_place node=m_last_stand_start_stand
-    last_stand_make peds=last_stand_dead_horses
-    last_stand_horses_down
-    last_stand_make peds=[ m_last_stand_fad ]
-    last_stand_make peds=last_stand_friends
-    last_stand_blanks peds=last_stand_braves
-    m_last_stand_fad:aiinfo_sethealth last_stand_fad_health
-    m_last_stand_fad:aiinfo_disablecanstun
-    set_mission_meter_target target=m_last_stand_fad name=str_m_last_stand_fad
-    show_mission_meter
-    spawnscriptlater FailIfDead params={ name=m_last_stand_fad FailMessage=str_m_last_stand_fad_dead stage=stand } id=last_stand_scripts
-    last_stand_circle riders=last_stand_brave_riders from=m_last_stand_west_01
-    last_stand_circle riders=last_stand_apache_riders from=m_last_stand_east_01
-    fadetoblack off time=0.5 no_wait
-    StartMusicTrack track="music\vag\songs\LastBattle" loop
-    last_stand_line who=m_last_stand_one_1 name=str_m_last_stand_holloway text=str_m_last_stand_say_1
-    last_stand_hold peds=last_stand_one area=[ last_stand_one_area ] friends=[ last_stand_ally_one ] text=str_m_last_stand_one_goal
-    last_stand_hold peds=last_stand_two area=[ last_stand_two_area ] friends=[ last_stand_ally_two ] text=str_m_last_stand_two_goal
-    last_stand_coward
-    last_stand_hold peds=last_stand_three area=[ last_stand_three_area ] friends=[ last_stand_ally_three ] text=str_m_last_stand_three_goal
-    killspawnedscript id=last_stand_scripts
-    hide_mission_meter
-    m_last_stand_fad:aiinfo_setinvincible
-    EndMusicTrack
-    wait 1 second
-    last_stand_break_out
-endscript
-
-
-script last_stand_blanks
-    GetArraySize <peds>
-    <index>=0
-    begin
-        <ped>=(<peds> [ <index> ])
-        <ped>:inventory_init inventory={ inventory_rifle_noDamage }
-        <ped>:aiinfo_setinvincible
-        <index>=(<index> + 1)
-    repeat <array_size>
-endscript
-
-
-script last_stand_horses_down
-    GetArraySize last_stand_dead_horses
-    <index>=0
-    begin
-        <horse>=(last_stand_dead_horses [ <index> ])
-        if IsAlive name=<horse>
-            <horse>:die
-        endif
-        <index>=(<index> + 1)
-    repeat <array_size>
-endscript
-
-
-// One line of theirs, until they are dead. The friends fight from below it and come no further.
-script last_stand_hold
-    last_stand_make peds=<peds>
-    last_stand_to_area peds=<peds> area=<area>
-    last_stand_to_area peds=last_stand_friends area=<friends>
-    last_stand_to_area peds=[ m_last_stand_fad ] area=<friends>
-    last_stand_arrows peds=<peds>
-    cm_objective text=<text>
-    BlockUntilDead deathlist=<peds>
-    killspawnedscript id=custom_mission_arrows
-    wait 1 second
-endscript
-
-
-script last_stand_to_area
-    GetArraySize <peds>
-    <index>=0
-    begin
-        <ped>=(<peds> [ <index> ])
-        if IsAlive name=<ped>
-            <ped>:AI_GiveOrder name=Style_Balanced params={ combat_areas=<area> }
-        endif
-        <index>=(<index> + 1)
-    repeat <array_size>
-endscript
-
-
-// Round and round on their side of the slope.
-script last_stand_circle
-    GetArraySize <riders>
-    <index>=0
-    begin
-        <man>=(<riders> [ <index> ])
-        <ped>=(<man>.ped)
-        last_stand_gone_one name=<ped>
-        last_stand_gone_one name=(<man>.horse)
-        Forced_CreateOnHorse name=<ped> horse=(<man>.horse)
-        wait 1 gameframe
-        <ped>:aiinfo_setinvincible
-        <ped>:inventory_init inventory={ inventory_rifle_noDamage }
-        (<man>.horse):aiinfo_setinvincible
-        <ped>:AI_GiveOrder name=Style_FollowPathCombat params={ waypoint=<from> movement_desc=last_stand_fast }
-        <index>=(<index> + 1)
-        wait 0.8 seconds
-    repeat <array_size>
-endscript
-
-
-// The last man of the second line has had enough.
-script last_stand_coward
-    fadetoblack on time=0.4 alpha=1
-    wait 0.5 seconds
-    hero:Teleport node=m_last_stand_talk_line orient
-    hero:hide
-    // Nobody shoots during the scene, or they'd hit Holloway. The riders keep riding.
-    last_stand_wait_still peds=last_stand_friends
-    last_stand_wait_still peds=[ m_last_stand_fad ]
-    last_stand_ride_on riders=last_stand_brave_riders from=m_last_stand_west_01 order=Behavior_FollowPath
-    last_stand_ride_on riders=last_stand_apache_riders from=m_last_stand_east_01 order=Behavior_FollowPath
-    Forced_create name=m_last_stand_coward
-    Forced_create name=m_last_stand_captain_line
-    wait 1 gameframe
-    last_stand_calm peds=[ m_last_stand_coward m_last_stand_captain_line ]
-    m_last_stand_coward:inventory_init { inventory=inventory_fist }
-    m_last_stand_captain_line:inventory_init { inventory=inventory_last_stand_rifle }
-    m_last_stand_captain_line:agent_initfactions faction_set=last_stand_faction_captain
-    wait 0.5 seconds
-    fadetoblack off time=0.4
-    last_stand_say start who=m_last_stand_coward last_stand_shot_coward text=str_m_last_stand_say_2 words=7
-    last_stand_say who=m_last_stand_captain_line last_stand_shot_captain text=str_m_last_stand_say_3 words=3
-    last_stand_say who=m_last_stand_coward last_stand_shot_coward text=str_m_last_stand_say_4 words=1
-    m_last_stand_captain_line:AI_GiveOrder name=Behavior_Aim params={ object=m_last_stand_coward }
-    last_stand_say who=m_last_stand_captain_line last_stand_shot_captain text=str_m_last_stand_say_5 words=5
-    m_last_stand_coward:aiinfo_setinvincible off
-    m_last_stand_coward:aiinfo_sethealth 1
-    m_last_stand_captain_line:AI_GiveOrder name=Behavior_AutoFire params={ object=m_last_stand_coward }
-    BlockWithSimpleCutscene targetid=m_last_stand_coward last_stand_shot_shoot frames=210 dont_wait_for_stream donthideplayer
-    fadetoblack on time=0.3 alpha=1
-    BlockWithSimpleCutscene end targetid=m_last_stand_captain_line last_stand_shot_captain frames=30 dont_wait_for_stream donthideplayer
-    last_stand_gone peds=[ m_last_stand_captain_line m_last_stand_coward ]
-    last_stand_ride_on riders=last_stand_brave_riders from=m_last_stand_west_01 order=Style_FollowPathCombat
-    last_stand_ride_on riders=last_stand_apache_riders from=m_last_stand_east_01 order=Style_FollowPathCombat
-    hero:unhide
-    skatercam0:aimcamera_reset
-    wait 0.3 seconds
-    fadetoblack off time=0.4 no_wait
-endscript
-
-
-script last_stand_wait_still
-    GetArraySize <peds>
-    <index>=0
-    begin
-        <ped>=(<peds> [ <index> ])
-        if IsAlive name=<ped>
-            <ped>:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_Idle weight=1 } ] }
-        endif
-        <index>=(<index> + 1)
-    repeat <array_size>
-endscript
-
-
-script last_stand_ride_on
-    GetArraySize <riders>
-    <index>=0
-    begin
-        <man>=(<riders> [ <index> ])
-        <ped>=(<man>.ped)
-        if IsAlive name=<ped>
-            <ped>:AI_GiveOrder name=<order> params={ waypoint=<from> movement_desc=last_stand_fast }
-        endif
-        <index>=(<index> + 1)
-    repeat <array_size>
-endscript
-
-
-script last_stand_break_out
-    fadetoblack on time=0.4 alpha=1
-    wait 0.5 seconds
-    last_stand_gone_riders riders=last_stand_brave_riders
-    last_stand_gone_riders riders=last_stand_apache_riders
-    last_stand_gone peds=last_stand_friends
-    last_stand_gone peds=[ m_last_stand_fad ]
-endscript
-
-
 // --- The chase
 
 script last_stand_chase
-    last_stand_begin hour=sunrise
+    last_stand_begin
     last_stand_place node=m_last_stand_start_chase
     afterword_saddle_up
     last_stand_captain_rides way=last_stand_ride at=m_last_stand_ride_01
@@ -832,13 +616,13 @@ script last_stand_grave
     fadetoblack off time=0.6 no_wait
     last_stand_say start who=m_last_stand_mw_end last_stand_shot_ruins text=str_m_last_stand_say_18 words=8
     last_stand_say who=last_stand_double last_stand_shot_cross text=str_m_last_stand_say_19 words=8
-    last_stand_say who=m_last_stand_mw_end last_stand_shot_mw text=str_m_last_stand_say_20 words=9
+    last_stand_say who=m_last_stand_mw_end last_stand_shot_mw text=str_m_last_stand_say_20 words=10
     last_stand_say who=last_stand_double last_stand_shot_colton text=str_m_last_stand_say_21 words=4
-    last_stand_say who=m_last_stand_mw_end last_stand_shot_mw text=str_m_last_stand_say_22 words=9
-    last_stand_say who=m_last_stand_mw_end last_stand_shot_mw text=str_m_last_stand_say_23 words=11
-    BlockWithSimpleCutscene targetid=last_stand_double last_stand_shot_grave frames=200 dont_wait_for_stream donthideplayer
+    last_stand_say who=m_last_stand_mw_end last_stand_shot_mw text=str_m_last_stand_say_22 words=2
+    // Nobody explains it: the scene ends on the name.
+    BlockWithSimpleCutscene targetid=last_stand_double last_stand_shot_cross frames=200 dont_wait_for_stream donthideplayer
     fadetoblack on time=0.6 alpha=1
-    BlockWithSimpleCutscene end targetid=last_stand_double last_stand_shot_grave frames=40 dont_wait_for_stream donthideplayer
+    BlockWithSimpleCutscene end targetid=last_stand_double last_stand_shot_cross frames=40 dont_wait_for_stream donthideplayer
     last_stand_double:die
     hero:unhide
     skatercam0:aimcamera_reset

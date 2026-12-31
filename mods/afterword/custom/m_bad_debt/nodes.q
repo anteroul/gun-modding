@@ -79,7 +79,7 @@ nodes = [
         angles = (0.0, -1.5708, 0.0)
         name = m_bad_debt_shark
         class = pedestrian
-        type = Ped_Stockman
+        type = Ped_GenericMale
         AbsentInNetGames
         RenderToViewport
         SelectRenderOnly

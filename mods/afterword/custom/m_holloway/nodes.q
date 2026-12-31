@@ -2305,384 +2305,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        pos = (-5200.0, -223.0, 420.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_at_shore
-        class = restart
-        type = player1
-        createdatstart
-        restartname = "P1: Restart"
-        restart_types = [ player1 multiplayer horse ]
-    }
-    {
-        pos = (-6350.0, -229.0, 670.0)
-        angles = (0.0, 3.1416, 0.0)
-        name = m_holloway_cut_spot_1
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-    }
-    {
-        pos = (-6470.0, -229.0, 630.0)
-        angles = (0.0, -1.5708, 0.0)
-        name = m_holloway_cut_spot_2
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-    }
-    {
-        pos = (-6120.0, -229.0, 650.0)
-        angles = (0.0, 3.1416, 0.0)
-        name = m_holloway_cut_spot_3
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-    }
-    {
-        pos = (-6580.0, -229.0, 530.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_rider_1
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        profile = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        pos = (-6580.0, -229.0, 530.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_horse_1
-        class = pedestrian
-        type = Horse_01
-        profile = Ped_Horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        pos = (-6475.0, -229.0, 530.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_rider_2
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        profile = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        pos = (-6475.0, -229.0, 530.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_horse_2
-        class = pedestrian
-        type = Horse_01
-        profile = Ped_Horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        pos = (-6370.0, -229.0, 530.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_rider_3
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        profile = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        pos = (-6370.0, -229.0, 530.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_horse_3
-        class = pedestrian
-        type = Horse_01
-        profile = Ped_Horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        pos = (-6265.0, -229.0, 530.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_rider_4
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        profile = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        pos = (-6265.0, -229.0, 530.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_horse_4
-        class = pedestrian
-        type = Horse_01
-        profile = Ped_Horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        pos = (-6670.0, -229.0, 605.0)
-        angles = (0.0, 1.5708, 0.0)
-        name = m_holloway_cut_man_1
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        profile = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        pos = (-6735.0, -229.0, 570.0)
-        angles = (0.0, 1.5708, 0.0)
-        name = m_holloway_cut_man_2
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        profile = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        pos = (-6715.0, -229.0, 695.0)
-        angles = (0.0, 1.5708, 0.0)
-        name = m_holloway_cut_man_3
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        profile = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        pos = (-6800.0, -229.0, 600.0)
-        angles = (0.0, 1.5708, 0.0)
-        name = m_holloway_cut_rower_1
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        profile = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        pos = (-6830.0, -229.0, 600.0)
-        angles = (0.0, 1.5708, 0.0)
-        name = m_holloway_cut_rower_2
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        profile = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        pos = (-6860.0, -229.0, 600.0)
-        angles = (0.0, 1.5708, 0.0)
-        name = m_holloway_cut_rower_3
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        profile = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        pos = (-6420.0, -368.0, 980.0)
-        angles = (0.0, 0.3, 0.0)
-        name = m_holloway_cut_canoe_1
-        class = gameobject
-        type = Canoe
-        profile = Veh_canoe
-        locatable
-        RenderToViewport
-        suspenddistance = 0
-        lod_dist1 = 400
-        lod_dist2 = 450
-    }
-    {
-        pos = (-6700.0, -368.0, 900.0)
-        angles = (0.0, 1.2, 0.0)
-        name = m_holloway_cut_canoe_2
-        class = gameobject
-        type = Canoe
-        profile = Veh_canoe
-        locatable
-        RenderToViewport
-        suspenddistance = 0
-        lod_dist1 = 400
-        lod_dist2 = 450
-    }
-    {
-        pos = (-6850.0, -368.0, 1010.0)
-        angles = (0.0, 1.0, 0.0)
-        name = m_holloway_cut_canoe_3
-        class = gameobject
-        type = Canoe
-        profile = Veh_canoe
-        locatable
-        RenderToViewport
-        suspenddistance = 0
-        lod_dist1 = 400
-        lod_dist2 = 450
-    }
-    {
-        pos = (-7000.0, -371.0, 1500.0)
-        angles = (0.0, 1.5708, 0.0)
-        name = m_holloway_cut_keel
-        class = gameobject
-        type = keelboat
-        profile = Veh_KeelBoat
-        locatable
-        RenderToViewport
-        suspenddistance = 0
-        lod_dist1 = 400
-        lod_dist2 = 450
-    }
-    {
-        pos = (-6300.0, -368.0, 1450.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_river_1
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 205 ]
-    }
-    {
-        pos = (-6350.0, -368.0, 2100.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_river_2
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 206 ]
-    }
-    {
-        pos = (-6700.0, -368.0, 3000.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_river_3
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-    }
-    {
-        pos = (-6420.0, -429.0, 515.0)
-        angles = (0.0, -1.5708, 0.0)
-        name = m_holloway_cut_sled
-        class = gameobject
-        type = Canoe
-        profile = Veh_canoe
-        locatable
-        RenderToViewport
-        suspenddistance = 0
-        lod_dist1 = 400
-        lod_dist2 = 450
-    }
-    {
-        pos = (-6900.0, -429.0, 500.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_road_1
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 209 ]
-    }
-    {
-        pos = (-7300.0, -429.0, 500.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_road_2
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 210 ]
-    }
-    {
-        pos = (-7800.0, -429.0, 500.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_road_3
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 211 ]
-    }
-    {
-        pos = (-8600.0, -429.0, 500.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_holloway_cut_road_4
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-    }
-    {
-        cell_id = 1425
-        pos = (48000.0, -703.0, -29330.0)
+        cell_id = 10653
+        pos = (50150.0, -1046.0, -27385.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_1
         class = pedestrian
@@ -2696,8 +2320,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 1425
-        pos = (48075.0, -715.0, -29330.0)
+        cell_id = 10704
+        pos = (50065.0, -1073.0, -27810.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_2
         class = pedestrian
@@ -2711,8 +2335,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 1425
-        pos = (48150.0, -725.0, -29330.0)
+        cell_id = 10654
+        pos = (49980.0, -1059.0, -27385.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_3
         class = pedestrian
@@ -2726,8 +2350,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 1425
-        pos = (48225.0, -735.0, -29330.0)
+        cell_id = 10648
+        pos = (49980.0, -1067.0, -27470.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_4
         class = pedestrian
@@ -2741,8 +2365,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 1425
-        pos = (48300.0, -744.0, -29330.0)
+        cell_id = 10654
+        pos = (49895.0, -1066.0, -27385.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_5
         class = pedestrian
@@ -2756,8 +2380,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 1425
-        pos = (48375.0, -755.0, -29330.0)
+        cell_id = 10653
+        pos = (49895.0, -1074.0, -27470.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_6
         class = pedestrian
@@ -2771,8 +2395,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 1425
-        pos = (48000.0, -704.0, -29240.0)
+        cell_id = 10654
+        pos = (49810.0, -1081.0, -27385.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_7
         class = pedestrian
@@ -2786,8 +2410,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 1425
-        pos = (48075.0, -714.0, -29240.0)
+        cell_id = 10653
+        pos = (49810.0, -1087.0, -27470.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_8
         class = pedestrian
@@ -2801,8 +2425,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 1425
-        pos = (48150.0, -724.0, -29240.0)
+        cell_id = 10694
+        pos = (49810.0, -1072.0, -27215.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_9
         class = pedestrian
@@ -2816,8 +2440,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 1425
-        pos = (48225.0, -735.0, -29240.0)
+        cell_id = 10694
+        pos = (49810.0, -1077.0, -27300.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_10
         class = pedestrian
@@ -2831,8 +2455,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 1425
-        pos = (48300.0, -744.0, -29240.0)
+        cell_id = 10654
+        pos = (49725.0, -1096.0, -27385.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_11
         class = pedestrian
@@ -2846,8 +2470,8 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 1425
-        pos = (48375.0, -753.0, -29240.0)
+        cell_id = 10646
+        pos = (49725.0, -1101.0, -27470.0)
         angles = (0.0, -1.5708, 0.0)
         name = m_holloway_foot_12
         class = pedestrian
@@ -2864,6 +2488,595 @@ nodes = [
         pos = (47930.0, -708.44, -29200.0)
         angles = (0.0, 1.5708, 0.0)
         name = m_holloway_away_start
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+    }
+    {
+        cell_id = 9303
+        pos = (50990.0, -1024.8, -26584.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_1
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 196 ]
+    }
+    {
+        cell_id = 10621
+        pos = (50418.0, -995.0, -26947.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_2
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 197 ]
+    }
+    {
+        cell_id = 10658
+        pos = (49927.0, -1090.1, -27189.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_3
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 198 ]
+    }
+    {
+        cell_id = 10653
+        pos = (49851.0, -1077.3, -27423.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_4
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 199 ]
+    }
+    {
+        cell_id = 10629
+        pos = (50200.0, -1057.1, -27480.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_5
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 200 ]
+    }
+    {
+        cell_id = 10704
+        pos = (50190.0, -1084.9, -27804.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_6
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 201 ]
+    }
+    {
+        cell_id = 10665
+        pos = (50474.0, -1078.0, -27850.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_7
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 202 ]
+    }
+    {
+        cell_id = 10670
+        pos = (50650.0, -1086.1, -28250.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_8
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 203 ]
+    }
+    {
+        cell_id = 10688
+        pos = (50600.0, -1136.2, -28640.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_9
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 204 ]
+    }
+    {
+        cell_id = 10627
+        pos = (50500.0, -1171.9, -28973.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_10
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 205 ]
+    }
+    {
+        cell_id = 1694
+        pos = (50118.0, -1121.9, -29149.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_11
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 206 ]
+    }
+    {
+        cell_id = 1685
+        pos = (49926.0, -1023.9, -29365.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_12
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 207 ]
+    }
+    {
+        cell_id = 1728
+        pos = (49565.0, -953.1, -29340.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_13
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 208 ]
+    }
+    {
+        cell_id = 1423
+        pos = (49278.0, -903.2, -29250.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_14
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 209 ]
+    }
+    {
+        cell_id = 1424
+        pos = (48827.0, -812.6, -29330.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_15
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 210 ]
+    }
+    {
+        cell_id = 1432
+        pos = (48400.0, -755.9, -29300.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_16
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 211 ]
+    }
+    {
+        cell_id = 1425
+        pos = (47875.0, -680.4, -29353.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_road_far_17
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 84 ]
+    }
+    {
+        cell_id = 2566
+        pos = (21060.0, -1062.2, -44870.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_at_shore
+        class = restart
+        type = player1
+        createdatstart
+        restartname = "P1: Restart"
+        restart_types = [ player1 multiplayer horse ]
+    }
+    {
+        cell_id = 7782
+        pos = (20920.0, -1075.6, -44313.0)
+        angles = (0.0, 2.3562, 0.0)
+        name = m_holloway_cut_spot_1
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+    }
+    {
+        cell_id = 2566
+        pos = (20863.4, -1076.4, -44426.1)
+        angles = (0.0, -2.3562, 0.0)
+        name = m_holloway_cut_spot_2
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+    }
+    {
+        cell_id = 2638
+        pos = (21096.8, -1066.6, -44164.5)
+        angles = (0.0, 2.3562, 0.0)
+        name = m_holloway_cut_spot_3
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+    }
+    {
+        cell_id = 2566
+        pos = (20856.4, -1075.8, -44574.6)
+        angles = (0.0, -0.7854, 0.0)
+        name = m_holloway_cut_rider_1
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 2566
+        pos = (20856.4, -1075.8, -44574.6)
+        angles = (0.0, -0.7854, 0.0)
+        name = m_holloway_cut_horse_1
+        class = pedestrian
+        type = Horse_01
+        profile = Ped_Horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 2566
+        pos = (20930.6, -1074.4, -44500.4)
+        angles = (0.0, -0.7854, 0.0)
+        name = m_holloway_cut_rider_2
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 2566
+        pos = (20930.6, -1074.4, -44500.4)
+        angles = (0.0, -0.7854, 0.0)
+        name = m_holloway_cut_horse_2
+        class = pedestrian
+        type = Horse_01
+        profile = Ped_Horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 7782
+        pos = (21004.9, -1073.1, -44426.1)
+        angles = (0.0, -0.7854, 0.0)
+        name = m_holloway_cut_rider_3
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 7782
+        pos = (21004.9, -1073.1, -44426.1)
+        angles = (0.0, -0.7854, 0.0)
+        name = m_holloway_cut_horse_3
+        class = pedestrian
+        type = Horse_01
+        profile = Ped_Horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 7781
+        pos = (21079.1, -1068.8, -44351.9)
+        angles = (0.0, -0.7854, 0.0)
+        name = m_holloway_cut_rider_4
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 7781
+        pos = (21079.1, -1068.8, -44351.9)
+        angles = (0.0, -0.7854, 0.0)
+        name = m_holloway_cut_horse_4
+        class = pedestrian
+        type = Horse_01
+        profile = Ped_Horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 2566
+        pos = (20739.7, -1082.9, -44585.2)
+        angles = (0.0, 0.7854, 0.0)
+        name = m_holloway_cut_man_1
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 2566
+        pos = (20718.5, -1085.5, -44655.9)
+        angles = (0.0, 0.7854, 0.0)
+        name = m_holloway_cut_man_2
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 2566
+        pos = (20644.2, -1088.5, -44553.4)
+        angles = (0.0, 0.7854, 0.0)
+        name = m_holloway_cut_man_3
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 2566
+        pos = (20651.3, -1090.6, -44680.7)
+        angles = (0.0, 0.7854, 0.0)
+        name = m_holloway_cut_rower_1
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 2566
+        pos = (20630.1, -1092.7, -44701.9)
+        angles = (0.0, 0.7854, 0.0)
+        name = m_holloway_cut_rower_2
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 2566
+        pos = (20608.9, -1094.7, -44723.1)
+        angles = (0.0, 0.7854, 0.0)
+        name = m_holloway_cut_rower_3
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        profile = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        pos = (20230.0, -1203.0, -44480.0)
+        angles = (0.0, -2.4, 0.0)
+        name = m_holloway_cut_canoe_1
+        class = gameobject
+        type = Canoe
+        profile = Veh_canoe
+        locatable
+        RenderToViewport
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 450
+    }
+    {
+        pos = (20470.0, -1203.0, -44290.0)
+        angles = (0.0, -2.3, 0.0)
+        name = m_holloway_cut_canoe_2
+        class = gameobject
+        type = Canoe
+        profile = Veh_canoe
+        locatable
+        RenderToViewport
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 450
+    }
+    {
+        pos = (20630.0, -1203.0, -44130.0)
+        angles = (0.0, -2.5, 0.0)
+        name = m_holloway_cut_canoe_3
+        class = gameobject
+        type = Canoe
+        profile = Veh_canoe
+        locatable
+        RenderToViewport
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 450
+    }
+    {
+        pos = (19500.0, -1203.0, -45250.0)
+        angles = (0.0, -1.8, 0.0)
+        name = m_holloway_cut_keel
+        class = gameobject
+        type = keelboat
+        profile = Veh_KeelBoat
+        locatable
+        RenderToViewport
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 450
+    }
+    {
+        pos = (20000.0, -1203.0, -44720.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_cut_river_1
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 235 ]
+    }
+    {
+        pos = (19650.0, -1203.0, -44850.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_cut_river_2
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 236 ]
+    }
+    {
+        pos = (18800.0, -1203.0, -44950.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_cut_river_3
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+    }
+    {
+        cell_id = 2584
+        pos = (21450.0, -1042.1, -44330.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_cut_road_1
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 238 ]
+    }
+    {
+        cell_id = 2587
+        pos = (21900.0, -1021.2, -44280.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_cut_road_2
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 239 ]
+    }
+    {
+        cell_id = 2625
+        pos = (22400.0, -1012.4, -44230.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_cut_road_3
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+        links = [ 240 ]
+    }
+    {
+        cell_id = 2625
+        pos = (22900.0, -1000.8, -43950.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_holloway_cut_road_4
         class = waypoint
         type = #"Default"
         createdatstart

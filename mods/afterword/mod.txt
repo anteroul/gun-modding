@@ -1,4 +1,4 @@
-Things to do after 100%: strangers with trouble of their own, out in the open. A hunter in the Badlands, Pat Denton in Dodge with word of a night train to rob, Fights-at-Dawn with an army at the gates of his fort, a drunk at Hecht Ranch who bets he can outshoot you, a mail rider the Kragen boys left for dead, a marshal at war with the moonshiners, and a gunsmith with new rifles.
+Things to do after 100%: strangers with trouble of their own, out in the open. A hunter in the Badlands, Pat Denton in Dodge with word of a night train to rob, Fights-at-Dawn with an army at the gates of his fort, a drunk at Hecht Ranch who bets he can outshoot you, a mail rider the Kragen boys left for dead, a marshal at war with the moonshiners, a map seller locked in an outhouse, and a gunsmith with new rifles.
 requires: custom-missions, buffalo-hunt, minigames, poker
 assets: m_s_master debug 0xf434b04f
 assets: m_s_master m_s_hb 0xa6f06fc0 0x22fe05a9
@@ -22,17 +22,18 @@ assets: m_s_master m_s_re2 0xe264ae17 0x81024def
 assets: m_s_master m_s_pex_shopkeep 0x9988bfd6
 assets: m_s_master m_s_bounty2 0x57983dfa
 assets: m_bad_debt m_s_pex_shopkeep 0x9988bfd6
-assets: m_bad_debt m_st 0xbc780ba1
+assets: m_bad_debt z_steamboat2 0x732b297f 0x7ea5c7f0 0x9b558262 0xa4eb0c21 0x75dc4db5 0x9d767eb2
 assets: m_fastest_gun m_s_bounty2 0x57983dfa
 assets: m_s_master m_whore 0xd3211254
 assets: m_wrong_man m_s_pex_shopkeep 0x9988bfd6
-assets: m_s_master m_st 0xbc780ba1
+assets: m_s_master z_dodge 0xf056794e 0x216e5030 0x68abdc3c 0x1df59c83 0xda3ac048 0x63eacd2d 0x5f738916
 assets: m_s_master m_intro 0x254101aa
-assets: m_preachers_bell m_st 0xbc780ba1
+assets: m_preachers_bell z_dodge 0xf056794e 0x216e5030 0x68abdc3c 0x1df59c83 0xda3ac048 0x63eacd2d 0x5f738916
 assets: m_preachers_bell m_whore 0xd3211254
 assets: m_neds_bottle m_intro 0x254101aa
 assets: m_s_master m_st 0xb0886742
 assets: m_empire_bank m_st 0xb0886742
+textures: m_empire_bank z_lvwest 0x0e38ed4a 0xeb479489 0xd21bd4eb 0x2fc5849d 0xca6856ac 0x532ea946 0xdce9b0d3
 assets: m_empire_bank m_s_pex_shopkeep 0x9988bfd6
 assets: m_empire_bank ea_outro 0x0ef69a64 0xef82e286:96
 assets: m_empire_bank m_s_bounty3 0x4ce95e82 0x2af78df7 0xd7b7566e 0x5e2347c8 0x956ff763 0xa86ae6db 0x129ee7a8 0xa46e6c3d 0xc089c0ea 0x0a3f580a
@@ -56,3 +57,9 @@ assets: m_last_stand m_cd 0xbbe4ce26 0x112abf2e 0x1ea1c2cd 0x3ffe936a 0x438e9e1f
 assets: m_last_stand m_af 0xa4c88c07 0xd7fa3835 0x64ab375c 0xe8a6970e 0x9004676f 0xf927a6d2 0x6e53146c 0x384bbe73 0x99054cbc 0x22cd0482 0x12adcc69 0x7708ef41 0xe5af7fef 0x86394da8 0xf04622a3 0xde82be50 0x83d11e4d 0xea6ada74 0x6bdecbe2 0xd499c451 0x9f52957a
 assets: m_last_stand m_km 0xbca771aa 0xf6658eae 0xbbe88d3c
 assets: m_last_stand m_s_hc 0x958f0b50
+assets: m_s_master z_dodge 0xa7e27dca 0xee37e99e 0x9b612ed5 0xd9df3ac4
+textures: m_s_master z_ranch 0x7318556a 0x6657a01e
+assets: m_outhouse z_dodge 0xf056794e 0xda3ac048 0xa7e27dca 0xee37e99e 0x9b612ed5 0xd9df3ac4
+assets: m_outhouse m_whore 0x12ba323d
+assets: m_outhouse m_ss 0x2d093c09
+textures: m_outhouse z_ranch 0x7318556a 0x6657a01e

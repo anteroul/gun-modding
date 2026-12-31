@@ -6,7 +6,7 @@ afterword_ned_early = 0
 
 // What's done is kept in the game's own saved flags. It uses numbers up to 123
 // and there are 256, so 200 and up are for this mod. Don't renumber them: saves
-// have them. A new heroinfo tag won't do instead: reading one that a save
+// have them. The challenges have 182 to 199. A new heroinfo tag won't do instead: reading one that a save
 // doesn't have crashes the game.
 AFTERWORD_HUNTER_DONE = 200
 AFTERWORD_HUNTER_MET = 201
@@ -38,6 +38,15 @@ AFTERWORD_SHINE_MET = 234
 AFTERWORD_NAME_DONE = 235
 AFTERWORD_STAND_DONE = 236
 AFTERWORD_STAND_MET = 237
+AFTERWORD_OUTHOUSE_DONE = 238
+AFTERWORD_OUTHOUSE_MET = 239
+// The challenge board: that Colton has read it, the prizes, and the best scores: 7 flags each, from the ones up.
+AFTERWORD_BOARD_MET = 182
+AFTERWORD_BEARS_DONE = 183
+AFTERWORD_HOLLISTER_DONE = 184
+AFTERWORD_SHOWDOWN_DONE = 185
+AFTERWORD_BEARS_BEST = 186
+AFTERWORD_HOLLISTER_BEST = 193
 // Nothing sets this yet: the last story mission will.
 AFTERWORD_FINALE_DONE = 230
 GUN_STORE_HENRY = 210
@@ -63,9 +72,9 @@ str_afterword_news_7 = "Then I have to warn Fights-at-Dawn."
 str_afterword_stand_1 = "The captain camps where the railroad forks."
 str_afterword_stand_2 = "He has a gun on a wagon. It never stops."
 str_afterword_stand_3 = "How many men with it?"
-str_afterword_stand_4 = "Few. He sent his riders out to find you."
+str_afterword_stand_4 = "Many. But every horse we have is saddled."
 str_afterword_stand_5 = "He came to burn my people. Now we come to him."
-str_afterword_stand_6 = "We go before the sun is up. Come."
+str_afterword_stand_6 = "We ride straight at him. Come."
 
 // The mail rider below Kragen's mountain.
 str_afterword_kragen_1 = "Hold up, mister. Don't go up that mountain."
@@ -108,6 +117,14 @@ str_afterword_bell_3 = "So can my son. He rode out, and never came back."
 str_afterword_bell_4 = "And if they come before he does?"
 str_afterword_bell_5 = "Then I'd be glad of the company. Until dark?"
 
+// The man in the outhouse, through the door.
+str_afterword_outhouse_1 = "Psst! Mister! Are they gone?"
+str_afterword_outhouse_2 = "Who?"
+str_afterword_outhouse_3 = "Two fellas. I sold them a map to Magruder's gold."
+str_afterword_outhouse_4 = "Is there any?"
+str_afterword_outhouse_5 = "So they keep asking. They went to get an axe."
+str_afterword_outhouse_6 = "Stay until they've calmed down? I'll pay you $20."
+
 // One Eye Bill at the Alhambra.
 str_afterword_ned_1 = "You're Ned White's boy. They call me Bill."
 str_afterword_ned_2 = "One Eye Bill. There was a price on you."
@@ -126,7 +143,7 @@ str_afterword_shine_6 = "And you want it to stop."
 str_afterword_shine_7 = "One of them sells it in the alley up the street. Bring him in."
 str_afterword_shine_8 = "Then find their stills, and blow them to kingdom come!"
 
-// Chavez behind the Empire bank.
+// Chavez, by the road below Empire.
 str_afterword_bank_1 = "Colton! Magruder is dead, but his money isn't."
 str_afterword_bank_2 = "Where is it?"
 str_afterword_bank_3 = "Right here in the Empire bank, in the safe."
@@ -172,6 +189,61 @@ missionlinks = #merge {
         award = [ { stat=Cash increment=20 } ]
         load_text = "The Kragen boys have dug in on the mountain above Piper Lake. They robbed the mail and left the rider for dead. Hardly a horse can make the climb, so it's on foot from here, all the way up to Joe Kragen."
     }
+    // The minigames, from the challenge board in Empire. target is what the prize is for,
+    // best the first of the flags with the best score.
+    afterword_bears = {
+        text = "BEAR HUNT"
+        name = "m_bears"
+        level = Level_WWW
+        ped = 20
+        next = m_s_master
+        start_zone = "Z_Hunt"
+        time = afternoon
+        force_restart
+        type = side
+        stranger
+        on_complete = afterword_challenge_complete
+        done = AFTERWORD_BEARS_DONE
+        best = AFTERWORD_BEARS_BEST
+        target = 15
+        award = [ { stat=Cash increment=25 } ]
+        load_text = "The grizzlies have come down into the mountain pass, and the Blackfeet have had to leave their camp to them. You have five minutes: kill as many as you can. They come out of the woods, up from the river and from between the tipis, and before long they come together."
+    }
+    afterword_hollister = {
+        text = "HOLLISTER'S DYNAMITE RUN"
+        name = "m_hollister"
+        level = Level_WWW
+        ped = 20
+        next = m_s_master
+        start_zone = "z_LVWest"
+        time = afternoon
+        force_restart
+        type = side
+        stranger
+        on_complete = afterword_challenge_complete
+        done = AFTERWORD_HOLLISTER_DONE
+        best = AFTERWORD_HOLLISTER_BEST
+        target = 15
+        award = [ { stat=Cash increment=25 } ]
+        load_text = "Hollister won't stay dead. He's come to Empire with dynamite strapped to his chest, and he means to take you with him. You have five minutes: kill him as many times as you can, and don't let him get close."
+    }
+    afterword_showdown = {
+        text = "SHOWDOWN IN DODGE"
+        name = "m_showdown"
+        level = Level_WWW
+        ped = 20
+        next = m_s_master
+        start_zone = "z_dodge"
+        tod = tod_manager_default_evening
+        sky = "evening_sky"
+        force_restart
+        type = side
+        stranger
+        on_complete = afterword_challenge_complete
+        done = AFTERWORD_SHOWDOWN_DONE
+        award = [ { stat=Cash increment=25 } ]
+        load_text = "The Red Hand gang has come back to Dodge, and they mean to burn what's left of it. Denton is short of deputies. He asked for one man who can shoot straight."
+    }
 }
 
 // The game's own script, which runs whenever free roam starts, plus the
@@ -206,10 +278,12 @@ script mastersidemissioninit
     spawnscriptlater afterword_duel_watch
     spawnscriptlater afterword_rope_watch
     spawnscriptlater afterword_bell_watch
+    spawnscriptlater afterword_outhouse_watch
     spawnscriptlater afterword_bank_watch
     spawnscriptlater afterword_shine_watch
     spawnscriptlater afterword_name_watch
     spawnscriptlater afterword_stand_watch
+    spawnscriptlater afterword_board_watch
     if (afterword_ned_early=1)
         SetGlobalFlag flag=AFTERWORD_FINALE_DONE
     endif
@@ -341,24 +415,83 @@ endscript
 script afterword_complete
     GetMissionName
     <link>=(missionlinks.<mission>)
-    SetGlobalFlag flag=STATE_MISSION_COMPLETE
     <done>=(<link>.done)
     <paid>=0
     if getGlobalFlag flag=<done>
         <paid>=1
     endif
     SetGlobalFlag flag=<done>
-    kill_start_key_binding
-    pausegame
-    root_window:settags awards_finished=false
     if (<paid>=1)
-        HUD_mission_success brief="YOU COMPLETED THE MISSION"
+        afterword_success brief="YOU COMPLETED THE MISSION"
     else
         if not GotParam award
             <award>=(<link>.award)
         endif
+        afterword_success award=<award> brief=(<link>.award_text)
+    endif
+endscript
+
+
+// The same for a challenge. There is a prize for reaching the target once, and a best
+// score to beat after that.
+script afterword_challenge_complete
+    GetMissionName
+    <link>=(missionlinks.<mission>)
+    <done>=(<link>.done)
+    <won>=1
+    <brief>="YOU COMPLETED THE CHALLENGE"
+    <descrip>=""
+    if StructureContains structure=<link> best
+        <kills>=(minigame_kills)
+        afterword_best_get first=(<link>.best)
+        if (<kills> > <best>)
+            FormatText textname=brief "NEW BEST: %k" k=<kills>
+            afterword_best_set first=(<link>.best) score=<kills>
+        else
+            FormatText textname=brief "YOU GOT %k. YOUR BEST IS %b" k=<kills> b=<best>
+        endif
+        if (<kills> < (<link>.target))
+            <won>=0
+            if not getGlobalFlag flag=<done>
+                FormatText textname=descrip "The prize is for %t." t=(<link>.target)
+            endif
+        endif
+    endif
+    if getGlobalFlag flag=<done>
+        <won>=0
+    endif
+    if (<won>=1)
+        SetGlobalFlag flag=<done>
+        afterword_success award=(<link>.award) brief=<brief> back=afterword_board_back
+    else
+        afterword_success brief=<brief> descrip=<descrip> back=afterword_board_back
+    endif
+endscript
+
+
+script afterword_success descrip=""
+    SetGlobalFlag flag=STATE_MISSION_COMPLETE
+    kill_start_key_binding
+    pausegame
+    root_window:settags awards_finished=false
+    if GotParam award
         AwardStats stats=<award>
-        HUD_mission_success stats=<award> brief=(<link>.award_text)
+        HUD_mission_success stats=<award> brief=<brief>
+    else
+        // The game's own only has its standard line when there is nothing to win.
+        HUD_close_objective
+        hide_screen_effects
+        HUD_fancy_message {
+            title="SUCCESS!"
+            dims=(640.0, 128.0)
+            brief=<brief>
+            descrip=<descrip>
+            buttons
+            show_success_icon
+        }
+        HUD_mission_success_button
+        SetScreenElementLock id=fancy_message_anchor on
+        SpawnScriptNow GUN_SFX_Mission_Completed
     endif
     begin
         root_window:getsingletag awards_finished
@@ -368,7 +501,55 @@ script afterword_complete
         wait 5 gameframes
     repeat
     restore_start_key_binding
+    if GotParam back
+        <back>
+    endif
     ExitSideMission
+endscript
+
+
+// A challenge ends at the board, wherever it was. This has to come before the way out:
+// the game crashes when it changes zones while free roam is loading.
+script afterword_board_back
+    fadetoblack on time=0 alpha=1.0
+    JumpToZone zone="z_LVWest" pos=(3700.0, -80.0, -2150.0)
+    wait 2 gameframes
+    hero:Teleport position=(3700.0, -80.0, -2150.0)
+endscript
+
+
+// A score of up to 127 in 7 flags, the ones first.
+script afterword_best_get
+    <best>=0
+    <bit>=1
+    <flag>=<first>
+    begin
+        if getGlobalFlag flag=<flag>
+            <best>=(<best> + <bit>)
+        endif
+        <bit>=(<bit> + <bit>)
+        <flag>=(<flag> + 1)
+    repeat 7
+    return best=<best>
+endscript
+
+
+script afterword_best_set
+    if (<score> > 127)
+        <score>=127
+    endif
+    <bit>=64
+    <flag>=(<first> + 6)
+    begin
+        if (<score> < <bit>)
+            UnSetGlobalFlag flag=<flag>
+        else
+            SetGlobalFlag flag=<flag>
+            <score>=(<score> - <bit>)
+        endif
+        <bit>=(<bit> / 2)
+        <flag>=(<flag> - 1)
+    repeat 7
 endscript
 
 
@@ -408,6 +589,13 @@ endscript
 script animload_afterword_beg LoadFunction=LoadAnim
     SetReferenceChecksum gun
     <LoadFunction> <...> name="anims\Missions\M_S_RE2\Ped_Male\M_S_RE2_Ped_Male_Beg.ska" descchecksum=M_S_RE2_Ped_Male_Beg
+endscript
+
+
+// Kicking a door in.
+script animload_afterword_kick LoadFunction=LoadAnim
+    SetReferenceChecksum gun
+    <LoadFunction> <...> name="anims\Missions/M_SS/Ped_RHG\M_SS_Ped_RHG_Kick.ska" descchecksum=M_SS_Ped_RHG_Kick
 endscript
 
 

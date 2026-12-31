@@ -163,7 +163,7 @@ nodes = [
     }
     {
         cell_id = 3556
-        pos = (4560.0, -80.0, -1300.0)
+        pos = (4540.0, -965.0, -1660.0)
         angles = (0.0, 0.0, 0.0)
         name = m_empire_bank_charge
         class = gameobject
@@ -541,7 +541,7 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        pos = (4560.0, -67.0, -1253.0)
+        pos = (4540.0, -964.0, -1617.0)
         angles = (0.0, 0.0, 0.0)
         name = m_empire_bank_safe
         class = levelgeometry
@@ -549,7 +549,7 @@ nodes = [
         createdatstart
     }
     {
-        pos = (4560.0, -67.0, -1253.0)
+        pos = (4540.0, -964.0, -1617.0)
         angles = (0.0, 0.0, 0.0)
         name = m_empire_bank_inside
         class = levelgeometry
@@ -557,7 +557,7 @@ nodes = [
         createdatstart
     }
     {
-        pos = (4560.0, -67.0, -1253.0)
+        pos = (4540.0, -964.0, -1617.0)
         angles = (0.0, 0.0, 0.0)
         name = m_empire_bank_door
         class = levelgeometry
@@ -565,7 +565,7 @@ nodes = [
         createdatstart
     }
     {
-        pos = (4560.0, -67.0, -1253.0)
+        pos = (4540.0, -964.0, -1617.0)
         angles = (0.0, 0.0, 0.0)
         name = m_empire_bank_front
         class = levelgeometry
@@ -573,9 +573,149 @@ nodes = [
         createdatstart
     }
     {
-        pos = (4560.0, -67.0, -1253.0)
+        pos = (4540.0, -964.0, -1617.0)
         angles = (0.0, 0.0, 0.0)
         name = m_empire_bank_dial
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        cell_id = 3556
+        pos = (4604.0, -65.0, -1650.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_down
+        class = gameobject
+        type = Ghost
+        createdatstart
+        AbsentInNetGames
+        RenderToViewport
+        model = "none"
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+    }
+    {
+        cell_id = 3556
+        pos = (4610.0, -950.0, -1965.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_up
+        class = gameobject
+        type = Ghost
+        createdatstart
+        AbsentInNetGames
+        RenderToViewport
+        model = "none"
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+    }
+    {
+        pos = (4540.0, -997.0, -1930.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_cellar
+        class = restart
+        type = player1
+        createdatstart
+        restartname = "P1: Restart"
+        restart_types = [ player1 multiplayer horse ]
+    }
+    {
+        pos = (4540.0, -101.0, -1690.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_empire_bank_hall_back
+        class = restart
+        type = player1
+        createdatstart
+        restartname = "P1: Restart"
+        restart_types = [ player1 multiplayer horse ]
+    }
+    {
+        pos = (10800.0, -335.0, -4900.0)
+        angles = (0.0, -2.2, 0.0)
+        name = m_empire_bank_out
+        class = restart
+        type = player1
+        createdatstart
+        restartname = "P1: Restart"
+        restart_types = [ player1 multiplayer horse ]
+    }
+    {
+        pos = (4540.0, -930.0, -1830.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_cellar_floor
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (4540.0, -930.0, -1830.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_cellar_walls
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (4540.0, -930.0, -1830.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_cellar_ceiling
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (4540.0, -930.0, -1830.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_cellar_steps
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (4540.0, -930.0, -1830.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_cellar_door
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (4540.0, -930.0, -1830.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_cellar_crates
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (4540.0, -930.0, -1830.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_cellar_barrels
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (4540.0, -930.0, -1830.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_cellar_lids
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (4540.0, -930.0, -1830.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_cellar_lamps
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (4622.0, -60.0, -1650.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_empire_bank_hall_door
         class = levelgeometry
         collisionmode = Geometry
         createdatstart

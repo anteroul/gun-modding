@@ -360,9 +360,13 @@ The offsets of a mesh's indices and vertices also count from there, and a
 12-byte header comes before the vertices. These have no bones: position, normal
 (3 f32 each), packed tangent, color and texture coordinates, 40 bytes.
 
-`.col` starts with u32s: version 10, number of objects, vertices, 0, faces with
-u8 indices, faces with u16 indices, vertices stored as u16, 3 zeros, 2 unknown
-(1 works). A bounding box follows at `0x30`, then the objects at `0x50`, 64
+In the low-detail folders a mesh is `0xac` bytes, without the field at `0x3c`, and
+a vertex is 36, without the tangent. Some stock scenes have a longer header: the
+u32 after the scene's `0xbabeface` says by how much.
+
+`.col` starts with u32s: version 10, number of objects, vertices, faces with u16
+indices, faces with u8 indices, vertices stored as floats, vertices stored as
+u16, 3 zeros, 2 unknown (1 works). A bounding box follows at `0x30`, then the objects at `0x50`, 64
 bytes each:
 
 | Offset | Type | Meaning |
@@ -379,8 +383,10 @@ bytes each:
 | 56 | u32 | first vertex |
 
 Then come all vertices, a brightness byte for each, and from the next multiple
-of 4 the faces: u16 flags, u16 terrain, 3 indices. With u8 indices a byte
-follows, for 8 bytes in all; with u16 it's 10. Last are the size of the trees in
+of 4 the faces: u16 flags (`mFD_...` in `skutils.q`; `0x2000` takes no bullet
+holes or scorch marks), u16 terrain, 3 indices. With u8 indices a byte
+follows, for 8 bytes in all; with u16 it's 10, and after all faces come as many
+bytes as there are of those. From the next multiple of 4 are the size of the trees in
 bytes, their 8-byte nodes and lists of u16 face numbers. A leaf is u16 3, u16
 number of faces, u32 first list entry; one leaf per object is enough.
 
@@ -449,7 +455,7 @@ up:
 | Offset | Type | Meaning |
 |---|---|---|
 | 0 | 3 f32 | position |
-| 12 | 4 u8 | bone weights |
+| 12 | 2 i16 | weights of the first two bones, `0x7fff` = 1.0; the third bone has the rest |
 | 16 | 4 u16 | bones |
 | 24 | u32 | normal, signed 11:11:10 bits |
 | 28 | u32 | probably the tangent, packed the same way |
@@ -468,6 +474,7 @@ table (u32 at 8). An entry is 40 bytes:
 | 16 | u8 | number of mip levels |
 | 17 | u8 | bits per pixel, for uncompressed textures |
 | 19 | u8 | 1 is DXT1, 5 is DXT5, 0 is uncompressed |
+| 24 | u32 | offset of its 20-byte header. The headers follow the table, and u32 12 of the file is their end |
 | 28 | u32 | offset of the palette, for 8 bits per pixel |
 | 36 | u32 | offset of the pixels |
 

@@ -158,11 +158,11 @@ m_s_master_NodeArray = #append [
         lod_dist1 = 250
         lod_dist2 = 350
     }
-    // Chavez behind the bank.
+    // Chavez by the road below Empire, where Jones waits with the cannon in Take Down Hoodoo.
     {
-        cell_id = 4049
-        pos = (4900.0, -113.8, -2250.0)
-        angles = (0.0, 0.0, 0.0)
+        cell_id = 4729
+        pos = (10694.8, -329.0, -4778.6)
+        angles = (0.0, -3.0499, 0.0)
         name = afterword_bank_ped
         class = pedestrian
         type = Ped_Chavez
@@ -173,20 +173,119 @@ m_s_master_NodeArray = #append [
         lod_dist1 = 250
         lod_dist2 = 350
     }
-    // The preacher in front of the meeting house.
+    // The preacher in front of the meeting house, facing the trail.
     {
         cell_id = 8661
         pos = (9350.0, -271.0, -11850.0)
-        angles = (0.0, 1.5708, 0.0)
+        angles = (0.0, -0.72, 0.0)
         name = afterword_bell_ped
         class = pedestrian
-        type = Ped_Stockman
+        type = Ped_GenericMale
         AbsentInNetGames
         skeletonname = gun
         profile = Ped_Preacher
         suspenddistance = 10000
         lod_dist1 = 250
         lod_dist2 = 350
+    }
+    // The challenge board in Empire. challenge_board.py makes it.
+    {
+        pos = (3700.0, -83.0, -2196.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_board_read
+        class = gameobject
+        type = Ghost
+        AbsentInNetGames
+        RenderToViewport
+        model = "none"
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+    }
+    {
+        pos = (3700.0, -83.0, -2214.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_board_wood
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (3700.0, -83.0, -2214.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_board_roof
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (3700.0, -83.0, -2214.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_board_posters
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    // In the outhouse at the mine. outhouse.py makes it.
+    {
+        cell_id = 2074
+        pos = (22510.0, -280.0, -22200.0)
+        angles = (0.0, 1.5708, 0.0)
+        name = afterword_outhouse_ped
+        class = pedestrian
+        type = Ped_GenericMale
+        AbsentInNetGames
+        skeletonname = gun
+        profile = Ped_Finch
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    // Nobody can be talked to through a wall: this is outside, in front of the door.
+    {
+        pos = (22545.0, -262.0, -22200.0)
+        angles = (0.0, 1.5708, 0.0)
+        name = afterword_outhouse_knock
+        class = gameobject
+        type = Ghost
+        AbsentInNetGames
+        RenderToViewport
+        model = "none"
+        suspenddistance = 0
+        lod_dist1 = 400
+        lod_dist2 = 401
+    }
+    {
+        pos = (22503.0, -289.0, -22200.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_outhouse_walls
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (22503.0, -289.0, -22200.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_outhouse_inside
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (22503.0, -289.0, -22200.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_outhouse_roof
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
+    }
+    {
+        pos = (22503.0, -289.0, -22200.0)
+        angles = (0.0, 0.0, 0.0)
+        name = afterword_outhouse_door
+        class = levelgeometry
+        collisionmode = Geometry
+        createdatstart
     }
     // Ned's old friend, at the other end of the Alhambra.
     {

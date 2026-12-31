@@ -11,9 +11,6 @@ m_hollister_checkpoints = {
         run = hollister_run
     }
 }
-hollister_time_limit = 300
-hollister_seconds = 0
-hollister_kills = 0
 hollister_blast_distance = 110
 hollister_peds = [ m_hollister_01 m_hollister_02 m_hollister_03 m_hollister_04 m_hollister_05 ]
 hollister_lines = [
@@ -90,26 +87,21 @@ endscript
 
 
 script hollister_clean_up
-    killspawnedscript name=hollister_clock
+    minigame_stop
     hollister_unstrap
-    if ScreenElementExists id=hollister_hud
-        DestroyScreenElement id=hollister_hud
-    endif
 endscript
 
 
 script hollister_run
     hollister_clean_up
-    change hollister_seconds=(hollister_time_limit)
-    change hollister_kills=0
-    hollister_make_hud
+    minigame_start
     StartMusicTrack track="music\vag\songs\BOSS_Hollister" loop
     cm_objective text=str_m_hollister_goal
     wait 2 seconds
-    spawnscriptlater hollister_clock
+    minigame_start_clock
     <index>=0
     begin
-        if (hollister_seconds < 1)
+        if (minigame_seconds < 1)
             break
         endif
         <ped>=(hollister_peds [ <index> ])
@@ -121,9 +113,9 @@ script hollister_run
             <index>=(<index> - 5)
         endif
     repeat
-    killspawnedscript name=hollister_clock
-    FormatText textname=result "TIME'S UP! HOLLISTER DIED %d TIMES" d=(hollister_kills)
-    if (hollister_kills=1)
+    killspawnedscript name=minigame_clock
+    FormatText textname=result "TIME'S UP! HOLLISTER DIED %d TIMES" d=(minigame_kills)
+    if (minigame_kills=1)
         <result>="TIME'S UP! HOLLISTER DIED ONCE"
     endif
     cm_objective text=<result> time=6
@@ -171,7 +163,7 @@ script hollister_attack
         if (<dist_atob> < hollister_blast_distance)
             break
         endif
-        if (hollister_seconds < 1)
+        if (minigame_seconds < 1)
             break
         endif
         wait 1 gameframe
@@ -179,11 +171,9 @@ script hollister_attack
     StopStream hollister_line
     hollister_unstrap
     if (<killed>=1)
-        change hollister_kills=(hollister_kills + 1)
-        hollister_show_kills
-        hollister_supplies
+        minigame_kill
     else
-        if (hollister_seconds > 0)
+        if (minigame_seconds > 0)
             cm_objective text=str_m_hollister_close time=2
         endif
     endif
@@ -229,108 +219,4 @@ script hollister_unstrap
         endif
         <index>=(<index> + 1)
     repeat <array_size>
-endscript
-
-
-// Ammunition for every kill, whiskey for every fifth.
-script hollister_supplies
-    GetArraySize CarriedWeaponTypeList
-    <index>=0
-    begin
-        hero:AddAmmo WeaponType=(CarriedWeaponTypeList [ <index> ]) amount=10
-        <index>=(<index> + 1)
-    repeat <array_size>
-    <left>=(hollister_kills)
-    begin
-        if (<left> < 5)
-            break
-        endif
-        <left>=(<left> - 5)
-    repeat
-    if (<left>=0)
-        hero:canteen_fill
-        cm_objective text=str_m_hollister_flask time=2
-    endif
-endscript
-
-
-script hollister_make_hud
-    SetScreenElementLock id=player1_panel_container off
-    CreateScreenElement {
-        id=hollister_hud
-        type=ContainerElement
-        parent=player1_panel_container
-        pos=(30.0, 110.0)
-        just=[ left top ]
-    }
-    CreateScreenElement {
-        id=hollister_hud_time
-        type=textelement
-        parent=hollister_hud
-        pos=(0.0, 0.0)
-        just=[ left top ]
-        scale=(1.5, 1.7)
-        rgba=(hud_color.mission_meter_text)
-        font=small
-        text=""
-        shadow
-        shadow_rgba=(hud_color.gun_barrel)
-        shadow_offs=(1.0, 1.0)
-    }
-    CreateScreenElement {
-        id=hollister_hud_kills
-        type=textelement
-        parent=hollister_hud
-        pos=(0.0, 30.0)
-        just=[ left top ]
-        scale=(1.0, 1.15)
-        rgba=(hud_color.mission_meter_text)
-        font=small
-        text=""
-        shadow
-        shadow_rgba=(hud_color.gun_barrel)
-        shadow_offs=(1.0, 1.0)
-    }
-    hollister_show_time
-    hollister_show_kills
-endscript
-
-
-script hollister_show_kills
-    FormatText textname=text "KILLS: %d" d=(hollister_kills)
-    SetScreenElementProps id=hollister_hud_kills text=<text>
-endscript
-
-
-script hollister_show_time
-    <minutes>=0
-    <seconds>=(hollister_seconds)
-    begin
-        if (<seconds> < 60)
-            break
-        endif
-        <minutes>=(<minutes> + 1)
-        <seconds>=(<seconds> - 60)
-    repeat
-    <zero>=""
-    if (<seconds> < 10)
-        <zero>="0"
-    endif
-    FormatText textname=text "%m:%z%s" m=<minutes> z=<zero> s=<seconds>
-    SetScreenElementProps id=hollister_hud_time text=<text>
-    if (hollister_seconds < 11)
-        DoScreenElementMorph id=hollister_hud_time rgba=(player_health_hurt)
-    endif
-endscript
-
-
-script hollister_clock
-    begin
-        wait 1 seconds
-        change hollister_seconds=(hollister_seconds - 1)
-        hollister_show_time
-        if (hollister_seconds < 1)
-            break
-        endif
-    repeat
 endscript

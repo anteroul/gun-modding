@@ -1,6 +1,13 @@
-// The Empire Bank: Soapy keeps the teller busy while Colton opens the safe, then out
-// through the guards and out of town with Chavez.
+// The Empire Bank: into town, Soapy keeps the teller busy while Colton opens the safe in the
+// cellar, then out through the guards and out of town with Chavez.
 m_empire_bank_checkpoints = {
+    town = {
+        checkpoint
+        text = str_m_empire_bank_town
+        restartnode = m_empire_bank_out
+        zone = "z_lveast"
+        run = empire_bank_town
+    }
     inside = {
         checkpoint
         text = str_m_empire_bank_inside
@@ -45,6 +52,17 @@ script m_empire_bank_DEINIT
 endscript
 
 
+// From the place where Chavez waits, below the town.
+script empire_bank_town
+    afterword_saddle_up
+    SetMapArrowTarget node=m_empire_bank_start
+    MapArrowShow
+    cm_objective text=str_m_empire_bank_town_goal
+    empire_bank_reach node=m_empire_bank_start near=250
+    MapArrowHide
+endscript
+
+
 script empire_bank_inside
     Forced_create name=m_empire_bank_soapy
     Forced_create name=m_empire_bank_teller
@@ -66,8 +84,12 @@ script empire_bank_inside
     afterword_say with=m_empire_bank_soapy who=m_empire_bank_teller empire_bank_shot text=str_m_empire_bank_say_2 words=7
     afterword_say end with=m_empire_bank_soapy who=m_empire_bank_soapy empire_bank_shot text=str_m_empire_bank_say_3 words=10
     empire_bank_talking who=m_empire_bank_soapy
-    SetMapArrowTarget node=m_empire_bank_charge
+    SetMapArrowTarget node=m_empire_bank_down
     cm_objective text=str_m_empire_bank_safe_goal
+    m_empire_bank_down:blockuntilaction action=str_m_empire_bank_go_down
+    MapArrowHide
+    empire_bank_steps to=m_empire_bank_cellar
+    cm_objective text=str_m_empire_bank_blow_goal
     m_empire_bank_charge:blockuntilaction action=str_m_empire_bank_plant
     cm_objective text=str_m_empire_bank_back_goal time=4
     m_empire_bank_teller:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_Male_Cower weight=1 } ] }
@@ -84,7 +106,9 @@ script empire_bank_inside
     StartMusicTrack track="music\vag\songs\C2FollowReed" loop
     cm_objective text=str_m_empire_bank_take_goal
     m_empire_bank_charge:blockuntilaction action=str_m_empire_bank_take
-    MapArrowHide
+    cm_objective text=str_m_empire_bank_up_goal
+    m_empire_bank_up:blockuntilaction action=str_m_empire_bank_go_up
+    empire_bank_steps to=m_empire_bank_hall_back
 endscript
 
 
@@ -168,6 +192,16 @@ script empire_bank_ride
     afterword_say with=m_empire_bank_soapy_end who=hero text=str_m_empire_bank_say_7 words=6
     afterword_say end with=m_empire_bank_soapy_end who=m_empire_bank_soapy_end text=str_m_empire_bank_say_8 words=8
     cm_complete
+endscript
+
+
+// Between the bank and its cellar.
+script empire_bank_steps
+    fadetoblack on time=0.4 alpha=1
+    wait 0.5 seconds
+    hero:Teleport node=<to> orient
+    wait 0.5 seconds
+    fadetoblack off time=0.5
 endscript
 
 

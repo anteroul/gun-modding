@@ -541,10 +541,10 @@ nodes = [
         links = [ 39 ]
     }
     {
-        cell_id = 8182
-        pos = (18592.0, -577.9, -8082.0)
+        cell_id = 768
+        pos = (18650.0, -611.1, -7250.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_01
+        name = m_last_stand_middle_01
         class = waypoint
         type = #"Default"
         createdatstart
@@ -553,10 +553,10 @@ nodes = [
         links = [ 46 ]
     }
     {
-        cell_id = 8182
-        pos = (18650.0, -589.7, -7750.0)
+        cell_id = 8572
+        pos = (18950.0, -612.1, -6950.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_02
+        name = m_last_stand_middle_02
         class = waypoint
         type = #"Default"
         createdatstart
@@ -565,10 +565,10 @@ nodes = [
         links = [ 47 ]
     }
     {
-        cell_id = 8183
-        pos = (18700.0, -611.8, -7300.0)
+        cell_id = 8572
+        pos = (19250.0, -615.2, -6550.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_03
+        name = m_last_stand_middle_03
         class = waypoint
         type = #"Default"
         createdatstart
@@ -577,10 +577,10 @@ nodes = [
         links = [ 48 ]
     }
     {
-        cell_id = 8572
-        pos = (18750.0, -610.3, -7000.0)
+        cell_id = 8634
+        pos = (18850.0, -602.9, -6380.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_04
+        name = m_last_stand_middle_04
         class = waypoint
         type = #"Default"
         createdatstart
@@ -589,10 +589,10 @@ nodes = [
         links = [ 49 ]
     }
     {
-        cell_id = 8572
-        pos = (19250.0, -616.4, -6900.0)
+        cell_id = 8610
+        pos = (18400.0, -578.6, -6420.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_05
+        name = m_last_stand_middle_05
         class = waypoint
         type = #"Default"
         createdatstart
@@ -601,22 +601,22 @@ nodes = [
         links = [ 50 ]
     }
     {
-        cell_id = 8572
-        pos = (19350.0, -616.5, -6450.0)
+        cell_id = 8610
+        pos = (18350.0, -585.8, -6750.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_06
+        name = m_last_stand_middle_06
         class = waypoint
         type = #"Default"
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 51 ]
+        links = [ 45 ]
     }
     {
-        cell_id = 8634
-        pos = (18950.0, -605.9, -6300.0)
+        cell_id = 4795
+        pos = (17750.0, -521.1, -6050.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_07
+        name = m_last_stand_upper_01
         class = waypoint
         type = #"Default"
         createdatstart
@@ -625,21 +625,22 @@ nodes = [
         links = [ 52 ]
     }
     {
-        cell_id = 8633
-        pos = (18600.0, -591.6, -6450.0)
+        cell_id = 3523
+        pos = (18250.0, -548.9, -5880.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_08
+        name = m_last_stand_upper_02
         class = waypoint
         type = #"Default"
         createdatstart
         RenderToViewport
         SelectRenderOnly
+        links = [ 53 ]
     }
     {
-        cell_id = 4727
-        pos = (17250.0, -455.3, -6300.0)
+        cell_id = 8614
+        pos = (18750.0, -585.0, -5820.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_west_01
+        name = m_last_stand_upper_03
         class = waypoint
         type = #"Default"
         createdatstart
@@ -648,10 +649,10 @@ nodes = [
         links = [ 54 ]
     }
     {
-        cell_id = 10613
-        pos = (17800.0, -528.1, -6500.0)
+        cell_id = 8634
+        pos = (19150.0, -608.2, -5980.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_west_02
+        name = m_last_stand_upper_04
         class = waypoint
         type = #"Default"
         createdatstart
@@ -660,10 +661,10 @@ nodes = [
         links = [ 55 ]
     }
     {
-        cell_id = 3523
-        pos = (18300.0, -579.4, -6700.0)
+        cell_id = 8634
+        pos = (18800.0, -582.9, -6300.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_west_03
+        name = m_last_stand_upper_05
         class = waypoint
         type = #"Default"
         createdatstart
@@ -672,158 +673,16 @@ nodes = [
         links = [ 56 ]
     }
     {
-        cell_id = 8572
-        pos = (18600.0, -608.4, -6950.0)
+        cell_id = 4781
+        pos = (18200.0, -565.5, -6350.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_west_04
+        name = m_last_stand_upper_06
         class = waypoint
         type = #"Default"
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 57 ]
-    }
-    {
-        cell_id = 8572
-        pos = (19200.0, -615.2, -6950.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_west_05
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 58 ]
-    }
-    {
-        cell_id = 8572
-        pos = (19300.0, -615.4, -6450.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_west_06
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 59 ]
-    }
-    {
-        cell_id = 8634
-        pos = (18900.0, -603.8, -6300.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_west_07
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 60 ]
-    }
-    {
-        cell_id = 8614
-        pos = (18500.0, -585.8, -6500.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_west_08
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-    }
-    {
-        cell_id = 8630
-        pos = (20200.0, -654.5, -6900.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_east_01
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 62 ]
-    }
-    {
-        cell_id = 8572
-        pos = (19800.0, -636.4, -6800.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_east_02
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 63 ]
-    }
-    {
-        cell_id = 8572
-        pos = (19350.0, -618.1, -6650.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_east_03
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 64 ]
-    }
-    {
-        cell_id = 8598
-        pos = (19000.0, -608.2, -6350.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_east_04
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 65 ]
-    }
-    {
-        cell_id = 8633
-        pos = (18600.0, -591.6, -6450.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_east_05
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 66 ]
-    }
-    {
-        cell_id = 8572
-        pos = (18600.0, -604.2, -6850.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_east_06
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 67 ]
-    }
-    {
-        cell_id = 8572
-        pos = (19050.0, -613.9, -6950.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_east_07
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        links = [ 68 ]
-    }
-    {
-        cell_id = 8572
-        pos = (19500.0, -620.9, -6700.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_from_east_08
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
+        links = [ 51 ]
     }
     {
         cell_id = 7020
@@ -835,7 +694,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 70 ]
+        links = [ 58 ]
     }
     {
         cell_id = 7021
@@ -847,7 +706,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 71 ]
+        links = [ 59 ]
     }
     {
         cell_id = 7022
@@ -859,7 +718,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 72 ]
+        links = [ 60 ]
     }
     {
         cell_id = 7018
@@ -871,7 +730,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 73 ]
+        links = [ 61 ]
     }
     {
         cell_id = 7014
@@ -883,7 +742,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 74 ]
+        links = [ 62 ]
     }
     {
         cell_id = 7012
@@ -895,7 +754,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 75 ]
+        links = [ 63 ]
     }
     {
         cell_id = 7013
@@ -907,7 +766,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 76 ]
+        links = [ 64 ]
     }
     {
         cell_id = 7144
@@ -919,7 +778,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 77 ]
+        links = [ 65 ]
     }
     {
         cell_id = 9768
@@ -931,7 +790,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 78 ]
+        links = [ 66 ]
     }
     {
         cell_id = 7152
@@ -943,7 +802,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 79 ]
+        links = [ 67 ]
     }
     {
         cell_id = 7154
@@ -955,7 +814,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 80 ]
+        links = [ 68 ]
     }
     {
         cell_id = 7156
@@ -967,7 +826,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 81 ]
+        links = [ 69 ]
     }
     {
         cell_id = 7157
@@ -979,7 +838,7 @@ nodes = [
         createdatstart
         RenderToViewport
         SelectRenderOnly
-        links = [ 82 ]
+        links = [ 70 ]
     }
     {
         cell_id = 7160
@@ -993,33 +852,13 @@ nodes = [
         SelectRenderOnly
     }
     {
-        cell_id = 10613
-        pos = (17500.0, -493.7, -6250.0)
-        angles = (0.0, 1.8399638195805972, 0.0)
+        cell_id = 8182
+        pos = (18620.0, -586.1, -7800.0)
+        angles = (0.0, 0.0, 0.0)
         name = m_last_stand_start
         class = restart
         type = player1
         createdatstart
-        restartname = "P1: Restart"
-        restart_types = [ player1 multiplayer horse ]
-    }
-    {
-        cell_id = 8572
-        pos = (18800.0, -597.1, -6720.0)
-        angles = (0.0, -2.997667204201577, 0.0)
-        name = m_last_stand_start_gun
-        class = restart
-        type = player1
-        restartname = "P1: Restart"
-        restart_types = [ player1 multiplayer horse ]
-    }
-    {
-        cell_id = 8572
-        pos = (18650.0, -608.5, -6900.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_start_stand
-        class = restart
-        type = player1
         restartname = "P1: Restart"
         restart_types = [ player1 multiplayer horse ]
     }
@@ -1082,658 +921,6 @@ nodes = [
         type = player1
         restartname = "P1: Restart"
         restart_types = [ player1 multiplayer horse ]
-    }
-    {
-        cell_id = 8610
-        pos = (18600.0, -553.0, -5310.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_talk_line
-        class = restart
-        type = player1
-        restartname = "P1: Restart"
-        restart_types = [ player1 multiplayer horse ]
-    }
-    {
-        cell_id = 8634
-        pos = (18800.0, -588.2, -6450.0)
-        angles = (0.0, -1.2, 0.0)
-        name = m_last_stand_guard_1
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8572
-        pos = (19150.0, -612.7, -6500.0)
-        angles = (0.0, 0.5, 0.0)
-        name = m_last_stand_guard_2
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8572
-        pos = (19100.0, -614.4, -6850.0)
-        angles = (0.0, 2.5, 0.0)
-        name = m_last_stand_guard_3
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8572
-        pos = (18700.0, -608.5, -6850.0)
-        angles = (0.0, -2.2, 0.0)
-        name = m_last_stand_guard_4
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8598
-        pos = (18950.0, -608.0, -6450.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_guard_5
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_MalitiaPistol
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 3524
-        pos = (17800.0, -484.3, -5350.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_woken_1
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 4782
-        pos = (17900.0, -500.2, -5500.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_woken_2
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 4793
-        pos = (17650.0, -474.5, -5400.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_woken_3
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_MalitiaPistol
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 4781
-        pos = (18050.0, -507.3, -5450.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_woken_4
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 4781
-        pos = (17950.0, -491.2, -5250.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_woken_5
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 3523
-        pos = (18150.0, -522.6, -5550.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_woken_6
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 3523
-        pos = (18250.0, -522.9, -5400.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_woken_7
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 4794
-        pos = (17500.0, -465.7, -5500.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_woken_8
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_MalitiaPistol
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8182
-        pos = (18550.0, -574.5, -8100.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_1
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8182
-        pos = (18550.0, -574.5, -8100.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_horse_1
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 8182
-        pos = (18551.0, -572.2, -8151.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_2
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8182
-        pos = (18551.0, -572.2, -8151.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_horse_2
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 9486
-        pos = (18473.0, -561.8, -8273.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_3
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 9486
-        pos = (18473.0, -561.8, -8273.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_horse_3
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 9486
-        pos = (18508.0, -565.8, -8232.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_4
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 9486
-        pos = (18508.0, -565.8, -8232.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_north_horse_4
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 4727
-        pos = (17250.0, -457.1, -6250.0)
-        angles = (0.0, 1.5707963267948966, 0.0)
-        name = m_last_stand_west_1
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 4727
-        pos = (17250.0, -457.1, -6250.0)
-        angles = (0.0, 1.5707963267948966, 0.0)
-        name = m_last_stand_west_horse_1
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 4719
-        pos = (17200.0, -445.5, -6400.0)
-        angles = (0.0, 1.5707963267948966, 0.0)
-        name = m_last_stand_west_2
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 4719
-        pos = (17200.0, -445.5, -6400.0)
-        angles = (0.0, 1.5707963267948966, 0.0)
-        name = m_last_stand_west_horse_2
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 10613
-        pos = (17250.0, -462.5, -6100.0)
-        angles = (0.0, 1.5707963267948966, 0.0)
-        name = m_last_stand_west_3
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 10613
-        pos = (17250.0, -462.5, -6100.0)
-        angles = (0.0, 1.5707963267948966, 0.0)
-        name = m_last_stand_west_horse_3
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 8630
-        pos = (20250.0, -653.8, -6900.0)
-        angles = (0.0, -1.5707963267948966, 0.0)
-        name = m_last_stand_east_1
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8630
-        pos = (20250.0, -653.8, -6900.0)
-        angles = (0.0, -1.5707963267948966, 0.0)
-        name = m_last_stand_east_horse_1
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 8630
-        pos = (20250.0, -658.5, -6750.0)
-        angles = (0.0, -1.5707963267948966, 0.0)
-        name = m_last_stand_east_2
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8630
-        pos = (20250.0, -658.5, -6750.0)
-        angles = (0.0, -1.5707963267948966, 0.0)
-        name = m_last_stand_east_horse_2
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 8630
-        pos = (20150.0, -653.5, -6650.0)
-        angles = (0.0, -1.5707963267948966, 0.0)
-        name = m_last_stand_east_3
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_Malitia
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8630
-        pos = (20150.0, -653.5, -6650.0)
-        angles = (0.0, -1.5707963267948966, 0.0)
-        name = m_last_stand_east_horse_3
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 8182
-        pos = (18550.0, -577.2, -8000.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_bomber_1
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Holloway_Bomber
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8182
-        pos = (18629.0, -581.3, -7979.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_bomber_2
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Holloway_Bomber
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 8630
-        pos = (20200.0, -655.9, -6550.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_bomber_3
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Holloway_Bomber
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 10613
-        pos = (17300.0, -470.8, -6050.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_bomber_4
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Holloway_Bomber
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 768
-        pos = (18720.0, -611.1, -7150.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_throw_1
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-    }
-    {
-        cell_id = 768
-        pos = (18850.0, -608.8, -7180.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_throw_2
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-    }
-    {
-        cell_id = 8572
-        pos = (19420.0, -619.2, -6620.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_throw_3
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-    }
-    {
-        cell_id = 8610
-        pos = (18480.0, -584.3, -6500.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_throw_4
-        class = waypoint
-        type = #"Default"
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-    }
-    {
-        cell_id = 8598
-        pos = (18735.0, -601.6, -6650.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_target
-        class = pedestrian
-        type = Ped_Rancher
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_NameTarget
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
     }
     {
         cell_id = 3523
@@ -2072,38 +1259,6 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 8612
-        pos = (18500.0, -541.9, -5080.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_coward
-        class = pedestrian
-        type = Ped_Magruder_Malitia
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Magruder_MalitiaPistol
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 4778
-        pos = (18500.0, -491.6, -4880.0)
-        angles = (0.0, 3.141592653589793, 0.0)
-        name = m_last_stand_captain_line
-        class = pedestrian
-        type = Ped_CalverySoldier01
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        skeletonname = gun
-        profile = Ped_Holloway
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
         cell_id = 8634
         pos = (18700.0, -598.2, -6500.0)
         angles = (0.0, 3.141592653589793, 0.0)
@@ -2213,8 +1368,8 @@ nodes = [
         lod_dist2 = 500
     }
     {
-        cell_id = 8610
-        pos = (18350.0, -588.4, -6800.0)
+        cell_id = 10943
+        pos = (18560.0, -600.2, -7560.0)
         angles = (0.0, 0.0, 0.0)
         name = m_last_stand_fad
         class = pedestrian
@@ -2229,8 +1384,23 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 8572
-        pos = (18950.0, -611.7, -6900.0)
+        cell_id = 10943
+        pos = (18560.0, -600.2, -7560.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_fad_horse
+        class = pedestrian
+        type = horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_Horse
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 10943
+        pos = (18680.0, -600.8, -7500.0)
         angles = (0.0, 0.0, 0.0)
         name = m_last_stand_mw
         class = pedestrian
@@ -2245,8 +1415,23 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 4795
-        pos = (18150.0, -570.5, -6750.0)
+        cell_id = 10943
+        pos = (18680.0, -600.8, -7500.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_mw_horse
+        class = pedestrian
+        type = horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_Horse
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 3519
+        pos = (17350.0, -398.5, -6750.0)
         angles = (0.0, 0.0, 0.0)
         name = m_last_stand_brave_1
         class = pedestrian
@@ -2261,8 +1446,23 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 10613
-        pos = (18250.0, -586.0, -6900.0)
+        cell_id = 3519
+        pos = (17350.0, -398.5, -6750.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_brave_1_horse
+        class = pedestrian
+        type = horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_Horse
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 3522
+        pos = (17470.0, -436.4, -6650.0)
         angles = (0.0, 0.0, 0.0)
         name = m_last_stand_brave_2
         class = pedestrian
@@ -2278,7 +1478,22 @@ nodes = [
     }
     {
         cell_id = 3522
-        pos = (18050.0, -539.0, -6900.0)
+        pos = (17470.0, -436.4, -6650.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_brave_2_horse
+        class = pedestrian
+        type = horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_Horse
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 3522
+        pos = (17300.0, -411.3, -6580.0)
         angles = (0.0, 0.0, 0.0)
         name = m_last_stand_brave_3
         class = pedestrian
@@ -2293,8 +1508,116 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 8572
-        pos = (19100.0, -614.1, -6800.0)
+        cell_id = 3522
+        pos = (17300.0, -411.3, -6580.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_brave_3_horse
+        class = pedestrian
+        type = horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_Horse
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 3522
+        pos = (17580.0, -454.2, -6760.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_brave_4
+        class = pedestrian
+        type = Ped_Blackfoot_1_Friendly
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_LastBlackfoot
+        Extra_Anims = animload_M_AF_Indian
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 3522
+        pos = (17580.0, -454.2, -6760.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_brave_4_horse
+        class = pedestrian
+        type = horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_Horse
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 4719
+        pos = (17420.0, -472.9, -6500.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_brave_5
+        class = pedestrian
+        type = Ped_Blackfoot_1_Friendly
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_LastBlackfoot
+        Extra_Anims = animload_M_AF_Indian
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 4719
+        pos = (17420.0, -472.9, -6500.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_brave_5_horse
+        class = pedestrian
+        type = horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_Horse
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 10943
+        pos = (18600.0, -611.2, -7350.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_brave_6
+        class = pedestrian
+        type = Ped_Blackfoot_1_Friendly
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_LastBlackfoot
+        Extra_Anims = animload_M_AF_Indian
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 10943
+        pos = (18600.0, -611.2, -7350.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_brave_6_horse
+        class = pedestrian
+        type = horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_Horse
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 8185
+        pos = (20350.0, -539.3, -7150.0)
         angles = (0.0, 0.0, 0.0)
         name = m_last_stand_apache_1
         class = pedestrian
@@ -2309,8 +1632,23 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 8572
-        pos = (19200.0, -615.2, -6950.0)
+        cell_id = 8185
+        pos = (20350.0, -539.3, -7150.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_apache_1_horse
+        class = pedestrian
+        type = horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_Horse
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 8185
+        pos = (20470.0, -578.2, -7000.0)
         angles = (0.0, 0.0, 0.0)
         name = m_last_stand_apache_2
         class = pedestrian
@@ -2325,8 +1663,23 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 8572
-        pos = (19000.0, -613.1, -7000.0)
+        cell_id = 8185
+        pos = (20470.0, -578.2, -7000.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_apache_2_horse
+        class = pedestrian
+        type = horse
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        profile = Ped_Horse
+        suspenddistance = 0
+        lod_dist1 = 260
+        lod_dist2 = 500
+    }
+    {
+        cell_id = 8185
+        pos = (20230.0, -582.1, -7000.0)
         angles = (0.0, 0.0, 0.0)
         name = m_last_stand_apache_3
         class = pedestrian
@@ -2341,26 +1694,10 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 3522
-        pos = (17350.0, -405.6, -6700.0)
+        cell_id = 8185
+        pos = (20230.0, -582.1, -7000.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_brave_rider_1
-        class = pedestrian
-        type = Ped_Blackfoot_1_Friendly
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_LastBlackfoot
-        Extra_Anims = animload_M_AF_Indian
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 3522
-        pos = (17350.0, -405.6, -6700.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_brave_horse_1
+        name = m_last_stand_apache_3_horse
         class = pedestrian
         type = horse
         AbsentInNetGames
@@ -2372,72 +1709,10 @@ nodes = [
         lod_dist2 = 500
     }
     {
-        cell_id = 3519
-        pos = (17450.0, -414.0, -6800.0)
+        cell_id = 8185
+        pos = (20600.0, -527.0, -7180.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_brave_rider_2
-        class = pedestrian
-        type = Ped_Blackfoot_1_Friendly
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_LastBlackfoot
-        Extra_Anims = animload_M_AF_Indian
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 3519
-        pos = (17450.0, -414.0, -6800.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_brave_horse_2
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 3522
-        pos = (17600.0, -453.1, -6700.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_brave_rider_3
-        class = pedestrian
-        type = Ped_Blackfoot_1_Friendly
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_LastBlackfoot
-        Extra_Anims = animload_M_AF_Indian
-        suspenddistance = 10000
-        lod_dist1 = 250
-        lod_dist2 = 350
-    }
-    {
-        cell_id = 3522
-        pos = (17600.0, -453.1, -6700.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_brave_horse_3
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 8572
-        pos = (19500.0, -621.4, -6800.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_apache_rider_1
+        name = m_last_stand_apache_4
         class = pedestrian
         type = Ped_Apache_1_Friendly
         AbsentInNetGames
@@ -2450,10 +1725,10 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 8572
-        pos = (19500.0, -621.4, -6800.0)
+        cell_id = 8185
+        pos = (20600.0, -527.0, -7180.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_apache_horse_1
+        name = m_last_stand_apache_4_horse
         class = pedestrian
         type = horse
         AbsentInNetGames
@@ -2465,10 +1740,10 @@ nodes = [
         lod_dist2 = 500
     }
     {
-        cell_id = 8572
-        pos = (19650.0, -629.4, -6750.0)
+        cell_id = 8630
+        pos = (20350.0, -662.9, -6850.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_apache_rider_2
+        name = m_last_stand_apache_5
         class = pedestrian
         type = Ped_Apache_1_Friendly
         AbsentInNetGames
@@ -2481,10 +1756,10 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 8572
-        pos = (19650.0, -629.4, -6750.0)
+        cell_id = 8630
+        pos = (20350.0, -662.9, -6850.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_apache_horse_2
+        name = m_last_stand_apache_5_horse
         class = pedestrian
         type = horse
         AbsentInNetGames
@@ -2496,10 +1771,10 @@ nodes = [
         lod_dist2 = 500
     }
     {
-        cell_id = 8572
-        pos = (19800.0, -635.8, -6850.0)
+        cell_id = 8183
+        pos = (18720.0, -611.9, -7300.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_apache_rider_3
+        name = m_last_stand_apache_6
         class = pedestrian
         type = Ped_Apache_1_Friendly
         AbsentInNetGames
@@ -2512,10 +1787,10 @@ nodes = [
         lod_dist2 = 350
     }
     {
-        cell_id = 8572
-        pos = (19800.0, -635.8, -6850.0)
+        cell_id = 8183
+        pos = (18720.0, -611.9, -7300.0)
         angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_apache_horse_3
+        name = m_last_stand_apache_6_horse
         class = pedestrian
         type = horse
         AbsentInNetGames
@@ -2571,81 +1846,6 @@ nodes = [
         type = player1
         restartname = "P1: Restart"
         restart_types = [ player1 multiplayer horse ]
-    }
-    {
-        cell_id = 8610
-        pos = (18400.0, -574.8, -6250.0)
-        angles = (0.0, 0.4, 0.0)
-        name = m_last_stand_dead_1
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 8634
-        pos = (18880.0, -602.0, -6230.0)
-        angles = (0.0, 1.4, 0.0)
-        name = m_last_stand_dead_2
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 3523
-        pos = (18230.0, -518.1, -5420.0)
-        angles = (0.0, 2.4, 0.0)
-        name = m_last_stand_dead_3
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 8610
-        pos = (18720.0, -565.3, -5400.0)
-        angles = (0.0, 3.4, 0.0)
-        name = m_last_stand_dead_4
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
-    }
-    {
-        cell_id = 4778
-        pos = (18480.0, -419.4, -4680.0)
-        angles = (0.0, 4.4, 0.0)
-        name = m_last_stand_dead_5
-        class = pedestrian
-        type = horse
-        AbsentInNetGames
-        RenderToViewport
-        SelectRenderOnly
-        profile = Ped_Horse
-        suspenddistance = 0
-        lod_dist1 = 260
-        lod_dist2 = 500
     }
     {
         cell_id = 3523
@@ -2960,318 +2160,6 @@ nodes = [
         action = ana_firing_standdodge
     }
     {
-        cell_id = 4794
-        pos = (18150.0, -565.2, -6650.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_one_1
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_one
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 3523
-        pos = (18350.0, -578.5, -6600.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_one_2
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_one
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8634
-        pos = (18550.0, -595.1, -6700.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_one_3
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_one
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8598
-        pos = (18800.0, -591.2, -6550.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_one_4
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_one
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8615
-        pos = (19000.0, -609.5, -6500.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_one_5
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_one
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8572
-        pos = (19150.0, -613.9, -6650.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_one_6
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_one
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 4793
-        pos = (18250.0, -580.8, -6800.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_one_7
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_one
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8572
-        pos = (19000.0, -612.3, -6850.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_one_8
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_one
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 3523
-        pos = (18200.0, -546.1, -5900.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_two_1
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_two
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 3523
-        pos = (18350.0, -555.1, -5850.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_two_2
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_two
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8610
-        pos = (18550.0, -561.0, -5900.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_two_3
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_two
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8614
-        pos = (18750.0, -586.1, -5850.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_two_4
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_two
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8633
-        pos = (18950.0, -600.1, -5900.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_two_5
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_two
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8634
-        pos = (19080.0, -606.5, -5950.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_two_6
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_two
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8610
-        pos = (18450.0, -570.0, -6000.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_two_7
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_two
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8633
-        pos = (18850.0, -596.7, -6000.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_two_8
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_two
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 3523
-        pos = (18050.0, -499.6, -5080.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_three_1
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_three
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 3523
-        pos = (18200.0, -512.1, -5050.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_three_2
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_three
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 3523
-        pos = (18350.0, -527.1, -5080.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_three_3
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_three
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8612
-        pos = (18550.0, -534.0, -5000.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_three_4
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_three
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8610
-        pos = (18700.0, -543.9, -5050.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_three_5
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_three
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8610
-        pos = (18850.0, -546.3, -5080.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_three_6
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_three
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 10039
-        pos = (18450.0, -537.2, -5120.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_three_7
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_three
-        action = ana_firing_standdodge
-    }
-    {
-        cell_id = 8610
-        pos = (18620.0, -554.0, -5130.0)
-        angles = (0.0, 0.0, 0.0)
-        name = m_last_stand_ally_three_8
-        class = areanode
-        type = combat
-        createdatstart
-        RenderToViewport
-        SelectRenderOnly
-        area = last_stand_ally_three
-        action = ana_firing_standdodge
-    }
-    {
         cell_id = 9791
         pos = (12250.0, 756.5, -18250.0)
         angles = (0.0, 3.141592653589793, 0.0)
@@ -3402,8 +2290,67 @@ nodes = [
         action = ana_firing_standdodge
     }
     {
-        cell_id = 8572
-        pos = (18950.0, -576.0, -6650.0)
+        cell_id = 10039
+        pos = (18460.0, -490.2, -4870.0)
+        angles = (0.0, 3.141592653589793, 0.0)
+        name = m_last_stand_gunner_1
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        skeletonname = gun
+        profile = Ped_Magruder_Malitia
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 10039
+        pos = (18380.0, -310.5, -4330.0)
+        angles = (0.0, 3.141592653589793, 0.0)
+        name = m_last_stand_gunner_2
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        skeletonname = gun
+        profile = Ped_Magruder_Malitia
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 4778
+        pos = (18560.0, -303.9, -4330.0)
+        angles = (0.0, 3.141592653589793, 0.0)
+        name = m_last_stand_gunner_3
+        class = pedestrian
+        type = Ped_Magruder_Malitia
+        AbsentInNetGames
+        RenderToViewport
+        SelectRenderOnly
+        skeletonname = gun
+        profile = Ped_Magruder_Malitia
+        suspenddistance = 10000
+        lod_dist1 = 250
+        lod_dist2 = 350
+    }
+    {
+        cell_id = 4778
+        pos = (18470.0, -485.9, -4860.0)
+        angles = (0.0, 0.0, 0.0)
+        name = m_last_stand_gun_side
+        class = waypoint
+        type = #"Default"
+        createdatstart
+        RenderToViewport
+        SelectRenderOnly
+    }
+    {
+        cell_id = 10039
+        pos = (18450.0, -481.0, -4950.0)
         angles = (0.0, 3.141592653589793, 0.0)
         name = m_last_stand_gun_area
         class = areanode
@@ -3413,11 +2360,11 @@ nodes = [
         SelectRenderOnly
         area = last_stand_gun_spot
         action = ANA_Firing_GatlingGun
-        links = [ 253 ]
+        links = [ 177 ]
     }
     {
-        cell_id = 8572
-        pos = (18950.0, -576.0, -6650.0)
+        cell_id = 10039
+        pos = (18450.0, -481.0, -4950.0)
         angles = (0.0, 3.141592653589793, 0.0)
         name = m_last_stand_gun
         class = gameobject
@@ -3433,8 +2380,8 @@ nodes = [
         lod_dist2 = 401
     }
     {
-        cell_id = 8572
-        pos = (18950.0, -610.3, -6730.0)
+        cell_id = 10039
+        pos = (18450.0, -536.7, -5040.0)
         angles = (0.0, 0.0, 0.0)
         name = m_last_stand_gun_use
         class = gameobject
@@ -3500,7 +2447,7 @@ nodes = [
         profile = Object_Dynamite_JS
     }
     {
-        pos = (18950.0, -613.0, -6650.0)
+        pos = (18450.0, -518.0, -4950.0)
         angles = (0.0, 0.0, 0.0)
         name = m_last_stand_wagon
         class = levelgeometry
@@ -3508,7 +2455,7 @@ nodes = [
         createdatstart
     }
     {
-        pos = (18950.0, -613.0, -6650.0)
+        pos = (18450.0, -518.0, -4950.0)
         angles = (0.0, 0.0, 0.0)
         name = m_last_stand_wheels
         class = levelgeometry

@@ -4,7 +4,7 @@ mission = {
     start_zone = "z_outskirts"
     // Go to the camp, wherever the mission is started from.
     force_restart
-    time = night
+    time = afternoon
     type = side
     next = m_s_master
     stranger
@@ -13,5 +13,5 @@ mission = {
     done = AFTERWORD_STAND_DONE
     award_text = "THE APACHES KEPT THE GUN FOR YOU"
     award = [ { stat=Cash increment=25 } ]
-    load_text = "Captain Holloway has made camp where the railroad forks north of Empire. He has a Gatling gun on a wagon, and most of his riders are out looking for Colton White. The Blackfeet and the Apaches are waiting for the sun. The gun has to go first."
+    load_text = "Captain Holloway has made camp where the railroad forks north of Empire. He has dug in on the slope, with a Gatling gun on a wagon. The Blackfeet and the Apaches have come with every horse they have, and they are waiting for Colton White."
 }

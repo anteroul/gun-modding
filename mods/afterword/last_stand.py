@@ -11,7 +11,7 @@ import moonshine_stills as stills
 from moonshine_stills import BOARDS, CANVAS, CRATE, DARK, GREY, PLANKS, SAIL, SOOT, WHEEL, Place
 
 # x, the ground, z, and the way it faces.
-WAGON = (18950, -613, -6650, 1.5)
+WAGON = (18450, -518, -4950, 1.5)
 # On their sides, across the slope.
 TURNED = {
     1: (18250, -567, -6130, 1.75),

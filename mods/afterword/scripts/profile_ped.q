@@ -76,7 +76,13 @@ Ped_LoanShark = {
     inventory = inventory_pistol
     stats = stats_debt
     faction = faction_generic_enemy
-    Appearance_Stockman
+    // A steamboat passenger's clothes, the flashiest there are.
+    ped_SteamBoatPsngrM_Head = { desc_id=Ped_SteamBoatPsngrM_Head01 }
+    ped_SteamBoatPsngrM_Hat = { desc_id=Ped_SteamBoatPsngrM_Hat01 }
+    ped_SteamBoatPsngrM_Hair = { desc_id=Ped_SteamBoatPsngrM_Hair04 }
+    ped_SteamBoatPsngrM_Vest = { desc_id=Ped_SteamBoatPsngrM_Vest04 }
+    ped_SteamBoatPsngrM_Jacket = { desc_id=Ped_SteamBoatPsngrM_Jacket06 }
+    ped_SteamBoatPsngrM_Pants = { desc_id=Ped_SteamBoatPsngrM_Pants01 }
     voice_profile_options = HoodooMenVoices
 }
 // The men in Fastest Gun.
@@ -152,14 +158,21 @@ Ped_WrongMansBrother = {
     Appearance_GenericMale_2
     voice_profile_options = GenericMaleVoices
 }
-// Rings the bell every evening.
+// Rings the bell every evening. One of Dodge's townsmen, all in dark clothes and
+// without the gun belt.
 Ped_Preacher = {
     human_friend_creation_params
     sex = male
     inventory = inventory_fist
     stats = stats_cheapvision
     faction = faction_generic_friend
-    Appearance_Stockman
+    ped_DodgeHeads = { desc_id=Ped_DodgeHead01 }
+    ped_DodgeJackets = { desc_id=Ped_DodgeJacket01 }
+    ped_DodgeLegs = { desc_id=Ped_DodgeLegs01 }
+    ped_DodgeHats = { desc_id=Ped_DodgeHat01 }
+    ped_DodgeShoes = { desc_id=ped_DodgeShoes }
+    ped_DodgeBeards = { desc_id=Ped_DodgeBeard01 }
+    ped_DodgeMustaches = { desc_id=Ped_DodgeMustaches01 }
     voice_profile_options = GenericMaleVoices
 }
 Ped_PreachersSon = {
@@ -169,6 +182,59 @@ Ped_PreachersSon = {
     stats = stats_cheapvision
     faction = faction_generic_friend
     Appearance_GenericMale_2
+    voice_profile_options = GenericMaleVoices
+}
+// Outhouse Trouble: the man who sells maps, another of Dodge's townsmen, and the ones who
+// bought them.
+Ped_Finch = {
+    human_friend_creation_params
+    sex = male
+    inventory = inventory_fist
+    stats = stats_cheapvision
+    faction = faction_generic_friend
+    ped_DodgeHeads = { desc_id=Ped_DodgeHead01 }
+    ped_DodgeJackets = { desc_id=Ped_DodgeJacket02 }
+    ped_DodgeLegs = { desc_id=Ped_DodgeLegs02 }
+    ped_DodgeHats = { desc_id=Ped_DodgeHat02 }
+    ped_DodgeShoes = { desc_id=ped_DodgeShoes }
+    ped_DodgeMustaches = { desc_id=Ped_DodgeMustaches02 }
+    voice_profile_options = GenericMaleVoices
+}
+Ped_MapBuyer = {
+    human_creation_params
+    sex = male
+    inventory = inventory_pistol
+    stats = stats_debt
+    faction = faction_generic_enemy
+    Appearance_Empire_Pistol
+    voice_profile_options = HoodooMenVoices
+}
+Ped_MapShotgun = {
+    human_creation_params
+    sex = male
+    inventory = inventory_shotgun
+    stats = stats_debt
+    faction = faction_generic_enemy
+    Appearance_Empire_Shotgun
+    voice_profile_options = HoodooMenVoices
+}
+Ped_MapMiner = {
+    human_creation_params
+    sex = male
+    inventory = inventory_pistol
+    stats = stats_debt
+    faction = faction_generic_enemy
+    Appearance_Prospector01
+    voice_profile_options = GenericMaleVoices
+}
+Ped_MapBig = {
+    human_creation_params
+    sex = male
+    inventory = inventory_shotgun
+    stats = stats_debt
+    faction = faction_generic_enemy
+    Appearance_Prospector01
+    scale = (1.25, 1.25, 1.25)
     voice_profile_options = GenericMaleVoices
 }
 // The bounty hunters in Ned's Bottle.

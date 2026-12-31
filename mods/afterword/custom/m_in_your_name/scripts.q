@@ -1,6 +1,7 @@
 // In Your Name, after Brush Fire in the PSP game: Seth's men hold a rancher's family, and
 // say they are Colton White's.
 m_in_your_name_checkpoints = {
+    hunt = { checkpoint text=str_m_in_your_name_hunt restartnode=m_in_your_name_start_poster zone="z_dodge" run=name_hunt }
     girls = { checkpoint text=str_m_in_your_name_girls restartnode=m_in_your_name_start zone="z_ranch" run=name_girls }
     house = { checkpoint text=str_m_in_your_name_house restartnode=m_in_your_name_start_house zone="z_ranch" run=name_house }
     ride = { checkpoint text=str_m_in_your_name_ride restartnode=m_in_your_name_start_tree zone="z_ranch" run=name_ride }
@@ -69,7 +70,7 @@ name_shot_boss = { lockto=world pos=(42660.0, -1262.0, -7780.0) quat=(-0.015010,
 name_shot_rancher = { lockto=world pos=(27425.0, -262.0, 95.0) quat=(-0.051295, -0.117344, 0.006069) fov=45.0 }
 name_shot_girl = { lockto=world pos=(27500.0, -262.0, 160.0) quat=(-0.059202, -0.301932, 0.018790) fov=45.0 }
 name_shot_colton = { lockto=world pos=(27585.0, -262.0, 235.0) quat=(-0.015252, 0.946685, -0.045321) fov=45.0 }
-name_shot_soldier = { lockto=world pos=(27530.0, -292.0, 575.0) quat=(-0.063562, -0.500005, 0.036831) fov=45.0 }
+name_shot_soldier = { lockto=world pos=(27508.0, -262.0, 548.0) quat=(-0.186673, -0.431646, 0.091801) fov=55.0 }
 name_shot_end = { lockto=world pos=(27535.0, -264.0, 690.0) quat=(-0.058122, 0.364804, -0.022824) fov=42.0 }
 name_shot_last = { lockto=world pos=(27585.0, -262.0, 730.0) quat=(-0.009725, 0.941970, -0.027392) fov=42.0 }
 name_shot_wide = { lockto=world pos=(27400.0, -245.0, 480.0) quat=(-0.098629, -0.367729, 0.039258) fov=60.0 }
@@ -78,7 +79,6 @@ script m_in_your_name_DEINIT
     custom_mission_deinit
     killspawnedscript id=name_scripts
     killspawnedscript name=pex_timer
-    name_no_double
     hide_mission_meter
     MapArrowHide
     EndMusicTrack
@@ -89,6 +89,30 @@ endscript
 script name_sunset
     Set_Current_Time time=evening
     TODManager_SetTempTOD { (tod_manager_default_afternoon) } transition_length=0
+endscript
+
+
+// --- The hunt for Colton White
+
+// From the poster to the ranch, as for any other bounty.
+script name_hunt
+    name_sunset
+    afterword_saddle_up
+    SetMapArrowTarget node=m_in_your_name_start
+    MapArrowShow
+    name_line who=hero name=str_m_in_your_name_colton text=str_m_in_your_name_say_0
+    spawnscriptlater name_goal_later params={ text=str_m_in_your_name_hunt_goal } id=name_scripts
+    GetNode m_in_your_name_start
+    <there>=(<node>.pos)
+    begin
+        GetDistance objecta=hero posb=<there>
+        if (<dist_atob> < 900)
+            break
+        endif
+        wait 10 gameframes
+    repeat
+    killspawnedscript id=name_scripts
+    MapArrowHide
 endscript
 
 
@@ -707,13 +731,23 @@ endscript
 
 
 // One of them is still alive, against the fence: the guard from the Night Train.
+// Under the soldier by the fence.
+script name_blood
+    m_in_your_name_soldier:obj_getposition
+    <drop>=(0.0, -200.0, 0.0)
+    SpawnTextureSplat size=74 start_pos=(<pos> + (-14.0, 32.0, 6.0)) end_pos=(<pos> + <drop>) BloodSplatter_Splat_Params lifetime=120
+    SpawnTextureSplat size=52 start_pos=(<pos> + (-34.0, 32.0, -12.0)) end_pos=(<pos> + (-34.0, 0.0, -12.0) + <drop>) BloodSplatter_Splat_Params lifetime=120
+    SpawnTextureSplat size=36 start_pos=(<pos> + (-26.0, 32.0, 30.0)) end_pos=(<pos> + (-26.0, 0.0, 30.0) + <drop>) BloodSplatter_Splat_Params lifetime=120
+endscript
+
+
 script name_end_scene
     fadetoblack on time=0.5 alpha=1
     wait 0.6 seconds
     name_off_horse
     name_gone peds=[ m_in_your_name_wife m_in_your_name_rancher ]
-    hero:Teleport node=m_in_your_name_after orient
-    hero:hide
+    // The real Colton: a double of him doesn't always show up.
+    hero:Teleport node=m_in_your_name_colton_end orient
     Forced_create name=m_in_your_name_soldier
     Forced_create name=m_in_your_name_girl_end
     wait 2 gameframes
@@ -722,23 +756,26 @@ script name_end_scene
     m_in_your_name_soldier:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Ped_male_streetsit_idle2 weight=1 } ] }
     m_in_your_name_girl_end:aiinfo_setinvincible
     m_in_your_name_girl_end:StandIdle
-    name_double node=m_in_your_name_colton_end
+    name_blood
     wait 0.5 seconds
     fadetoblack off time=0.5
     BlockWithSimpleCutscene start targetid=m_in_your_name_soldier name_shot_wide frames=120 dont_wait_for_stream donthideplayer
+    hero:hide
     name_say who=m_in_your_name_soldier name_shot_soldier text=str_m_in_your_name_say_train words=12
     name_say who=m_in_your_name_soldier name_shot_soldier text=str_m_in_your_name_say_17 words=7
-    name_say who=name_double name_shot_last text=str_m_in_your_name_say_18 words=2
+    name_say who=m_in_your_name_soldier name_shot_soldier text=str_m_in_your_name_say_18 words=3
     name_say who=m_in_your_name_soldier name_shot_soldier text=str_m_in_your_name_say_19 words=10
-    name_say who=name_double name_shot_last text=str_m_in_your_name_say_20 words=3
+    name_say who=m_in_your_name_soldier name_shot_soldier text=str_m_in_your_name_say_20 words=4
     name_say who=m_in_your_name_soldier name_shot_soldier text=str_m_in_your_name_say_21 words=8
     name_say who=m_in_your_name_girl_end name_shot_end text=str_m_in_your_name_say_22 words=3
     // He has no answer.
-    BlockWithSimpleCutscene end targetid=name_double name_shot_last frames=200 dont_wait_for_stream donthideplayer
+    hero:unhide
+    BlockWithSimpleCutscene targetid=hero name_shot_last frames=110 dont_wait_for_stream donthideplayer
+    name_say who=hero name_shot_last text=str_m_in_your_name_say_23 words=11
+    name_say end who=hero name_shot_last text=str_m_in_your_name_say_24 words=8
     fadetoblack on time=0.5 alpha=1
     wait 0.6 seconds
-    name_no_double
-    hero:unhide
+    hero:Teleport node=m_in_your_name_after orient
     skatercam0:aimcamera_reset
     fadetoblack off time=0.3 no_wait
 endscript
@@ -755,23 +792,6 @@ script name_say
         dont_wait_for_stream
         donthideplayer
     }
-endscript
-
-
-script name_double
-    name_no_double
-    createped ped=name_double profile=Ped_AfterwordColton
-    wait 1 gameframe
-    name_double:aiinfo_setinvincible
-    name_double:Teleport node=<node> orient
-    name_double:StandIdle
-endscript
-
-
-script name_no_double
-    if CompositeObjectExists name_double
-        name_double:die
-    endif
 endscript
 
 

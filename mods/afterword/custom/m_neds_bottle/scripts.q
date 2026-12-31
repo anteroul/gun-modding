@@ -76,11 +76,11 @@ script neds_bottle_fight
     wait 2 seconds
     neds_bottle_talk
     afterword_say start with=m_neds_bottle_bill who=m_neds_bottle_bill text=str_m_neds_bottle_say_6 words=9
-    afterword_say with=m_neds_bottle_bill who=hero text=str_m_neds_bottle_letter_1 words=6
-    afterword_say with=m_neds_bottle_bill who=hero text=str_m_neds_bottle_letter_2 words=7
-    afterword_say with=m_neds_bottle_bill who=hero text=str_m_neds_bottle_letter_3 words=5
+    afterword_say with=m_neds_bottle_bill who=hero text=str_m_neds_bottle_letter_1 words=7
+    afterword_say with=m_neds_bottle_bill who=hero text=str_m_neds_bottle_letter_2 words=8
+    afterword_say with=m_neds_bottle_bill who=hero text=str_m_neds_bottle_letter_3 words=7
     afterword_say with=m_neds_bottle_bill who=hero text=str_m_neds_bottle_letter_4 words=6
-    afterword_say end with=m_neds_bottle_bill who=m_neds_bottle_bill text=str_m_neds_bottle_say_7 words=10
+    afterword_say end with=m_neds_bottle_bill who=m_neds_bottle_bill text=str_m_neds_bottle_say_7 words=9
     cm_complete
 endscript
 

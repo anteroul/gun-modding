@@ -21,16 +21,15 @@ you've met them:
   men through the gate. The captain himself gets away. Don't let the gate
   fall. Each part has a checkpoint. It is played on Insane and pays $25.
 - **A wanted poster of Colton White** hangs on the bounty board in Dodge after that.
-  Read it to start In Your Name: Seth's men are holding a rancher's family at
+  Read it to start In Your Name, and ride after him: Seth's men are holding a rancher's family at
   Hecht Ranch and say they are Colton's. Free the daughters, keep the farmhouse
-  from burning, and get the rancher's wife off the rope and home. Seven parts
+  from burning, and get the rancher's wife off the rope and home. Eight parts
   with a checkpoint each, $25. It doesn't count as a bounty.
 - **Many Wounds** waits at the Apache village after that, with Fights-at-Dawn.
   They have found Captain Holloway's camp. Talk to him to start Holloway's Last
-  Stand: take the captain's Gatling gun before sunrise, hold it against his
-  riders, break his three lines with the Blackfeet and the Apaches, ride after
-  him up the mountain and fight him there alone. Eight parts with a checkpoint
-  each, $25.
+  Stand: ride against his three lines and his Gatling gun with the horsemen of
+  both tribes, take the gun, go after him up the mountain and fight him there
+  alone. Six parts with a checkpoint each, $25.
 - **The bottle shooter** is at the water trough by the windmill at Hecht Ranch,
   drunk, and missing ten bottles. Listen for the shots here too. He bets $5 that
   he can still beat you: most bottles wins, and a tie means another round. Then
@@ -44,7 +43,7 @@ you've met them:
 - **The rancher** waves you down by the railroad, east of the Badlands. A thief is
   riding off on his horse. Shoot the man and not the horse, then ride her back,
   for $10.
-- **The gambler** is on his knees outside Hoodoo's in Empire, after you have
+- **The gambler** sits crying outside Hoodoo's in Empire, after you have
   cleaned out the poker table there. The money was a loan shark's. Go with him to
   ask for more time, and keep him alive when the answer is no, for $20.
 - **The young gun** stands in front of the Alhambra in Dodge and wants a duel.
@@ -56,17 +55,26 @@ you've met them:
 - **The preacher** at the old house by the river below Empire rings his bell
   every evening, and raiders hear it. Protect him until dark, for $15. Look
   before you shoot at the last one.
-- **Chavez** hides behind the bank in Empire. Magruder's money is still in it.
-  Soapy keeps the teller busy, you blow open the safe, and the three of you
-  share. Three parts with a checkpoint each, $75.
+- **Chavez** waits by the road below Empire, where the rebels had their cannon. Magruder's money is still in
+  the bank. Soapy keeps the teller busy, you blow open the safe in the cellar, and
+  the three of you share. Four parts with a checkpoint each, $75.
 - **The federal marshal** at Empire's jail wants the moonshiners gone. Grab the one
   who sells it, drag him to the cell and make him talk. Then burn five stills with
   whiskey bombs, get out of a mine before it blows, and stop Irish. After the
   mission Moonshine in GUN Showdown. A checkpoint at every step, $75.
+- **The challenge board** stands in the town square of Empire, and is on the map
+  from the start. It has three minigames from `mods/minigames`, with your own
+  weapons: $25 for 15 bears in five minutes, $25 for 15 Hollisters in five
+  minutes, and $25 to run the Red Hand out of Dodge. Each pays once. The board
+  keeps your best scores, and you are back at it when a challenge is over.
+- **An outhouse** stands in the yard of Magruder's old mine; the east gate is open.
+  Jasper Finch has locked himself in. He sold a dozen men the same map to gold that isn't
+  there, and they are coming for him. Keep them off the door while he makes excuses
+  through it. Three parts with a checkpoint each, $20.
 - **One Eye Bill** will sit at the Alhambra in Dodge after the last story mission,
   with a bottle for Ned and a letter. That mission isn't made yet, so for now he
-  only comes when `afterword_ned_early` in `scripts/game/mission.q` is 1. The
-  letter gives away the story. $10.
+  only comes when `afterword_ned_early` in `scripts/game/mission.q` is 1.
+  $10.
 - **The gunsmith** stands outside his shop in Dodge, the one with the GUNSMITH
   sign. He sells two rifles and a third level of some upgrades:
 

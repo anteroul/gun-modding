@@ -9,7 +9,7 @@ m_holloway_checkpoints = {
         checkpoint
         text = str_m_holloway_title
         restartnode = m_holloway_at_shore
-        zone = "z_steamboat2"
+        zone = "z_steamboat"
         run = holloway_orders
     }
     riders = {
@@ -65,16 +65,17 @@ holloway_guards_all = [
 holloway_guard_peds = [
     m_holloway_guard_1 m_holloway_guard_2 m_holloway_guard_3 m_holloway_guard_4 m_holloway_guard_5 m_holloway_guard_6
 ]
+// No more than seven at a time: an eighth stops on the road for good.
 holloway_wave_2 = [
     m_holloway_foot_1 m_holloway_foot_2 m_holloway_foot_3 m_holloway_foot_4
-    m_holloway_foot_5 m_holloway_foot_6 m_holloway_foot_7 m_holloway_foot_8
+    m_holloway_foot_5 m_holloway_foot_6 m_holloway_foot_7
 ]
 holloway_wave_3 = [
     m_holloway_foot_9 m_holloway_foot_10 m_holloway_foot_11 m_holloway_foot_12
     m_holloway_foot_7 m_holloway_foot_8
 ]
 holloway_last_peds = [
-    m_holloway_guard_1 m_holloway_guard_2 m_holloway_guard_3 m_holloway_guard_4 m_holloway_guard_5 m_holloway_guard_6
+    m_holloway_rider_1 m_holloway_rider_2 m_holloway_rider_3 m_holloway_rider_4 m_holloway_rider_5 m_holloway_rider_6
     m_holloway_foot_9 m_holloway_foot_10 m_holloway_foot_11 m_holloway_foot_12
     m_holloway_foot_7 m_holloway_foot_8
 ]
@@ -163,48 +164,35 @@ holloway_keels = [
     }
 ]
 
-// What there is to see around the shore of that scene.
-holloway_shore_parts = [
-    Z_Steamboat2_MovingWorld_Distance03
-    Z_Steamboat2_MovingWorld_Reflection09
-    Z_Steamboat2_MovingWorld_RiverBank01
-    Z_Steamboat2_MovingWorld_RiverBank02
-    Z_Steamboat2_MovingWorld_RiverBank03
-    Z_Steamboat2_MovingWorld_RiverBank08
-    Z_Steamboat2_MovingWorld_RiverBank09
-    Z_Steamboat2_MovingWorld_RiverBank10
-    Z_Steamboat2_MovingWorld_SB_hunt
-    Z_Steamboat2_MovingWorld_dt_RiverPiece01
-    Z_Steamboat2_MovingWorld_dt_RiverPiece02
-    Z_Steamboat2_MovingWorld_dt_RiverPiece03
-    Z_Steamboat2_MovingWorld_dt_RiverPiece04
-    Z_Steamboat2_MovingWorld_dt_RiverPiece05
-    Z_Steamboat2_MovingWorld_dt_RiverPiece06
-    Z_Steamboat2_MovingWorld_dt_RiverPiece07
-    Z_Steamboat2_MovingWorld_dt_RiverPiece08
-    Z_Steamboat2_MovingWorld_dt_RiverPiece10
-    Z_Steamboat2_MovingWorld_dt_RiverPiece11
-    Z_Steamboat2_MovingWorld_dt_RiverPiece12
-    Z_Steamboat2_MovingWorld_dt_grassypatches01
-    Z_Steamboat2_MovingWorld_dt_rivBot
-    Z_Steamboat2_MovingWorld_dt_river04
-    Z_Steamboat2_MovingWorld_dt_river06
-    Z_Steamboat2_MovingWorld_dt_rivtop01
-    Z_Steamboat2_MovingWorld_shadow01
-]
-
-// Everyone but the captain in the scene of his orders. The first ten are people.
-holloway_cut_all = [
-    m_holloway_cut_rider_1 m_holloway_cut_rider_2 m_holloway_cut_rider_3 m_holloway_cut_rider_4
-    m_holloway_cut_man_1 m_holloway_cut_man_2 m_holloway_cut_man_3
-    m_holloway_cut_rower_1 m_holloway_cut_rower_2 m_holloway_cut_rower_3
-    m_holloway_cut_horse_1 m_holloway_cut_horse_2 m_holloway_cut_horse_3 m_holloway_cut_horse_4
-    m_holloway_cut_canoe_1 m_holloway_cut_canoe_2 m_holloway_cut_canoe_3 m_holloway_cut_keel m_holloway_cut_sled
+// Everyone but the captain in the scene of his orders.
+holloway_cut_riders = [
+    { ped=m_holloway_cut_rider_1 horse=m_holloway_cut_horse_1 }
+    { ped=m_holloway_cut_rider_2 horse=m_holloway_cut_horse_2 }
+    { ped=m_holloway_cut_rider_3 horse=m_holloway_cut_horse_3 }
+    { ped=m_holloway_cut_rider_4 horse=m_holloway_cut_horse_4 }
 ]
 holloway_cut_rowers = [ m_holloway_cut_rower_1 m_holloway_cut_rower_2 m_holloway_cut_rower_3 ]
+holloway_cut_men = [
+    m_holloway_cut_man_1 m_holloway_cut_man_2 m_holloway_cut_man_3
+    m_holloway_cut_rower_1 m_holloway_cut_rower_2 m_holloway_cut_rower_3
+]
+holloway_cut_boats = [ m_holloway_cut_canoe_1 m_holloway_cut_canoe_2 m_holloway_cut_canoe_3 m_holloway_cut_keel ]
 
 // In a canoe, whose bow is at z 100 or so.
 holloway_seats = [ (0.0, -15.0, 70.0) (0.0, -15.0, 0.0) (0.0, -15.0, -70.0) ]
+
+holloway_shot_wide0 = { lockto=world pos=(19873.5, -788.0, -44115.0) quat=(-0.060962, -0.812252, 0.086317) fov=55.0 }
+holloway_shot_wide1 = { lockto=world pos=(20248.2, -908.0, -44164.5) quat=(-0.046195, -0.828271, 0.069049) fov=55.0 }
+holloway_shot_captain = { lockto=world pos=(21011.9, -1024.0, -44341.3) quat=(-0.008224, 0.601365, -0.006190) fov=50.0 }
+holloway_shot_over = { lockto=world pos=(20891.7, -988.0, -44192.8) quat=(-0.014187, -0.981686, 0.081055) fov=50.0 }
+holloway_shot_man = { lockto=world pos=(20888.2, -998.0, -44351.9) quat=(0.001741, -0.991336, -0.013208) fov=45.0 }
+holloway_shot_back = { lockto=world pos=(20942.6, -1020.0, -44366.7) quat=(-0.016883, 0.205742, -0.003550) fov=50.0 }
+holloway_shot_riders = { lockto=world pos=(20796.3, -1053.0, -44295.3) quat=(0.047824, -0.860462, -0.082209) fov=55.0 }
+holloway_shot_boats = { lockto=world pos=(20888.2, -1008.0, -44316.5) quat=(-0.048725, 0.912474, -0.114032) fov=68.0 }
+holloway_shot_foot = { lockto=world pos=(20607.5, -1013.0, -44643.9) quat=(-0.033495, -0.405367, 0.014865) fov=50.0 }
+holloway_shot_close = { lockto=world pos=(20804.7, -1023.0, -44459.4) quat=(0.006577, -0.507112, -0.003870) fov=50.0 }
+holloway_shot_away = { lockto=world pos=(20790.0, -985.0, -44215.0) quat=(-0.025179, -0.749582, 0.028561) fov=55.0 }
+holloway_shot_row = { lockto=world pos=(20440.0, -1015.0, -44610.0) quat=(-0.070515, 0.835395, -0.110350) fov=55.0 }
 
 holloway_ride = {
     speed = 32
@@ -247,110 +235,113 @@ script m_holloway_DEINIT
 endscript
 
 
-// Holloway sends his men out, on a river bank far from the fort. Played with the
-// mission's own people. Returns, also when skipped, and the riders come next.
+// Holloway sends his men out from the river bank by the wrecked steamboat, far from the fort.
+// Played with the mission's own people. Returns, also when skipped, and the riders come next.
 script holloway_orders
     fadetoblack on time=0 alpha=1
     holloway_cover
     change disable_pedlife=1
     Set_Current_Time time=afternoon
-    holloway_shore
     Forced_create name=m_holloway_captain
     Forced_create name=m_holloway_captain_horse
     <index>=0
     begin
-        <man>=(holloway_cut_all [ <index> ])
-        Forced_create name=<man>
+        Forced_create name=(holloway_cut_boats [ <index> ])
         <index>=(<index> + 1)
-    repeat 19
+    repeat 4
     wait 2 gameframes
     m_holloway_captain:Teleport node=m_holloway_cut_spot_1 orient
     m_holloway_captain_horse:Teleport node=m_holloway_cut_spot_3 orient
     holloway_calm ped=m_holloway_captain
     <index>=0
     begin
-        holloway_calm ped=(holloway_cut_all [ <index> ])
+        <man>=(holloway_cut_men [ <index> ])
+        Forced_create name=<man>
+        wait 1 gameframe
+        holloway_calm ped=<man>
+        <man>:StandIdle
         <index>=(<index> + 1)
-    repeat 10
-    holloway_cut_saddle ped=m_holloway_cut_rider_1 horse=m_holloway_cut_horse_1
-    holloway_cut_saddle ped=m_holloway_cut_rider_2 horse=m_holloway_cut_horse_2
-    holloway_cut_saddle ped=m_holloway_cut_rider_3 horse=m_holloway_cut_horse_3
-    holloway_cut_saddle ped=m_holloway_cut_rider_4 horse=m_holloway_cut_horse_4
+    repeat 6
     <index>=0
     begin
-        holloway_seat ped=(holloway_cut_rowers [ <index> ]) boat=m_holloway_cut_canoe_1 seat=(holloway_seats [ <index> ])
+        <man>=(holloway_cut_riders [ <index> ])
+        holloway_mount ped=(<man>.ped) horse=(<man>.horse)
+        holloway_calm ped=(<man>.ped)
         <index>=(<index> + 1)
-    repeat 3
+    repeat 4
     holloway_speak
     wait 0.5 seconds
     StartMusicTrack track="music\vag\songs\LastBattle" loop
     fadetoblack on time=0 alpha=1
     DestroyScreenElement id=holloway_cover_black
     fadetoblack off time=1 no_wait
-    holloway_shot start frames=300 Controlscript=holloway_dolly params={ from={ lockto=world pos=(-6950.0, 60.0, 1550.0) quat=(-0.023289, -0.969951, 0.103076) fov=55.0 } to={ lockto=world pos=(-6720.0, -60.0, 1250.0) quat=(-0.016255, -0.977281, 0.081471) fov=55.0 } time=5.5 }
-    holloway_talk text=str_m_holloway_order_1 words=10 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
-    holloway_talk text=str_m_holloway_order_2 words=12 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
-    holloway_talk text=str_m_holloway_order_3 words=10 lockto=world pos=(-6285.0, -140.0, 775.0) quat=(-0.017912, 0.972712, -0.080314) fov=50.0
-    holloway_shot frames=24 lockto=world pos=(-6285.0, -140.0, 775.0) quat=(-0.017912, 0.972712, -0.080314) fov=50.0
-    holloway_talk text=str_m_holloway_order_4 words=5 lockto=world pos=(-6400.0, -150.0, 665.0) quat=(0.003446, 0.965882, 0.012869) fov=45.0
-    holloway_shot frames=24 lockto=world pos=(-6400.0, -150.0, 665.0) quat=(0.003446, 0.965882, 0.012869) fov=45.0
-    holloway_talk text=str_m_holloway_order_5 words=10 lockto=world pos=(-6372.0, -172.0, 616.0) quat=(-0.016956, -0.184357, 0.003181) fov=50.0
-    holloway_talk text=str_m_holloway_order_6 words=11 lockto=world pos=(-6425.0, -205.0, 770.0) quat=(0.012724, -0.986519, -0.094252) fov=55.0
+    holloway_shot start frames=300 Controlscript=holloway_dolly params={ from=holloway_shot_wide0 to=holloway_shot_wide1 time=5.5 }
+    holloway_talk text=str_m_holloway_order_1 words=10 holloway_shot_captain
+    holloway_talk text=str_m_holloway_order_2 words=12 holloway_shot_captain
+    holloway_talk text=str_m_holloway_order_3 words=10 holloway_shot_over
+    holloway_shot frames=24 holloway_shot_over
+    holloway_talk text=str_m_holloway_order_4 words=5 holloway_shot_man
+    holloway_shot frames=24 holloway_shot_man
+    holloway_talk text=str_m_holloway_order_5 words=11 holloway_shot_back
+    holloway_talk text=str_m_holloway_order_6 words=10 holloway_shot_riders
     m_holloway_captain:Teleport node=m_holloway_cut_spot_2 orient
-    holloway_shot frames=24 lockto=world pos=(-6375.0, -160.0, 690.0) quat=(-0.088654, 0.693811, -0.086706) fov=68.0
-    holloway_talk text=str_m_holloway_order_7 words=12 lockto=world pos=(-6375.0, -160.0, 690.0) quat=(-0.088654, 0.693811, -0.086706) fov=68.0
-    holloway_talk text=str_m_holloway_order_8 words=11 lockto=world pos=(-6805.0, -165.0, 657.0) quat=(-0.025257, -0.724061, 0.026551) fov=50.0
-    holloway_talk text=str_m_holloway_order_9 words=11 lockto=world pos=(-6535.0, -175.0, 648.0) quat=(0.004595, -0.798325, -0.006092) fov=50.0
+    holloway_shot frames=24 holloway_shot_boats
+    holloway_talk text=str_m_holloway_order_7 words=13 holloway_shot_boats
+    holloway_talk text=str_m_holloway_order_8 words=9 holloway_shot_foot
+    holloway_talk text=str_m_holloway_order_9 words=7 holloway_shot_close
     m_holloway_captain:Teleport node=m_holloway_cut_spot_1 orient
-    holloway_talk text=str_m_holloway_order_10 words=10 lockto=world pos=(-6305.0, -176.0, 585.0) quat=(-0.009967, 0.249860, -0.002572) fov=50.0
-    holloway_ride_out ped=m_holloway_cut_rider_1 horse=m_holloway_cut_horse_1 seat=(35.0, 200.0, 170.0)
-    holloway_ride_out ped=m_holloway_cut_rider_2 horse=m_holloway_cut_horse_2 seat=(-40.0, 200.0, 55.0)
-    holloway_ride_out ped=m_holloway_cut_rider_3 horse=m_holloway_cut_horse_3 seat=(40.0, 200.0, -65.0)
-    holloway_ride_out ped=m_holloway_cut_rider_4 horse=m_holloway_cut_horse_4 seat=(-35.0, 200.0, -180.0)
-    m_holloway_cut_sled:obj_spawnscriptlater holloway_sled
-    holloway_shot frames=180 lockto=world pos=(-6170.0, -145.0, 790.0) quat=(-0.028711, 0.864676, -0.049748) fov=55.0
-    m_holloway_cut_canoe_1:obj_spawnscriptlater holloway_row params={ way=m_holloway_cut_river_1 speed=14 }
-    holloway_shot frames=150 lockto=world pos=(-6290.0, -190.0, 735.0) quat=(-0.192336, 0.187842, -0.037538) fov=55.0
+    holloway_talk text=str_m_holloway_order_10 words=10 holloway_shot_captain
+    spawnscriptlater holloway_ride_out id=holloway_scripts
+    spawnscriptlater holloway_row_out id=holloway_scripts
+    holloway_shot frames=240 holloway_shot_away
+    holloway_shot frames=150 holloway_shot_row
     fadetoblack on time=0.8 alpha=1
-    holloway_shot end frames=60 lockto=world pos=(-6290.0, -190.0, 735.0) quat=(-0.192336, 0.187842, -0.037538) fov=55.0
+    holloway_shot end frames=60 holloway_shot_row
     fadetoblack on time=0 alpha=1
+    killspawnedscript id=holloway_scripts
     kill name=m_holloway_captain
     kill name=m_holloway_captain_horse
-    <index>=0
-    begin
-        kill name=(holloway_cut_all [ <index> ])
-        <index>=(<index> + 1)
-    repeat 19
-    // Back to the fort, for the rest of the mission.
+    kill prefix="m_holloway_cut_rider"
+    kill prefix="m_holloway_cut_horse"
+    kill prefix="m_holloway_cut_man"
+    kill prefix="m_holloway_cut_rower"
+    kill prefix="m_holloway_cut_canoe"
+    kill name=m_holloway_cut_keel
+    // To the fort, for the rest of the mission.
     JumpToZone zone="z_fort"
     hero:Teleport node=m_holloway_at_tower_1 orient
 endscript
 
 
-// The river of the steamboat massacre, far from the fort. Its banks are made to drift by, and
-// nobody can stand on them. So they are all lowered to the flat floor of the zone.
-script holloway_shore
-    kill prefix="Z_Steamboat2_boat"
-    Forced_create name=Z_Steamboat2_boat_Col_bottom
-    GetArraySize holloway_shore_parts
+// One after the other, the nearest to the way out first, or they ride into each other.
+script holloway_ride_out
+    <index>=3
+    begin
+        <man>=(holloway_cut_riders [ <index> ])
+        <ped>=(<man>.ped)
+        if IsAlive name=<ped>
+            <ped>:AI_GiveOrder name=Behavior_FollowPath params={ waypoint=m_holloway_cut_road_1 movement_desc=holloway_ride_away }
+        endif
+        <index>=(<index> - 1)
+        wait 0.35 seconds
+    repeat 4
+endscript
+
+
+// The rowers get in while the riders are in view, so that the canoe already moves when it
+// is seen: they always paddle.
+script holloway_row_out
+    wait 2.5 seconds
     <index>=0
     begin
-        <part>=(holloway_shore_parts [ <index> ])
-        Forced_create name=<part>
-        <index>=(<index> + 1)
-    repeat <array_size>
-    wait 2 gameframes
-    <index>=0
-    begin
-        <part>=(holloway_shore_parts [ <index> ])
-        if IsCreated <part>
-            <part>:obj_getposition
-            <part>:obj_setposition position=(<pos> + (0.0, -375.0, 0.0))
+        if IsAlive name=(holloway_cut_rowers [ <index> ])
+            holloway_seat ped=(holloway_cut_rowers [ <index> ]) boat=m_holloway_cut_canoe_1 seat=(holloway_seats [ <index> ])
         endif
         <index>=(<index> + 1)
-    repeat <array_size>
-    wait 2 gameframes
-    hero:Teleport node=m_holloway_at_shore orient
+    repeat 3
+    if IsCreated m_holloway_cut_canoe_1
+        m_holloway_cut_canoe_1:obj_spawnscriptlater holloway_row params={ way=m_holloway_cut_river_1 speed=10 }
+    endif
 endscript
 
 
@@ -367,25 +358,6 @@ holloway_captain_anims = [ { anim=Ped_Enemy_StandIdle01 weight=1 } { anim=Ped_Ma
 
 script holloway_speak
     m_holloway_captain:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=holloway_captain_anims }
-endscript
-
-
-// No way to find a path there. So they are locked to a sled below the ground, and gallop on
-// the spot.
-script holloway_ride_out
-    <horse>:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Horse_Gallop weight=1 } ] }
-    <ped>:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Gun_H_Gallop_FWD weight=1 } ] }
-    <horse>:navigation_pauseverticalmovement
-    <horse>:obj_locktoobject objectname=m_holloway_cut_sled <seat> angles=(0.0, 0.0, 0.0)
-endscript
-
-
-// Behavior_PlaceOnVehicle needs a way to the horse, too.
-script holloway_cut_saddle
-    <ped>:navigation_pauseverticalmovement
-    <ped>:navigation_settraversal
-    <ped>:obj_locktoobject objectname=<horse> (0.0, 0.0, 0.0) angles=(0.0, 0.0, 0.0)
-    <ped>:AI_GiveOrder name=Behavior_CustomAnimLoop params={ anims=[ { anim=Gun_H_StandIdle weight=1 } ] }
 endscript
 
 
@@ -406,13 +378,6 @@ script holloway_cover
         rgba=[ 0 0 0 128 ]
         z_priority=9999
     }
-endscript
-
-
-script holloway_sled
-    obj_setpathvelocity 34 fps
-    obj_setpathacceleration 60 fpsps
-    obj_followpath name=m_holloway_cut_road_1
 endscript
 
 
@@ -884,16 +849,17 @@ script holloway_last
     cm_objective text=str_m_holloway_goal_captain
     holloway_guards health=holloway_man_health
     holloway_mark group=holloway_guard_peds
-    BlockUntilDead deathlist=holloway_guard_peds
-    wait 1.5 seconds
+    // The next ones have a long way to come, so they leave before the last of these is dead.
+    holloway_until_left group=holloway_guard_peds left=2
     cm_objective text=str_m_holloway_goal_foot
     holloway_on_foot group=holloway_wave_2 health=holloway_man_health
     holloway_mark group=holloway_wave_2
+    // Dead to the last man: two of them come again.
     BlockUntilDead deathlist=holloway_wave_2
-    wait 1.5 seconds
+    BlockUntilDead deathlist=holloway_guard_peds
     // The last and the toughest: riders again, and shotguns behind them.
     cm_objective text=str_m_holloway_goal_best
-    holloway_guards health=holloway_best_health
+    holloway_far_riders health=holloway_best_health
     holloway_on_foot group=holloway_wave_3 health=holloway_best_health
     holloway_mark group=holloway_last_peds
     BlockUntilDead deathlist=holloway_last_peds
@@ -948,9 +914,9 @@ script holloway_parley
     holloway_shot who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims frames=24
     holloway_talk who=hero text=str_m_holloway_say_3 words=6
     holloway_shot who=hero frames=24
-    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_4 words=12
-    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_5 words=11
-    holloway_talk end who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_6 words=12
+    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_4 words=8
+    holloway_talk who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_5 words=7
+    holloway_talk end who=m_holloway_captain talk_anims=holloway_captain_anims idle_anims=holloway_captain_anims text=str_m_holloway_say_6 words=8
     // He can't mount in the middle of a scene: that crashes the game.
     fadetoblack on time=0 alpha=1
     m_holloway_captain_horse:Teleport node=m_holloway_away_start orient
@@ -990,8 +956,48 @@ script holloway_guards health=120
 endscript
 
 
-// Men who run in through the gate.
+// Six riders from the valley beyond the field, in through the gate.
+script holloway_far_riders
+    <index>=0
+    begin
+        <man>=(holloway_riders_all [ <index> ])
+        <ped>=(<man>.ped)
+        <horse>=(<man>.horse)
+        kill name=<ped>
+        kill name=<horse>
+        wait 1 gameframe
+        holloway_mount ped=<ped> horse=<horse>
+        wait 1 gameframe
+        if IsAlive name=<ped>
+            <ped>:aiinfo_sethealth <health>
+            holloway_ride_in ped=<ped> road=m_holloway_road_far_1
+        endif
+        <index>=(<index> + 1)
+    repeat 6
+endscript
+
+
+script holloway_until_left
+    begin
+        holloway_count_alive group=<group>
+        if (<alive_count> < (<left> + 1))
+            break
+        endif
+        wait 10 gameframes
+    repeat
+endscript
+
+
+// Men who run in through the gate. They start in a hollow of the field that nobody can see
+// into from the fort, or in the valley behind it if Colton is out there himself.
 script holloway_on_foot
+    <from>=m_holloway_road_far_6
+    <far>=0
+    GetDistance objecta=hero posb=(50190.0, -1000.0, -27804.0)
+    if (<dist_atob> < 2600)
+        <far>=1
+        <from>=m_holloway_road_far_1
+    endif
     GetArraySize <group>
     <index>=0
     begin
@@ -1001,18 +1007,60 @@ script holloway_on_foot
         Forced_create name=<ped>
         wait 1 gameframe
         if IsAlive name=<ped>
+            if (<far>=1)
+                <man>=(holloway_riders_all [ <index> ])
+                <ped>:Teleport node=(<man>.ped)
+            endif
             <ped>:aiinfo_sethealth <health>
             <ped>:AI_GiveOrder {
             name=Style_FollowPathCombat
             params={
-            waypoint=m_holloway_road_in_1
+            waypoint=<from>
             movement_desc=holloway_run
             threats=[ { name=hero init_danger=99999 min_danger=99999 } ]
             } }
+            spawnscriptlater holloway_no_stops id=holloway_scripts params={ ped=<ped> }
         endif
         <index>=(<index> + 1)
         wait 0.2 seconds
     repeat <array_size>
+endscript
+
+
+// Sends a man who stops on the road on again. If that doesn't help he is gone, or the mission
+// would never end.
+script holloway_no_stops
+    <stops>=0
+    begin
+        if not IsAlive name=<ped>
+            break
+        endif
+        <ped>:obj_getposition
+        <was>=<pos>
+        wait 3 seconds
+        if not IsAlive name=<ped>
+            break
+        endif
+        GetDistance objecta=<ped> posb=(46600.0, -510.0, -28900.0)
+        if (<dist_atob> < 1500)
+            break
+        endif
+        GetDistance objecta=<ped> posb=<was>
+        if (<dist_atob> < 60)
+            <stops>=(<stops> + 1)
+            if (<stops> > 3)
+                <ped>:die
+                break
+            endif
+            <ped>:AI_GiveOrder {
+            name=Style_FollowPathCombat
+            params={
+            waypoint=m_holloway_road_far_9
+            movement_desc=holloway_run
+            threats=[ { name=hero init_danger=99999 min_danger=99999 } ]
+            } }
+        endif
+    repeat
 endscript
 
 

@@ -1,4 +1,4 @@
-Minigames for CUSTOM MISSIONS: Hollister's Dynamite Run, Showdown in Dodge and Kragen's Stronghold.
+Minigames for CUSTOM MISSIONS: Bear Hunt, Hollister's Dynamite Run, Showdown in Dodge and Kragen's Stronghold.
 requires: custom-missions
 assets: m_hollister m_km 0x69f7730f
 assets: m_kragen m_s_master 0x8e145599

@@ -1,15 +1,26 @@
 # Minigames
 
-Three missions under CUSTOM MISSIONS in the main menu. Each has its own weapons
-and doesn't touch your saves.
+Four missions under CUSTOM MISSIONS in the main menu. Each has its own weapons
+and doesn't touch your saves. With [afterword](../afterword/README.md) there is
+also a challenge board in Empire for the first three, with your own weapons,
+prizes and best scores.
+
+## Bear Hunt
+
+After the challenge of the PSP version. Kill as many grizzlies as you can in five
+minutes, by the Blackfoot camp in the mountain pass. The Blackfeet and their
+buffalo keep away while it lasts, so every kill is yours. The bears come one at a
+time for the first minute, then two, and three for the last two minutes. Every fifth is a big one with three times the health. Kills give
+ammunition but no whiskey, and dying starts the five minutes again with a full
+flask.
 
 ## Hollister's Dynamite Run
 
 Hollister runs at you with dynamite strapped to him, over and over, from every
 street into the town square of Empire. Kill him as often as you can in five
 minutes. If he gets close he blows up and it doesn't count. Kills give
-ammunition, and every fifth fills the flask. Dying starts the five minutes
-again.
+ammunition but no whiskey: one flask has to last. Dying starts the five minutes
+again, with a full one.
 
 ## Showdown in Dodge
 

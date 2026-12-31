@@ -1549,4 +1549,14 @@ nodes = [
         collisionmode = Geometry
         createdatstart
     }
+    {
+        pos = (54750.0, -1192.0, -9500.0)
+        angles = (0.0, -1.5708, 0.0)
+        name = m_in_your_name_start_poster
+        class = restart
+        type = player1
+        createdatstart
+        restartname = "P1: Restart"
+        restart_types = [ player1 multiplayer horse ]
+    }
 ]

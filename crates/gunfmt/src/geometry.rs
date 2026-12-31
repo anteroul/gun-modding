@@ -7,11 +7,19 @@
 //! the archive. `usemtl collision` faces are solid and not drawn; an object
 //! without any is solid where it is drawn. The game doesn't light scenery: that
 //! is up to the colors after a corner's position (`v x y z r g b`, 0 to 1).
+//! `o name unmarked` keeps bullet holes, blood and scorch marks off an object. The
+//! mark of an explosion covers something small completely.
+//!
+//! `add_to_geom` and `add_to_col` put the objects next to those that a mission
+//! already has.
 
 use crate::checksum::qbkey;
 use crate::{Error, Result};
 
 type V3 = [f32; 3];
+
+/// Flag of a solid face, `mFD_NON_SPLATTABLE` in `skutils.q`.
+const NON_SPLATTABLE: u32 = 0x2000;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Corner {
@@ -24,6 +32,7 @@ type Triangle = [Corner; 3];
 #[derive(Debug, Default, PartialEq)]
 struct Object {
     name: String,
+    unmarked: bool,
     texture: Option<u32>,
     drawn: Vec<Triangle>,
     solid: Vec<Triangle>,
@@ -120,6 +129,7 @@ impl Geometry {
                     let name = args.first().ok_or_else(|| bad("an object needs a name"))?;
                     objects.push(Object {
                         name: name.to_string(),
+                        unmarked: args.get(1) == Some(&"unmarked"),
                         ..Default::default()
                     });
                     material = "";
@@ -388,9 +398,9 @@ impl Geometry {
         }
         f.0.extend(std::iter::repeat_n(0x80, vertices));
         f.align();
-        for (_, t) in &parts {
+        for (o, (_, t)) in self.objects.iter().zip(&parts) {
             for [a, b, c] in t {
-                f.u32s(&[0]);
+                f.u32s(&[if o.unmarked { NON_SPLATTABLE } else { 0 }]);
                 f.0.extend([*a, *b, *c, 0xff]);
             }
         }
@@ -405,6 +415,275 @@ impl Geometry {
             f.u16s(&(0..t.len() as u16).collect::<Vec<_>>());
         }
         f.0
+    }
+}
+
+fn cut_short() -> Error {
+    Error::Format("the mission's scenery isn't laid out as expected".into())
+}
+
+fn u32_at(d: &[u8], at: usize) -> Result<usize> {
+    let b = d.get(at..at + 4).ok_or_else(cut_short)?;
+    Ok(u32::from_le_bytes(b.try_into().unwrap()) as usize)
+}
+
+fn piece(d: &[u8], from: usize, to: usize) -> Result<&[u8]> {
+    d.get(from..to).ok_or_else(cut_short)
+}
+
+/// Grow the box at `at` (min, then max 16 bytes on) by the one in `other`.
+fn grow_box(d: &mut [u8], at: usize, other: &[u8], from: usize) -> Result<()> {
+    let float = |d: &[u8], at| Ok::<_, Error>(f32::from_bits(u32_at(d, at)? as u32));
+    for i in (0..12).step_by(4) {
+        let lo = float(d, at + i)?.min(float(other, from + i)?);
+        let hi = float(d, at + 16 + i)?.max(float(other, from + 16 + i)?);
+        d[at + i..at + i + 4].copy_from_slice(&lo.to_le_bytes());
+        d[at + 16 + i..at + 20 + i].copy_from_slice(&hi.to_le_bytes());
+    }
+    Ok(())
+}
+
+const MATERIAL: usize = 0x120;
+/// Bytes per object in the scene's first three tables.
+const TABLES: [usize; 3] = [0x30, 0x68, 0x14];
+const MESH: usize = 0xb0;
+/// The lower level of detail does without the field at 0x3c.
+const MESH_LO: usize = 0xac;
+
+/// Where things are in a `.geom`.
+struct Scene {
+    materials: usize,
+    at: usize,
+    /// The header is this much longer than the ones made here.
+    extra: usize,
+    /// What the offsets count from.
+    base: usize,
+    objects: usize,
+    /// Of the four tables, and the end of the last.
+    tables: [usize; 5],
+    mesh: usize,
+}
+
+impl Scene {
+    fn read(d: &[u8]) -> Result<Scene> {
+        let materials = u32_at(d, 0x20)? >> 16;
+        let at = 0x20 + u32_at(d, 0x24)?;
+        if u32_at(d, at)? != 0xbabe_face || at < 0x30 + materials * MATERIAL {
+            return Err(cut_short());
+        }
+        let extra = u32_at(d, at + 4)?;
+        let (header, base) = (at + extra, at + extra + 8);
+        let objects = u32_at(d, header + 0x84)?;
+        let mut tables = [0; 5];
+        for (t, field) in tables.iter_mut().zip([0x88, 0x8c, 0x94, 0x98]) {
+            *t = base + u32_at(d, header + field)?;
+        }
+        for i in 0..3 {
+            if tables[i] + objects * TABLES[i] != tables[i + 1] {
+                return Err(cut_short());
+            }
+        }
+        let mut meshes = 0;
+        for i in 0..objects {
+            meshes += u32_at(d, tables[1] + i * TABLES[1] + 0x44)?;
+        }
+        let names = (0..materials)
+            .map(|i| u32_at(d, 0x30 + i * MATERIAL))
+            .collect::<Result<Vec<_>>>()?;
+        // Where a vertex has its texture coordinates tells them apart too.
+        let fits = |(size, uv): &(usize, usize)| {
+            (0..meshes).map(|i| tables[3] + i * size).all(|m| {
+                u32_at(d, m + 0x14).is_ok_and(|name| names.contains(&name))
+                    && u32_at(d, m + 0x1c).is_ok_and(|x| [0, *uv].contains(&(x >> 24)))
+            })
+        };
+        let (mesh, _) = [(MESH, 0x20), (MESH_LO, 0x1c)]
+            .into_iter()
+            .find(fits)
+            .ok_or_else(cut_short)?;
+        tables[4] = tables[3] + meshes * mesh;
+        Ok(Scene {
+            materials,
+            at,
+            extra,
+            base,
+            objects,
+            tables,
+            mesh,
+        })
+    }
+
+    /// Everything in the meshes that is an offset, moved by `by`.
+    fn move_meshes(&self, d: &mut [u8], by: usize) -> Result<()> {
+        let less = MESH - self.mesh;
+        for m in (self.tables[3]..self.tables[4]).step_by(self.mesh) {
+            for at in (0x5c..0x88).step_by(4).map(|f| m + f - less) {
+                let v = u32_at(d, at)? as u32;
+                if v != NONE {
+                    d[at..at + 4].copy_from_slice(&(v + by as u32).to_le_bytes());
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// A scene of `build_geom` the way the lower level of detail has it: without the
+/// packed normals.
+fn lower(d: &[u8]) -> Result<Vec<u8>> {
+    let s = Scene::read(d)?;
+    let mut out = piece(d, 0, s.tables[3])?.to_vec();
+    let mut buffers = Vec::new();
+    let meshes = (s.tables[4] - s.tables[3]) / MESH;
+    for i in 0..meshes {
+        let mut m = Out(piece(d, s.tables[3] + i * MESH, s.tables[3] + (i + 1) * MESH)?.to_vec());
+        let (vertices, strip) = (u32_at(&m.0, 0x24)? >> 16, u32_at(&m.0, 0x28)?);
+        let (from, index) = (s.base + u32_at(&m.0, 0x7c)?, s.base + u32_at(&m.0, 0x5c)?);
+        let at = s.tables[3] - s.base + meshes * MESH_LO + buffers.len();
+        m.set(0x18, 0xff01_0024);
+        m.set(0x1c, 0x1c00_0c18);
+        m.set(0x7c, at as u32);
+        m.set(0x5c, (at + 12 + vertices * 36) as u32);
+        m.set(0x88, vertices as u32 * 36);
+        m.0.drain(0x3c..0x40);
+        out.extend(m.0);
+        buffers.extend(piece(d, from, from + 12)?);
+        for v in 0..vertices {
+            let v = piece(d, from + 12 + v * 40, from + 52 + v * 40)?;
+            buffers.extend(&v[..24]);
+            buffers.extend(&v[28..]);
+        }
+        buffers.extend(piece(d, index, index + strip * 2)?);
+        buffers.resize(buffers.len().next_multiple_of(4), 0);
+    }
+    out.extend(buffers);
+    Ok(out)
+}
+
+impl Geometry {
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        self.objects.iter().map(|o| o.name.as_str())
+    }
+
+    /// The scene `d` of a mission, with these objects in it too.
+    pub fn add_to_geom(&self, d: &[u8]) -> Result<Vec<u8>> {
+        let to = Scene::read(d)?;
+        let mut d = d.to_vec();
+        let mut new = self.build_geom();
+        if to.mesh == MESH_LO {
+            new = lower(&new)?;
+        }
+        let from = Scene::read(&new)?;
+        for i in 0..from.objects {
+            let name = u32_at(&new, from.tables[0] + i * TABLES[0] + 4)?;
+            for k in 0..to.objects {
+                if u32_at(&d, to.tables[0] + k * TABLES[0] + 4)? == name {
+                    return Err(Error::Format(format!(
+                        "the mission already has an object {name:#010x}"
+                    )));
+                }
+            }
+        }
+        d.resize(d.len().next_multiple_of(4), 0);
+        // The tables of both come before the vertices of both.
+        let tables = |s: &Scene| s.tables[4] - s.tables[0];
+        to.move_meshes(&mut d, tables(&from))?;
+        let ahead = (to.tables[0] - to.base) + tables(&to) + (d.len() - to.tables[4]);
+        from.move_meshes(&mut new, ahead - (from.tables[0] - from.base))?;
+
+        let header = to.at + to.extra;
+        grow_box(&mut d, header + 0x48, &new, from.at + 0x48)?;
+        let mut set =
+            |at: usize, v: usize| d[at..at + 4].copy_from_slice(&(v as u32).to_le_bytes());
+        set(0x20, (to.materials + from.materials) << 16 | 0x1002);
+        set(0x24, to.at - 0x20 + from.materials * MATERIAL);
+        set(header + 0x84, to.objects + from.objects);
+        for (i, field) in [(1, 0x8c), (2, 0x94), (3, 0x98)] {
+            let grown = from.tables[i] - from.tables[0];
+            set(header + field, to.tables[i] - to.base + grown);
+        }
+
+        let end = 0x30 + to.materials * MATERIAL;
+        let mut out = piece(&d, 0, end)?.to_vec();
+        out.extend(piece(&new, 0x30, 0x30 + from.materials * MATERIAL)?);
+        out.extend(piece(&d, end, to.tables[0])?);
+        for i in 0..4 {
+            out.extend(piece(&d, to.tables[i], to.tables[i + 1])?);
+            out.extend(piece(&new, from.tables[i], from.tables[i + 1])?);
+        }
+        out.extend(&d[to.tables[4]..]);
+        out.extend(&new[from.tables[4]..]);
+        Ok(out)
+    }
+
+    /// The same for its collision.
+    pub fn add_to_col(&self, d: &[u8]) -> Result<Vec<u8>> {
+        const BOXES: usize = 0x50;
+        const OBJECT: usize = 64;
+        /// Where the vertices, shades, faces, bytes after them, trees and lists start,
+        /// and how many there are of objects, vertices, long and short faces.
+        fn parts(d: &[u8]) -> Result<([usize; 7], [usize; 4])> {
+            let h = |i: usize| u32_at(d, i * 4);
+            if h(0)? != 10 {
+                return Err(cut_short());
+            }
+            let (objects, vertices, big, small) = (h(1)?, h(2)?, h(3)?, h(4)?);
+            let at = BOXES + objects * OBJECT;
+            let shades = at + h(5)? * 12 + h(6)? * 6;
+            let faces = (shades + vertices).next_multiple_of(4);
+            // Those of objects with many vertices are longer, and have another byte
+            // each after all the faces.
+            let more = faces + small * 8 + big * 10;
+            let trees = (more + big).next_multiple_of(4);
+            let lists = trees + 4 + u32_at(d, trees)?;
+            if lists > d.len() {
+                return Err(cut_short());
+            }
+            Ok((
+                [at, shades, faces, more, trees, lists, d.len()],
+                [objects, vertices, big, small],
+            ))
+        }
+        let mut new = self.build_col();
+        let (a, [_, vertices, big, _]) = parts(d)?;
+        let (b, more) = parts(&new)?;
+        let mut d = d.to_vec();
+        let add = |d: &mut [u8], at: usize, by: usize| -> Result<()> {
+            let v = u32_at(d, at)? + by;
+            d[at..at + 4].copy_from_slice(&(v as u32).to_le_bytes());
+            Ok(())
+        };
+        for o in (0..more[0]).map(|i| BOXES + i * OBJECT) {
+            add(&mut new, o + 12, a[3] - a[2])?;
+            add(&mut new, o + 48, a[1] - a[0])?;
+            add(&mut new, o + 52, a[5] - a[4] - 4)?;
+            add(&mut new, o + 56, vertices)?;
+        }
+        for leaf in (b[4] + 4..b[5]).step_by(8) {
+            add(&mut new, leaf + 4, (a[6] - a[5]) / 2)?;
+        }
+        grow_box(&mut d, 0x30, &new, 0x30)?;
+        for (i, v) in [(1, more[0]), (2, more[1]), (4, more[3]), (6, more[1])] {
+            add(&mut d, i * 4, v)?;
+        }
+
+        let mut out = Out(d[..a[0]].to_vec());
+        out.0.extend(&new[BOXES..b[0]]);
+        out.0.extend(&d[a[0]..a[1]]);
+        out.0.extend(&new[b[0]..b[1]]);
+        out.0.extend(&d[a[1]..a[1] + vertices]);
+        out.0.extend(&new[b[1]..b[1] + more[1]]);
+        out.align();
+        out.0.extend(&d[a[2]..a[3]]);
+        out.0.extend(&new[b[2]..b[3]]);
+        out.0.extend(&d[a[3]..a[3] + big]);
+        out.align();
+        out.u32s(&[(a[5] - a[4] - 4 + b[5] - b[4] - 4) as u32]);
+        out.0.extend(&d[a[4] + 4..a[5]]);
+        out.0.extend(&new[b[4] + 4..b[5]]);
+        out.0.extend(&d[a[5]..]);
+        out.0.extend(&new[b[5]..]);
+        Ok(out.0)
     }
 }
 
@@ -532,6 +811,48 @@ mod tests {
         // Header, 2 objects, 7 corners (+ shade), 3 faces, 2 leaves.
         let want = 0x50 + 2 * 64 + (7 * 6 + 7usize).next_multiple_of(4) + 3 * 8 + 4 + 2 * 8 + 3 * 2;
         assert_eq!(d.len(), want);
+        let marked = |d: &[u8]| {
+            let at = 0x50 + 2 * 64 + (7 * 6 + 7usize).next_multiple_of(4);
+            [0, 1, 2].map(|i| d[at + i * 8..][..4] == [0; 4])
+        };
+        assert_eq!(marked(&d), [true; 3]);
+        let text = OBJ.replace("o m_x_a", "o m_x_a unmarked");
+        let d = Geometry::parse(&text).unwrap().build_col();
+        assert_eq!(marked(&d), [false, false, true]);
+    }
+
+    #[test]
+    fn adds_to_a_scene() {
+        let old = Geometry::parse(OBJ).unwrap();
+        let more = Geometry::parse(&OBJ.replace("m_x_", "m_y_")).unwrap();
+        let both = Geometry::parse(&format!("{OBJ}{}", OBJ.replace("m_x_", "m_y_"))).unwrap();
+        // The collision is the same as made in one go.
+        assert_eq!(more.add_to_col(&old.build_col()).unwrap(), both.build_col());
+        for lo in [false, true] {
+            let d = if lo {
+                lower(&old.build_geom()).unwrap()
+            } else {
+                old.build_geom()
+            };
+            let d = more.add_to_geom(&d).unwrap();
+            let s = Scene::read(&d).unwrap();
+            assert_eq!((s.objects, s.materials), (2, 2));
+            assert_eq!(s.mesh == MESH_LO, lo);
+            let less = MESH - s.mesh;
+            for i in 0..2 {
+                let m = s.tables[3] + i * s.mesh;
+                let vertices = s.base + u32_at(&d, m + 0x7c - less).unwrap() + 12;
+                assert_eq!(
+                    u32_at(&d, vertices + 40 - less + 8).unwrap(),
+                    10f32.to_bits() as usize
+                );
+                let strip = s.base + u32_at(&d, m + 0x5c - less).unwrap();
+                assert_eq!(d[strip..strip + 6], [0, 0, 1, 0, 2, 0]);
+            }
+            assert!(more.add_to_geom(&d).is_err());
+        }
+        assert!(more.add_to_geom(&[0; 40]).is_err());
+        assert!(more.add_to_col(&[0; 40]).is_err());
     }
 
     #[test]
